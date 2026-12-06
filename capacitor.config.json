@@ -1,0 +1,13 @@
+{
+  "appId": "com.kongtteok.app",
+  "appName": "콩떡이 키우기",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#1e3a2c"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#46b45c"
+    }
+  }
+}
