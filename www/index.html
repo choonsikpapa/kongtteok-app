@@ -53,6 +53,7 @@ body{margin:0;background:var(--bg);background-image:linear-gradient(45deg,rgba(0
 .btns button .e{font-size:13px;color:var(--sub);line-height:1.2}
 .btns button:active{transform:translateY(3px)}
 .btns button:disabled{opacity:.45;cursor:default;transform:none}
+.btns.busy button[data-a],.btns.busy #bItem{cursor:wait}
 .btns button.alt{background:#d9ecc4;box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),inset 0 -4px 0 0 #bcd8a2}
 button:focus-visible,input:focus-visible,textarea:focus-visible,.slot label:focus-within{outline:3px solid var(--y);outline-offset:4px}
 .pbtn{font:16px "DotGothic16",monospace;min-height:44px;min-width:88px;border:0;padding:0 14px;background:var(--panel);color:#2b2320;cursor:pointer;box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),inset 0 -4px 0 0 var(--panel2)}
@@ -89,6 +90,20 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
 .slot input{position:absolute;opacity:0;width:1px;height:1px}
 .slot .x{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border:0;background:var(--r);color:#fff;font:13px "DotGothic16",monospace;cursor:pointer;display:none;box-shadow:0 0 0 2px #2b2320}
 .slot .x.on{display:block}
+.slot label svg{width:100%;height:100%;display:block}
+.slot .fb{display:block;font-weight:400;font-size:13px;color:#2f7a3c}
+.slot .ed{font:13px "DotGothic16",monospace;min-height:32px;padding:0 8px;border:0;background:#fffaf0;color:#2b2320;cursor:pointer;box-shadow:0 0 0 2px #2b2320}
+#slots h4{font:400 15px "DotGothic16",monospace;margin:14px 0 6px}
+.editor{background:#fffaf0;padding:12px;margin:16px 3px 4px;box-shadow:0 -2px 0 0 #2b2320,0 2px 0 0 #2b2320,-2px 0 0 0 #2b2320,2px 0 0 0 #2b2320}
+.editor[hidden]{display:none}
+.edtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-size:16px}.edtop b{font-weight:400}
+.edrow{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.edrow canvas{width:120px;height:120px;background:#d6e8c0;image-rendering:pixelated;box-shadow:0 0 0 2px #2b2320}
+.edf{display:grid;gap:10px;font-size:14px}
+.edf input[type=number],.edf select{font:16px "DotGothic16",monospace;padding:6px 8px;margin-left:6px;border:0;background:#fff;color:#2b2320;box-shadow:0 0 0 2px #2b2320;width:5.5em}
+.edf select{width:auto}
+.edf .chk{display:flex;align-items:center;gap:8px}.edf .chk input{width:20px;height:20px}
+.edf small{color:var(--sub);font-size:13px}
 .row2{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:14px;margin-top:8px}
 .confirm{display:none;background:#ffe3dc;padding:10px;margin-top:10px;font-size:14px}
 .confirm.on{display:block}
@@ -180,8 +195,20 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
   <h3>이름</h3>
   <div class="namerow"><input type="text" id="nmIn" maxlength="8" aria-label="이름"></div>
   <h3>캐릭터 이미지</h3>
-  <p>진화 형태 → 성장 단계 → 기본 순서로 맞는 이미지를 찾아 보여 줘요. 비어 있으면 도트 콩떡이가 나와요. 잠·먹기 칸은 그 행동 중에만 쓰이고, 먹기 1·2는 번갈아 보여요.</p>
-  <div class="slots" id="slots"></div>
+  <p>칸마다 이미지 한 장, 스프라이트 시트 한 장(프레임을 가로로 이어 붙인 그림), 또는 여러 장을 한꺼번에 넣을 수 있어요. 시트는 가로가 세로의 몇 배인지로 프레임 수를 알아서 나눠요. 여러 장은 파일 이름 순서대로 재생돼요.</p>
+  <p>평소에는 진화 형태 → 성장 단계 → 기본 순서로 찾고, 행동 중에는 그 동작 칸을 먼저 써요. 비어 있는 동작은 평소 이미지로 대신해요. 그림은 오른쪽을 보는 방향으로 그려 주세요.</p>
+  <div id="slots"></div>
+  <div class="editor" id="editor" hidden>
+    <div class="edtop"><b id="edT"></b><button class="pbtn" id="edClose">닫기</button></div>
+    <div class="edrow"><canvas id="edCv" width="120" height="120" aria-label="움직임 미리보기"></canvas>
+      <div class="edf">
+        <label>프레임 수 <input type="number" id="edN" min="1" max="32" inputmode="numeric"></label>
+        <label>속도 <select id="edF"><option value="3">아주 느리게</option><option value="6">느리게</option><option value="8">보통</option><option value="12">빠르게</option><option value="16">아주 빠르게</option></select></label>
+        <label class="chk"><input type="checkbox" id="edFlip"> 그림이 왼쪽을 보고 있어요</label>
+        <small id="edInfo"></small>
+      </div>
+    </div>
+  </div>
   <div class="row2"><button class="pbtn" id="clrImg">이미지 모두 지우기</button><span id="imgMsg"></span></div>
   <h3>저장 · 이전</h3>
   <p>자동 저장은 이 기기의 이 브라우저에만 돼요. 다른 기기로 옮기려면 내보낸 글자를 복사해 두었다가 거기서 불러오세요. (캐릭터 이미지는 포함되지 않아요.)</p>
@@ -540,17 +567,20 @@ function tick(){
 // ── 행동 ──
 function apply(fx){for(const k in fx)s[k]=clamp(s[k]+fx[k])}
 function act(a){
-  if(!found()||asleep())return;
+  if(!found()||asleep()||busy())return;
   apply(ACT[a].fx);s.cnt[a]++;lastAct=a;
   const drop=rollDrop(a),line=reactLine(a)+(drop?` (${drop} 획득!)`:'');
   if(a==='sleep'){s.sleepUntil=Date.now()+SLEEP_MS;say(line,drop?3500:2800);anim='';wx=0}
   else{say(line,drop?3500:2800);setAnim(a==='feed'?'eat:fish':a,2100)}
   checkEvo();save();render();
 }
-function setAnim(a,ms){anim=a;animEnd=Date.now()+ms}
+let animT=0;
+function setAnim(a,ms){anim=a;animEnd=Date.now()+ms;clearTimeout(animT);animT=setTimeout(()=>{if(Date.now()>=animEnd){anim='';render()}},ms+30)}
+// 행동 하나가 끝날 때까지는 다음 행동을 받지 않아요 (부름·콕 누르기 연출은 제외)
+const busy=()=>!!anim&&anim!=='call'&&anim!=='tap'&&Date.now()<animEnd;
 function eatItem(id){
   const it=ITEMS.find(i=>i.id===id);
-  if(!found()||asleep()||!s.items[id])return;
+  if(!found()||asleep()||busy()||!s.items[id])return;
   s.items[id]--;s.x.items++;apply(it.fx);say(it.say);setAnim('eat:'+it.ic,2100);
   checkEvo();save();render();drawItems();closeAll();
 }
@@ -774,12 +804,21 @@ function boxSprite(){
   return R.join('');
 }
 
-function pickImg(m){
-  if(m==='sleep'&&imgs.sleep)return imgs.sleep;
-  if(m==='eat'&&(imgs.eat1||imgs.eat2))return fr?(imgs.eat2||imgs.eat1):(imgs.eat1||imgs.eat2);
-  if(s.form!=='baby'&&imgs['f_'+s.form])return imgs['f_'+s.form];
-  const st=stage();if(imgs['g_'+st[0]])return imgs['g_'+st[0]];
-  return imgs.base||null;
+function pickImg(m,run){
+  const get=k=>imgs[k]?{key:k,v:imgs[k]}:null;
+  let p=null;
+  if(m==='sleep')p=get('m_sleep');
+  else if(run)p=get('m_run');
+  else if(anim.startsWith('eat'))p=get('m_eat');
+  else if(anim==='exercise')p=get('m_exercise');
+  else if(anim==='study')p=get('m_study');
+  else if(anim==='wash')p=get('m_wash');
+  else if(['play','pet','evo','grow'].includes(anim)||anim==='tap'&&affIdx()>=2)p=get('m_joy');
+  else if(m==='sick')p=get('m_sick');
+  else if(m==='sad')p=get('m_sad');
+  if(p)return p;
+  if(s.form!=='baby'&&imgs['f_'+s.form])return get('f_'+s.form);
+  const st=stage();return get('g_'+st[0])||get('base');
 }
 function mood(){
   if(asleep())return'sleep';
@@ -801,23 +840,24 @@ function render(){
   const night=asleep(),now=Date.now();
   setL('lRoom',layer(room(night)));
   if(!found()){
-    wx=0;
+    wx=0;curSprite=null;
     setL('lChar',`<g class="shake" style="transform-box:fill-box;transform-origin:50% 100%">${boxSprite()}</g>`);setL('lFx','');
     const left=Math.max(0,s.boxStart+BOX_MS-now),mm=Math.floor(left/MIN),ss=Math.floor(left%MIN/SEC);
     if(now>msgT)$('msg').textContent=`상자가 꼼지락거려요… ${mm}:${String(ss).padStart(2,'0')}`;
     $('tagL').textContent='종이상자';$('tagR').textContent='발견 전';
   }else{
-    const m=mood(),im=pickImg(m),st=stage(),k=SSCALE[st[0]],headY=Math.round(150-100*k*SSHAPE[st[0]][1]);
-    let ch;
+    const m=mood(),run=running(m),pk=pickImg(m,run),im=pk&&pk.v,st=stage(),k=SSCALE[st[0]],headY=Math.round(150-100*k*SSHAPE[st[0]][1]);
+    let ch;curSprite=im&&im.n>1?im:null;
     if(im){
-      const flt=m==='sick'?'saturate(.4)':m==='sleep'&&!imgs.sleep?'brightness(.75)':'none';
+      const flt=m==='sick'&&pk.key!=='m_sick'?'saturate(.4)':m==='sleep'&&pk.key!=='m_sleep'?'brightness(.75)':'none';
       const W=Math.round(88*k/.65),H=Math.round(84*k/.65);
-      ch=`<rect x="${100-W*.4}" y="152" width="${W*.8}" height="4" fill="rgba(0,0,0,.18)"/><image href="${im}" x="${100-W/2}" y="${154-H}" width="${W}" height="${H}" preserveAspectRatio="xMidYMax meet" style="image-rendering:pixelated;filter:${flt}"/>`;
+      ch=`<rect x="${100-W*.4}" y="152" width="${W*.8}" height="4" fill="rgba(0,0,0,.18)"/>`+spriteSVG(im,100-W/2,154-H,W,H,flt);
+      const face=(run?dir:1)*(im.flip?-1:1);
+      if(face<0)ch=`<g transform="translate(200 0) scale(-1 1)">${ch}</g>`;
+      if(run&&pk.key!=='m_run'){const hop=-Math.round(Math.abs(Math.sin(runF/RUN_N*Math.PI*2))*5);ch=`<g transform="translate(0 ${hop})">${ch}</g>`}
     }else{const W=Math.round(60*k/.62);ch=`<rect x="${100-W/2}" y="150" width="${W}" height="4" fill="rgba(0,0,0,.18)"/>`+layer(charInner(m))}
-    const run=running(m);
     if(run&&!im)ch=layer(runInner(runF,dir,m));
-    else if(run&&im){const hop=-Math.round(Math.abs(Math.sin(runF/RUN_N*Math.PI*2))*5);ch=`<g transform="translate(0 ${hop})${dir<0?' translate(200 0) scale(-1 1)':''}">${ch}</g>`}
-    const cls=run?'':anim==='play'||anim==='exercise'||anim==='evo'?'jump':anim==='pet'||anim==='call'?'wig':anim==='tap'?'':'bob';
+    const cls=run||curSprite?'':anim==='play'||anim==='exercise'||anim==='evo'?'jump':anim==='pet'||anim==='call'?'wig':anim==='tap'?'':'bob';
     setL('lChar',`<g class="${cls}" style="transform-box:fill-box;transform-origin:50% 100%">${ch}</g>`);
     let fx='';const o=fr?1:0;
     if(m==='sleep')fx+=pxZ(128,70-o*4,3,'#e8eeff')+pxZ(142,56-o*4,2,'#e8eeff');
@@ -846,7 +886,8 @@ function render(){
   $('title').textContent=s.name+' 키우기';
   $('day').textContent='DAY '+(found()?Math.floor((now-s.foundAt)/DAY)+1:0);
   setL('dayIcon',icon(night?'moon':'sun'));
-  const off=!found()||night;
+  const off=!found()||night||busy();
+  $('btns').classList.toggle('busy',busy());
   document.querySelectorAll('[data-a]').forEach(b=>b.disabled=off);
   $('bItem').disabled=off;
   const eb=$('evb');if(found()&&s.event){eb.hidden=false;eb.textContent='! '+EV[s.event.id].t}else eb.hidden=true;
@@ -854,7 +895,7 @@ function render(){
 
 // ── 아이템 · 도감 ──
 function drawItems(){
-  $('items').innerHTML=ITEMS.map(it=>{const q=s.items[it.id];return`<div class="card${q?'':' lock'}">${icon(it.ic)}<div><b>${it.n}</b> <span class="q">× ${q}</span><div class="q">${fxText(it.fx)}</div><div class="q">얻는 법: ${HOWGET[it.id]}</div></div><button class="pbtn" data-eat="${it.id}" ${q&&found()&&!asleep()?'':'disabled'}>먹이기</button></div>`}).join('');
+  $('items').innerHTML=ITEMS.map(it=>{const q=s.items[it.id];return`<div class="card${q?'':' lock'}">${icon(it.ic)}<div><b>${it.n}</b> <span class="q">× ${q}</span><div class="q">${fxText(it.fx)}</div><div class="q">얻는 법: ${HOWGET[it.id]}</div></div><button class="pbtn" data-eat="${it.id}" ${q&&found()&&!asleep()&&!busy()?'':'disabled'}>먹이기</button></div>`}).join('');
 }
 function drawDex(){
   $('dexSum').textContent=`발견 ${s.seen.length} / ${FORMS.length} · 지금 모습: ${fullName()}. 아기일 때 조건을 모두 채우면 그 형태로 진화하고, 여러 개를 동시에 채우면 목록 아래쪽 형태가 우선이에요. 한 번 진화하면 돌아가지 않고, 이후 완벽 조건을 채우면 최종 진화해요.`;
@@ -879,32 +920,120 @@ $('items').addEventListener('click',e=>{const b=e.target.closest('[data-eat]');i
 
 // ── 설정: 이름 · 이미지 · 저장 ──
 $('nmIn').oninput=e=>{s.name=e.target.value.trim().slice(0,8)||'콩떡이';save();render()};
-let imgs={};
-try{imgs=JSON.parse(localStorage.getItem(IKEY))||{}}catch(e){}
-try{if(!localStorage.getItem(IKEY)){const o=JSON.parse(localStorage.getItem(OLDI))||{};if(o.normal)imgs.base=o.normal;if(o.sleep)imgs.sleep=o.sleep;if(o.happy&&!imgs.base)imgs.base=o.happy}}catch(e){}
+// ── 캐릭터 이미지 · 스프라이트 시트 ──
+// imgs[key] = {src, n(프레임 수), fps, w, h(시트 크기), flip(왼쪽을 보는 그림)}
 const DATA_RE=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
-for(const k in imgs)if(typeof imgs[k]!=='string'||!DATA_RE.test(imgs[k]))delete imgs[k];
-const SLOTS=[['base','기본'],['sleep','잠'],['eat1','먹기 1'],['eat2','먹기 2'],...STAGES.map(([id,n])=>['g_'+id,'성장: '+n]),...FORMS.slice(1).map(f=>['f_'+f.id,'진화: '+f.n])];
-function saveImgs(){try{localStorage.setItem(IKEY,JSON.stringify(imgs));return true}catch(e){$('imgMsg').textContent='저장 공간이 부족해 새로고침하면 사라질 수 있어요.';return false}}
-function drawSlots(){
-  $('slots').innerHTML=SLOTS.map(([k,l])=>`<div class="slot"><label id="lb-${k}" title="${l} 이미지 고르기">+<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-m="${k}" aria-label="${l} 이미지 고르기"></label><button class="x" data-x="${k}" aria-label="${l} 이미지 지우기">X</button><span>${l}</span></div>`).join('');
-  SLOTS.forEach(([k])=>{const lb=$('lb-'+k),has=!!imgs[k];lb.classList.toggle('has',has);lb.style.backgroundImage=has?`url("${imgs[k]}")`:'';lb.nextElementSibling.classList.toggle('on',has)});
+const MOTIONS=[['base','기본'],['m_run','달리기'],['m_joy','기쁨'],['m_eat','먹기'],['m_sleep','잠'],['m_exercise','운동'],['m_study','공부'],['m_wash','씻기'],['m_sad','슬픔'],['m_sick','아픔']];
+const GROUPS=[['동작',MOTIONS],['성장 단계 (기본 대신 쓰여요)',STAGES.map(([id,n])=>['g_'+id,n])],['진화 형태 (성장 단계 대신 쓰여요)',FORMS.slice(1).map(f=>['f_'+f.id,f.n])]];
+const LABEL=Object.fromEntries(GROUPS.flatMap(g=>g[1]));
+const FPS=[[3,'아주 느리게'],[6,'느리게'],[8,'보통'],[12,'빠르게'],[16,'아주 빠르게']];
+let imgs={},curSprite=null,edKey='';
+function norm(v){
+  if(typeof v==='string')v={src:v,n:1,fps:8};
+  if(!v||typeof v.src!=='string'||!DATA_RE.test(v.src))return null;
+  return{src:v.src,n:Math.max(1,Math.min(32,Math.round(+v.n||1))),fps:FPS.some(f=>f[0]===+v.fps)?+v.fps:8,w:Math.max(0,+v.w||0),h:Math.max(0,+v.h||0),flip:!!v.flip};
 }
-function shrink(file){
-  return new Promise((res,rej)=>{
-    const url=URL.createObjectURL(file),img=new Image();
-    img.onload=()=>{const max=200,k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));const x=c.getContext('2d');x.imageSmoothingEnabled=k>=.5?false:true;x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/png'))};
-    img.onerror=()=>{URL.revokeObjectURL(url);rej()};img.src=url;
+const IDB={db:null,
+  open(){return new Promise(r=>{try{const q=indexedDB.open('kongtteok',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{this.db=q.result;r(true)};q.onerror=()=>r(false)}catch(e){r(false)}})},
+  get(k){return new Promise(r=>{try{const q=this.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(undefined)}catch(e){r(undefined)}})},
+  set(k,v){return new Promise(r=>{try{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>r(true);t.onerror=()=>r(false);t.onabort=()=>r(false)}catch(e){r(false)}})}
+};
+async function saveImgs(){
+  let ok=false;
+  if(IDB.db)ok=await IDB.set('imgs',imgs);
+  if(!ok){try{localStorage.setItem(IKEY,JSON.stringify(imgs));ok=true}catch(e){}}
+  if(!ok)$('imgMsg').textContent='저장 공간이 부족해 새로고침하면 사라질 수 있어요. 큰 시트를 줄이거나 다른 칸을 지워 주세요.';
+  return ok;
+}
+const loadImage=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+// 여러 장을 가로로 이어 붙여 한 장의 시트로
+async function stitch(srcs,maxH=160){
+  const ims=[];for(const s0 of srcs)ims.push(await loadImage(s0));
+  const H=Math.min(maxH,Math.max(...ims.map(i=>i.height)));
+  const fw=Math.max(...ims.map(i=>Math.round(i.width*H/i.height)));
+  const c=document.createElement('canvas');c.width=fw*ims.length;c.height=H;const x=c.getContext('2d');
+  ims.forEach((i,k)=>{const w=Math.round(i.width*H/i.height);x.imageSmoothingEnabled=H/i.height<.5;x.drawImage(i,k*fw+(fw-w)/2,0,w,H)});
+  return{src:c.toDataURL('image/png'),n:ims.length,fps:8,w:c.width,h:H,flip:false};
+}
+// 한 장: 가로가 세로의 정수배면 그 수만큼 프레임으로 봐요
+async function fromSheet(src,maxH=160){
+  const i=await loadImage(src);const r=i.width/i.height,nr=Math.round(r);
+  const n=r>=1.5&&Math.abs(i.width-nr*i.height)<=Math.max(2,i.height*.03)?Math.min(32,nr):1;
+  const k=Math.min(1,maxH/i.height,4096/i.width);
+  const c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));
+  const x=c.getContext('2d');x.imageSmoothingEnabled=k<.5;x.drawImage(i,0,0,c.width,c.height);
+  return{src:c.toDataURL('image/png'),n,fps:8,w:c.width,h:c.height,flip:false};
+}
+const fileURL=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
+async function fillMeta(){for(const k in imgs){const v=imgs[k];if(!v.w||!v.h){try{const i=await loadImage(v.src);v.w=i.width;v.h=i.height}catch(e){delete imgs[k]}}}}
+async function loadImgs(){
+  const ok=await IDB.open();let raw=ok?await IDB.get('imgs'):undefined,fromLS=false;
+  if(!raw){try{raw=JSON.parse(localStorage.getItem(IKEY));fromLS=!!raw}catch(e){}}
+  if(!raw){try{const o=JSON.parse(localStorage.getItem(OLDI))||{};raw={};if(o.normal)raw.base=o.normal;if(o.sleep)raw.sleep=o.sleep;fromLS=true}catch(e){raw={}}}
+  raw=raw||{};
+  // 예전 칸 이름 바꾸기: 잠 → 동작/잠, 먹기 1·2 → 2프레임 먹기
+  if(raw.sleep&&!raw.m_sleep)raw.m_sleep=raw.sleep;
+  const e1=norm(raw.eat1),e2=norm(raw.eat2);
+  if((e1||e2)&&!raw.m_eat){try{raw.m_eat=e1&&e2?await stitch([e1.src,e2.src]):(e1||e2)}catch(e){}}
+  delete raw.sleep;delete raw.eat1;delete raw.eat2;
+  imgs={};for(const k in raw)if(LABEL[k]){const v=norm(raw[k]);if(v)imgs[k]=v}
+  await fillMeta();
+  if(fromLS&&Object.keys(imgs).length&&ok&&await IDB.set('imgs',imgs)){try{localStorage.removeItem(IKEY)}catch(e){}}
+  drawSlots();render();
+}
+function thumb(v){const fw=v.w/v.n;return`<svg viewBox="0 0 ${fw} ${v.h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g transform="${v.flip?`translate(${fw} 0) scale(-1 1)`:''}"><image href="${v.src}" width="${v.w}" height="${v.h}" style="image-rendering:pixelated"/></g></svg>`}
+function drawSlots(){
+  $('slots').innerHTML=GROUPS.map(([g,list])=>`<h4>${g}</h4><div class="slots">${list.map(([k,l])=>{const v=imgs[k];return`<div class="slot"><label class="${v?'has':''}" title="${l} 이미지 고르기">${v?thumb(v):'+'}<input type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif" data-m="${k}" aria-label="${l} 이미지 고르기"></label>${v?`<button class="x on" data-x="${k}" aria-label="${l} 이미지 지우기">X</button>`:''}<span>${l}${v&&v.n>1?`<b class="fb">${v.n}프레임</b>`:''}</span>${v?`<button class="ed" data-ed="${k}">조정</button>`:''}</div>`}).join('')}</div>`).join('');
+  drawEditor();
+}
+let edTimer=0;
+function drawEditor(){
+  clearInterval(edTimer);const v=imgs[edKey],box=$('editor');
+  if(!v){box.hidden=true;return}
+  box.hidden=false;
+  $('edT').textContent=`${LABEL[edKey]} 조정`;
+  $('edN').value=v.n;$('edF').value=v.fps;$('edFlip').checked=v.flip;
+  $('edInfo').textContent=`시트 ${v.w}×${v.h}px · 한 칸 ${Math.round(v.w/v.n)}×${v.h}px`;
+  const cv=$('edCv'),x=cv.getContext('2d');let f=0;
+  loadImage(v.src).then(i=>{
+    const draw=()=>{const fw=i.width/v.n,k=Math.min(cv.width/fw,cv.height/i.height);x.clearRect(0,0,cv.width,cv.height);x.imageSmoothingEnabled=false;x.save();
+      const w=fw*k,h=i.height*k,dx=(cv.width-w)/2,dy=cv.height-h;
+      if(v.flip){x.translate(cv.width,0);x.scale(-1,1)}
+      x.drawImage(i,f*fw,0,fw,i.height,dx,dy,w,h);x.restore();f=(f+1)%v.n};
+    draw();edTimer=setInterval(draw,1000/v.fps);
   });
 }
 $('slots').addEventListener('change',async e=>{
-  const inp=e.target;if(!inp.files||!inp.files[0])return;
-  try{imgs[inp.dataset.m]=await shrink(inp.files[0]);$('imgMsg').textContent='';if(saveImgs())$('imgMsg').textContent='이미지를 바꿨어요!'}
-  catch(err){$('imgMsg').textContent='이 파일은 열 수 없어요. PNG나 JPG로 다시 시도해 주세요.'}
-  drawSlots();render();
+  const inp=e.target;if(!inp.files||!inp.files.length)return;
+  const files=[...inp.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+  $('imgMsg').textContent='불러오는 중…';
+  try{
+    const urls=[];for(const f of files.slice(0,32))urls.push(await fileURL(f));
+    const v=urls.length>1?await stitch(urls):await fromSheet(urls[0]);
+    imgs[inp.dataset.m]=v;edKey=inp.dataset.m;
+    const ok=await saveImgs();
+    if(ok)$('imgMsg').textContent=v.n>1?`${v.n}프레임 움직임으로 넣었어요. 아래에서 속도와 프레임 수를 바꿀 수 있어요.`:'한 장짜리 이미지로 넣었어요. 시트라면 아래에서 프레임 수를 맞춰 주세요.';
+  }catch(err){$('imgMsg').textContent='이 파일은 열 수 없어요. PNG나 JPG로 다시 시도해 주세요.'}
+  inp.value='';drawSlots();render();
 });
-$('slots').addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.x;if(!k)return;delete imgs[k];saveImgs();$('imgMsg').textContent='';drawSlots();render()});
-$('clrImg').onclick=()=>{imgs={};saveImgs();$('imgMsg').textContent='이미지를 모두 지웠어요.';drawSlots();render()};
+$('slots').addEventListener('click',async e=>{
+  const t=e.target.closest('[data-x],[data-ed]');if(!t)return;
+  if(t.dataset.x){delete imgs[t.dataset.x];if(edKey===t.dataset.x)edKey='';await saveImgs();$('imgMsg').textContent=''}
+  else edKey=t.dataset.ed;
+  drawSlots();render();if(t.dataset.ed)$('editor').scrollIntoView({block:'nearest'});
+});
+const edSet=async(fn)=>{const v=imgs[edKey];if(!v)return;fn(v);await saveImgs();drawSlots();render()};
+$('edN').onchange=e=>edSet(v=>{v.n=Math.max(1,Math.min(32,Math.round(+e.target.value||1)))});
+$('edF').onchange=e=>edSet(v=>{v.fps=+e.target.value});
+$('edFlip').onchange=e=>edSet(v=>{v.flip=e.target.checked});
+$('edClose').onclick=()=>{edKey='';drawSlots()};
+$('clrImg').onclick=async()=>{imgs={};edKey='';await saveImgs();$('imgMsg').textContent='이미지를 모두 지웠어요.';drawSlots();render()};
+function spriteSVG(v,x,y,W,H,filter){
+  const fw=v.w/v.n,f=v.n>1?Math.floor(Date.now()/(1000/v.fps))%v.n:0;
+  return`<svg x="${x}" y="${y}" width="${W}" height="${H}" viewBox="${f*fw} 0 ${fw} ${v.h}" preserveAspectRatio="xMidYMax meet" style="filter:${filter}"><image href="${v.src}" width="${v.w}" height="${v.h}" style="image-rendering:pixelated"/></svg>`;
+}
+function spriteLoop(){if(curSprite&&!document.hidden)render();setTimeout(spriteLoop,curSprite?1000/curSprite.fps:300)}
+
 $('bExp').onclick=()=>{$('io').value=JSON.stringify({game:'kongtteok',version:2,savedAt:new Date().toLocaleString('ko-KR'),state:s});$('ioMsg').textContent='저장 데이터를 만들었어요. 복사해서 보관하세요.'};
 $('bCopy').onclick=()=>{if(!$('io').value)$('bExp').onclick();navigator.clipboard.writeText($('io').value).then(()=>$('ioMsg').textContent='복사했어요!',()=>{$('io').select();$('ioMsg').textContent='자동 복사가 막혀 있어요. 선택된 글자를 직접 복사해 주세요.'})};
 function importText(t){
@@ -938,7 +1067,7 @@ $('decor').addEventListener('click',e=>{
 $('bDecor').onclick=()=>{checkUnlocks();drawDecor();openD('dDecor')};
 $('evRes')||document.body.insertAdjacentHTML('beforeend','<span id="evRes" hidden></span>');
 
-drawSlots();
+drawSlots();loadImgs();spriteLoop();
 const away=(Date.now()-s.last)/MIN;
 tick();
 if(found()&&away>30){say(GREET[affIdx()],4000);if(Math.random()<.6)setTimeout(()=>{if(startEvent(true))render()},4200)}
@@ -949,7 +1078,7 @@ setInterval(()=>{if(found()&&!asleep()&&!anim&&Math.random()<.55){const opts=[-3
 // 이동하는 동안 달리기 프레임 넘기기 (0.09초마다)
 setInterval(()=>{if(Date.now()<moveEnd+100){runF=(runF+1)%RUN_N;render()}},90);
 // 콩떡이를 콕 누르면 반응 (능력치 변화 없음)
-$('scene').addEventListener('click',()=>{if(!found()||asleep())return;s.x.taps++;say(pick(TAP[affIdx()]),2200);setAnim('tap',900);checkEvo();save();render()});
+$('scene').addEventListener('click',()=>{if(!found()||asleep()||busy())return;s.x.taps++;say(pick(TAP[affIdx()]),2200);setAnim('tap',900);checkEvo();save();render()});
 }
 </script>
 <script>
