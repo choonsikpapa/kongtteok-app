@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612072243">
+<meta name="kt-version" content="202612080010">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -142,7 +142,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
     <div class="hd"><span id="hdIcon"></span><h1 id="title">콩떡이 키우기</h1><div class="day"><span id="day">DAY 1</span><span id="dayIcon"></span></div></div>
     <div class="lcd pb" id="lcd">
       <canvas id="intro" width="64" height="64" hidden aria-label="골목에 놓인 종이상자"></canvas>
-      <svg id="scene" viewBox="0 0 200 180" shape-rendering="crispEdges" aria-label="콩떡이의 방"><g id="lRoom"></g><g id="lMove" style="transition:transform 1.6s linear"><g id="lChar"></g><g id="lFx"></g></g></svg>
+      <svg id="scene" viewBox="0 0 200 180" shape-rendering="crispEdges" aria-label="콩떡이의 방"><g id="lRoom"></g><g id="lShadow"></g><g id="lMove"><g id="lChar" style="transform-box:fill-box;transform-origin:50% 100%"></g><g id="lFx"></g></g></svg>
       <div class="tag" id="tagL"></div><div class="tag" id="tagR"></div>
       <button class="evb" id="evb" hidden></button>
       <div class="msg" id="msg"></div>
@@ -632,6 +632,7 @@ function tick(){
 function apply(fx){for(const k in fx)s[k]=clamp(s[k]+fx[k])}
 function act(a){
   if(!found()||asleep()||busy())return;
+  if(hopping){stopHops();$('lMove').style.transform=`translate(${hopX}px,0px)`;$('lShadow').style.transform=`translate(${hopX}px,0px)`}
   apply(ACT[a].fx);s.cnt[a]++;lastAct=a;
   if(s.stage!=='adult'){s.sc.care[a]++;if(a==='pet'||a==='play')s.sc.bond++;if(a==='exercise'||a==='study')s.sc.train++}
   const drop=rollDrop(a),line=reactLine(a)+(drop?` (${drop} 획득!)`:'');
@@ -896,7 +897,44 @@ function runInner(i,dir,m){
   return `<g transform="translate(100 150) scale(${k}) translate(-100 -150)"><g transform="translate(0 -9) ${flip}">${inner}</g></g>`;
 }
 let moveEnd=0,runF=0,dir=1;
-const running=m=>Date.now()<moveEnd&&found()&&!asleep()&&!anim&&['normal','happy','sad'].includes(m);
+// 폴짝 뛰기: 가만히 있다가 가끔 좌우로 몇 번 뛰어서 자리를 옮겨요
+const HOP_MS=560,HOP_GAP=110,HOP_H=14;
+let hopX=0,hopQ=[],hopT0=0,hopFrom=0,hopTo=0,hopRAF=0,hopping=false,hopF=-1;
+// 직접 넣은 '뛰기' 이미지가 있으면: 한 번 뛸 때 1번→마지막 장이 한 바퀴 돌고, 시간은 프레임 수와 속도로 정해요
+const hopImg=()=>null; // 뛰기 전용 이미지는 쓰지 않아요 (지금 모습 그대로 웅크렸다 펴며 이동)
+const hopDur=()=>{const v=hopImg();return v?Math.max(300,Math.min(1600,v.n/v.fps*1000)):HOP_MS};
+const hopFrame=()=>{const v=hopImg();if(!v)return 0;return Math.min(v.n-1,Math.floor((performance.now()-hopT0)/hopDur()*v.n))};
+const running=m=>hopping&&found()&&!asleep()&&!anim&&['normal','happy','sad'].includes(m);
+function startHops(target){
+  const d=target-hopX,n=Math.max(1,Math.ceil(Math.abs(d)/15));
+  hopQ=[];for(let i=1;i<=n;i++)hopQ.push(Math.round(hopX+d*i/n));
+  if(d===0)hopQ=[hopX,hopX];
+  dir=d>0?1:d<0?-1:dir;wx=target;nextHop();
+}
+function nextHop(){
+  if(!hopQ.length){hopping=false;render();return}
+  hopping=true;hopF=-1;hopFrom=hopX;hopTo=hopQ.shift();hopT0=performance.now();
+  if(!hopRAF)hopRAF=requestAnimationFrame(hopLoop);render();
+}
+function hopLoop(t){
+  hopRAF=0;const e=t-hopT0;const mv=$('lMove'),ch=$('lChar');
+  const D=hopDur(),cv=hopImg();
+  if(e<D){
+    // 직접 그린 그림이면 첫 1/8(웅크리기)과 마지막 1/8(착지)은 바닥에 붙어 있어요
+    // 앞 20%: 바닥에서 웅크리기 → 가운데: 쭉 펴면서 뛰기 → 뒤 18%: 내려앉으며 납작
+    const p0=e/D,p=Math.min(1,Math.max(0,(p0-.2)/.62));
+    const x=hopFrom+(hopTo-hopFrom)*p,y=-HOP_H*Math.sin(Math.PI*p);
+    // 뛰어오를 때 늘어나고, 내려앉을 때 납작해져요 (직접 그린 그림이면 그림 동작만 써요)
+    const sq=p0<.2?[1+.14*Math.sin(p0/.2*Math.PI/2),1-.16*Math.sin(p0/.2*Math.PI/2)]:p0>.82?[1+.12*Math.sin((1-p0)/.18*Math.PI),1-.14*Math.sin((1-p0)/.18*Math.PI)]:p<.5?[.92,1.1]:[.97,1.04];
+    if(cv){const f=hopFrame();if(f!==hopF){hopF=f;render()}}
+    hopX=x;mv.style.transform=`translate(${x}px,${y}px)`;const sh=$('lShadow');sh.style.transformBox='fill-box';sh.style.transformOrigin='50% 50%';sh.style.transform=`translate(${x}px,0px) scale(${1+y/40},1)`;ch.style.transform=`scale(${sq[0]},${sq[1]})`;
+    hopRAF=requestAnimationFrame(hopLoop);
+  }else{
+    hopX=hopTo;mv.style.transform=`translate(${hopX}px,0px)`;$('lShadow').style.transform=`translate(${hopX}px,0px)`;ch.style.transform='';
+    if(hopQ.length)setTimeout(nextHop,HOP_GAP);else{hopping=false;render()}
+  }
+}
+function stopHops(){hopQ=[];hopping=false;cancelAnimationFrame(hopRAF);hopRAF=0;$('lChar').style.transform=''}
 
 function charInner(m){
   const st=stage()[0],k=SSCALE[st],f=face(m),ink='#2f4a2a';
@@ -951,7 +989,6 @@ function pickImg(m,run){
   const get=k=>imgs[k]?{key:k,v:imgs[k]}:null;
   let p=null;
   if(m==='sleep')p=get('m_sleep');
-  else if(run)p=get('m_run');
   else if(anim.startsWith('eat'))p=get('m_eat');
   else if(anim==='exercise')p=get('m_exercise');
   else if(anim==='study')p=get('m_study');
@@ -987,7 +1024,7 @@ function render(){
     setL('lRoom',`<image href="${imgs.bg.src}" x="0" y="-10" width="200" height="200" preserveAspectRatio="xMidYMid slice" style="image-rendering:pixelated"/>${night?'<rect width="200" height="180" fill="#0b1238" opacity=".35"/>':''}`);
   }else setL('lRoom',greenRoom(night));
   if(!found()){
-    wx=0;curSprite=null;
+    wx=0;curSprite=null;setL('lShadow','');
     setL('lChar','');setL('lFx','');startIntro();
     const left=Math.max(0,s.boxStart+BOX_MS-now),mm=Math.floor(left/MIN),ss=Math.floor(left%MIN/SEC),tt=1-left/BOX_MS;
     const line=tt<.33?'골목에 종이상자가 놓여 있어요':tt<.66?'상자 안에서 뭔가 움직여요':tt<.9?'상자가 자꾸 들썩여요!':'곧 나올 것 같아요!';
@@ -995,16 +1032,15 @@ function render(){
     $('tagL').textContent='종이상자';$('tagR').textContent=tt<.5?'아침':tt<.8?'오후':'노을';
   }else{
     const m=mood(),run=running(m),pk=pickImg(m,run),im=pk&&pk.v,st=stage(),k=SSCALE[st[0]],headY=Math.round(150-100*k*SSHAPE[st[0]][1]);
-    let ch;curSprite=im&&im.n>1?im:null;
+    let ch,shd='';curSprite=im&&im.n>1?im:null;
     if(im){
       const flt=m==='sick'&&pk.key!=='m_sick'?'saturate(.4)':m==='sleep'&&pk.key!=='m_sleep'?'brightness(.75)':'none';
       const W=Math.round(88*k/.65),H=Math.round(84*k/.65);charBox={half:W/2,top:154-H};
-      ch=`<rect x="${100-W*.4}" y="152" width="${W*.8}" height="4" fill="rgba(0,0,0,.18)"/>`+spriteSVG(im,100-W/2,154-H,W,H,flt);
+      shd=`<rect x="${100-W*.4}" y="152" width="${W*.8}" height="4" fill="rgba(0,0,0,.18)"/>`;ch=spriteSVG(im,100-W/2,154-H,W,H,flt);
       const face=(run?dir:1)*(im.flip?-1:1);
       if(face<0)ch=`<g transform="translate(200 0) scale(-1 1)">${ch}</g>`;
-      if(run&&pk.key!=='m_run'){const hop=-Math.round(Math.abs(Math.sin(runF/RUN_N*Math.PI*2))*5);ch=`<g transform="translate(0 ${hop})">${ch}</g>`}
-    }else{const W=Math.round(60*k/.62);charBox={half:W*.85,top:headY-14};ch=`<rect x="${100-W/2}" y="150" width="${W}" height="4" fill="rgba(0,0,0,.18)"/>`+layer(charInner(m))}
-    if(run&&!im)ch=layer(runInner(runF,dir,m));
+    }else{const W=Math.round(60*k/.62);charBox={half:W*.85,top:headY-14};shd=`<rect x="${100-W/2}" y="150" width="${W}" height="4" fill="rgba(0,0,0,.18)"/>`;ch=layer(charInner(m))}
+    setL('lShadow',shd);
     const cls=run||curSprite?'':anim==='play'||anim==='exercise'||anim==='evo'?'jump':anim==='pet'||anim==='call'?'wig':anim==='tap'?'':'bob';
     setL('lChar',`<g class="${cls}" style="transform-box:fill-box;transform-origin:50% 100%">${ch}</g>`);
     let fx='';const o=fr?1:0,bh=Math.round(52*k),L=100-bh,R=100+bh;
@@ -1024,7 +1060,7 @@ function render(){
     $('tagR').textContent=`${st[1]} · ${ageText()}`;
     if(now>msgT)$('msg').textContent=night?'쿨쿨… '+Math.ceil((s.sleepUntil-now)/SEC)+'초':idleLine(now);
   }
-  $('lMove').style.transform=`translate(${wx}px,0)`;
+  if(!hopping){if(!found()||asleep()){hopX=0;wx=0}$('lMove').style.transform=`translate(${hopX}px,0px)`;$('lShadow').style.transform=`translate(${hopX}px,0px)`}
   const BAD=new Set(['hunger','stress','fatigue']);
   const row=(k,ic,core)=>{const v=Math.round(s[k]);const bad=BAD.has(k);const cls=core?'core':bad?(v>70?'low':v>45?'mid':''):(v<30?'low':v<60?'mid':'');
     return`<div class="st">${icon(ic)}<span>${STAT[k]}</span><div class="track"><div class="fill ${cls}" style="width:${v}%"></div></div><span class="n">${v}</span></div>`};
@@ -1072,7 +1108,7 @@ $('nmIn').oninput=e=>{s.name=e.target.value.trim().slice(0,8)||'콩떡이';save(
 // ── 캐릭터 이미지 · 스프라이트 시트 ──
 // imgs[key] = {src, n(프레임 수), fps, w, h(시트 크기), flip(왼쪽을 보는 그림)}
 const DATA_RE=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
-const MOTIONS=[['base','기본'],['m_run','달리기'],['m_joy','기쁨'],['m_eat','먹기'],['m_sleep','잠'],['m_exercise','운동'],['m_study','공부'],['m_wash','씻기'],['m_sad','슬픔'],['m_sick','아픔']];
+const MOTIONS=[['base','기본'],['m_joy','기쁨'],['m_eat','먹기'],['m_sleep','잠'],['m_exercise','운동'],['m_study','공부'],['m_wash','씻기'],['m_sad','슬픔'],['m_sick','아픔']];
 const GROUPS=[['방 배경 (넣으면 기본 방 대신 쓰여요)',[['bg','방 배경']]],['동작',MOTIONS],['성장 단계 (기본 대신 쓰여요)',STAGES.filter(x=>x[0]!=='teen').map(([id,n])=>['g_'+id,n])],['진화 형태 (성장 단계 대신 쓰여요)',FORMS.slice(1).map(f=>['f_'+f.id,f.n])]];
 const LABEL=Object.fromEntries(GROUPS.flatMap(g=>g[1]));
 const FPS=[[3,'아주 느리게'],[6,'느리게'],[8,'보통'],[12,'빠르게'],[16,'아주 빠르게']];
@@ -1180,7 +1216,7 @@ $('edFlip').onchange=e=>edSet(v=>{v.flip=e.target.checked});
 $('edClose').onclick=()=>{edKey='';drawSlots()};
 $('clrImg').onclick=async()=>{imgs={};edKey='';await saveImgs();$('imgMsg').textContent='이미지를 모두 지웠어요.';drawSlots();render()};
 function spriteSVG(v,x,y,W,H,filter){
-  const fw=v.w/v.n,f=v.n>1?Math.floor(Date.now()/(1000/v.fps))%v.n:0;
+  const fw=v.w/v.n,f=v.n<2?0:Math.floor(Date.now()/(1000/v.fps))%v.n;
   return`<svg x="${x}" y="${y}" width="${W}" height="${H}" viewBox="${f*fw} 0 ${fw} ${v.h}" preserveAspectRatio="xMidYMax meet" style="filter:${filter}"><image href="${v.src}" width="${v.w}" height="${v.h}" style="image-rendering:pixelated"/></svg>`;
 }
 function spriteLoop(){if(curSprite&&!document.hidden)render();setTimeout(spriteLoop,curSprite?1000/curSprite.fps:300)}
@@ -1232,16 +1268,15 @@ if(found()&&away>30){say(GREET[affIdx()],4000);if(Math.random()<.6)setTimeout(()
 setInterval(tick,1000);
 setInterval(()=>{if(anim||asleep()){fr^=1;render()}},350);
 // 방 안을 이리저리 돌아다니기
-setInterval(()=>{if(found()&&!asleep()&&!anim&&Math.random()<.55){const opts=[-38,-20,0,20,38].filter(v=>v!==wx);const nx=pick(opts);dir=nx>wx?1:-1;wx=nx;moveEnd=Date.now()+1600;render()}},6500);
+setInterval(()=>{if(!found()||asleep()||anim||hopping||busy())return;const r=Math.random();if(r<.2)startHops(hopX);else if(r<.6){const opts=[-38,-20,0,20,38].filter(v=>v!==Math.round(hopX));startHops(pick(opts))}},5000);
 // 이동하는 동안 달리기 프레임 넘기기 (0.09초마다)
-setInterval(()=>{if(Date.now()<moveEnd+100){runF=(runF+1)%RUN_N;render()}},90);
 // 콩떡이를 콕 누르면 반응 (능력치 변화 없음)
 // 화면 속 캐릭터를 누르면 쓰다듬기 (버튼 대신)
 $('scene').addEventListener('click',e=>{
   if(!found())return;
   const sv=$('scene'),r=sv.getBoundingClientRect(),k=Math.min(r.width/200,r.height/180);
   const vx=(e.clientX-r.left-(r.width-200*k)/2)/k,vy=(e.clientY-r.top-(r.height-180*k)/2)/k;
-  const cx=100+wx,hit=Math.abs(vx-cx)<=charBox.half+6&&vy>=charBox.top-6&&vy<=160;
+  const cx=100+hopX,hit=Math.abs(vx-cx)<=charBox.half+6&&vy>=charBox.top-6&&vy<=160;
   if(!hit)return;
   if(asleep()){say('쉿… 자고 있어요',1800);return}
   if(busy())return;
