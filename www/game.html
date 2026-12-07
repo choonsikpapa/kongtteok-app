@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612080010">
+<meta name="kt-version" content="202612080024">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -1037,9 +1037,10 @@ function render(){
       const flt=m==='sick'&&pk.key!=='m_sick'?'saturate(.4)':m==='sleep'&&pk.key!=='m_sleep'?'brightness(.75)':'none';
       const W=Math.round(88*k/.65),H=Math.round(84*k/.65);charBox={half:W/2,top:154-H};
       shd=`<rect x="${100-W*.4}" y="152" width="${W*.8}" height="4" fill="rgba(0,0,0,.18)"/>`;ch=spriteSVG(im,100-W/2,154-H,W,H,flt);
-      const face=(run?dir:1)*(im.flip?-1:1);
+      // 이동한 방향을 바라봐요 (멈춘 뒤에도 그 방향 유지)
+      const face=dir*(im.flip?-1:1);
       if(face<0)ch=`<g transform="translate(200 0) scale(-1 1)">${ch}</g>`;
-    }else{const W=Math.round(60*k/.62);charBox={half:W*.85,top:headY-14};shd=`<rect x="${100-W/2}" y="150" width="${W}" height="4" fill="rgba(0,0,0,.18)"/>`;ch=layer(charInner(m))}
+    }else{const W=Math.round(60*k/.62);charBox={half:W*.85,top:headY-14};shd=`<rect x="${100-W/2}" y="150" width="${W}" height="4" fill="rgba(0,0,0,.18)"/>`;ch=layer(charInner(m));if(dir<0)ch=`<g transform="translate(200 0) scale(-1 1)">${ch}</g>`}
     setL('lShadow',shd);
     const cls=run||curSprite?'':anim==='play'||anim==='exercise'||anim==='evo'?'jump':anim==='pet'||anim==='call'?'wig':anim==='tap'?'':'bob';
     setL('lChar',`<g class="${cls}" style="transform-box:fill-box;transform-origin:50% 100%">${ch}</g>`);
