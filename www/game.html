@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612071706">
+<meta name="kt-version" content="202612072243">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -794,7 +794,7 @@ function greenRoom(n){
   let o=`<image href="${grBase()}" x="0" y="-10" width="200" height="200" style="image-rendering:pixelated"/>`+grProps(n,k,S);
   // 창문 유리: x 117~186, y 26~78
   const G={x:117,y:26,w:70,h:52};
-  o+=`<defs><clipPath id="glass"><rect x="${G.x}" y="${G.y}" width="${G.w}" height="${G.h}"/></clipPath></defs>`;
+  o+=`<defs><clipPath id="glass"><rect x="117.19" y="25.94" width="32.81" height="35.94"/><rect x="154.69" y="25.94" width="29.69" height="26.56"/><rect x="185.94" y="25.94" width="1.56" height="26.56"/><rect x="154.69" y="52.50" width="28.12" height="1.56"/><rect x="154.69" y="54.06" width="26.56" height="4.69"/><rect x="154.69" y="58.75" width="28.12" height="1.56"/><rect x="154.69" y="60.31" width="32.81" height="18.75"/><rect x="143.75" y="61.88" width="6.25" height="1.56"/><rect x="146.88" y="63.44" width="3.12" height="1.56"/></clipPath></defs>`;
   if(n)o+=`<g clip-path="url(#glass)"><rect x="${G.x}" y="${G.y}" width="${G.w}" height="${G.h}" fill="#1d2a58"/><circle cx="170" cy="38" r="5" fill="#fff3b0"/><circle cx="167" cy="36" r="4.5" fill="#1d2a58"/>${[[126,34],[140,46],[152,32],[134,62],[176,60]].map(([x,y])=>`<rect x="${x}" y="${y}" width="2" height="2" fill="#fff"/>`).join('')}</g>`;
   if(ev==='rain')o+=`<g clip-path="url(#glass)"><rect x="${G.x}" y="${G.y}" width="${G.w}" height="${G.h}" fill="#5a6a88" opacity=".55"/>${[[124,30],[136,44],[150,34],[164,48],[178,32],[128,60],[156,64],[172,66]].map(([x,y])=>`<path d="M${x} ${y}l-3 8" stroke="#cfe6ff" stroke-width="2"/>`).join('')}</g>`;
   if(ev==='rainbow')o+=`<g clip-path="url(#glass)">${['#e5534b','#f2a03b','#f2e27a','#5ab06a','#4a7ad8','#8a6ad8'].map((c,i)=>`<path d="M${122+i*3} 80a${30-i*3} ${30-i*3} 0 0 1 ${60-i*6} 0" stroke="${c}" stroke-width="3" fill="none"/>`).join('')}</g>`;
@@ -981,7 +981,8 @@ function setL(id,html){if(LC[id]!==html){LC[id]=html;$(id).innerHTML=html}}
 function sparkle(x,y,c){return`<rect x="${x}" y="${y-3}" width="2" height="8" fill="${c}"/><rect x="${x-3}" y="${y}" width="8" height="2" fill="${c}"/>`}
 function render(){
   const night=asleep(),now=Date.now();
-  if(found()&&imgs.bg){
+  if(found()&&night){setL('lRoom','<rect width="200" height="180" fill="#ffffff"/>')}
+  else if(found()&&imgs.bg){
     // 직접 넣은 방 배경: 화면을 꽉 채우고 넘치는 위아래는 잘라요. 밤에는 어둡게.
     setL('lRoom',`<image href="${imgs.bg.src}" x="0" y="-10" width="200" height="200" preserveAspectRatio="xMidYMid slice" style="image-rendering:pixelated"/>${night?'<rect width="200" height="180" fill="#0b1238" opacity=".35"/>':''}`);
   }else setL('lRoom',greenRoom(night));
@@ -1007,7 +1008,7 @@ function render(){
     const cls=run||curSprite?'':anim==='play'||anim==='exercise'||anim==='evo'?'jump':anim==='pet'||anim==='call'?'wig':anim==='tap'?'':'bob';
     setL('lChar',`<g class="${cls}" style="transform-box:fill-box;transform-origin:50% 100%">${ch}</g>`);
     let fx='';const o=fr?1:0,bh=Math.round(52*k),L=100-bh,R=100+bh;
-    if(m==='sleep'&&!(pk&&pk.key==='m_sleep'))fx+=pxZ(R-6,headY+4-o*4,3,'#e8eeff')+pxZ(R+8,headY-10-o*4,2,'#e8eeff');
+    if(m==='sleep'&&!(pk&&pk.key==='m_sleep'))fx+=pxZ(R-6,headY+4-o*4,3,'#5a6ab0')+pxZ(R+8,headY-10-o*4,2,'#5a6ab0');
     if(anim.startsWith('eat'))fx+=iconRects(anim.slice(4),L-26,122+o,2);
     if(anim==='play')fx+=iconRects('ball',Math.min(170,R+6),o?78:100,2);
     if(anim==='pet')fx+=iconRects('heart',L-20,headY+4-o*6,2)+iconRects('heart',R-4,headY-4-o*6,2);
