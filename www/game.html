@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612070934">
+<meta name="kt-version" content="202612071038">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -29,6 +29,7 @@ body{margin:0;background:var(--bg);background-image:linear-gradient(45deg,rgba(0
 .day{display:flex;align-items:center;gap:6px;background:var(--frame2);padding:4px 10px;font-size:17px;white-space:nowrap;margin:3px}
 .day svg{width:20px;height:20px;display:block}
 .lcd{position:relative;aspect-ratio:10/9;overflow:hidden;background:#000;margin:3px}
+.lcd>canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;object-fit:cover;z-index:1}.lcd>canvas[hidden]{display:none}
 .lcd>svg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;cursor:pointer}
 .tag{position:absolute;top:8px;z-index:2;font-size:13px;padding:2px 8px;background:#fffaf0;color:#2b2320;box-shadow:0 -2px 0 0 #2b2320,0 2px 0 0 #2b2320,-2px 0 0 0 #2b2320,2px 0 0 0 #2b2320;white-space:nowrap}
 #tagL{left:10px}#tagR{right:10px}
@@ -138,6 +139,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
   <div class="console">
     <div class="hd"><span id="hdIcon"></span><h1 id="title">콩떡이 키우기</h1><div class="day"><span id="day">DAY 1</span><span id="dayIcon"></span></div></div>
     <div class="lcd pb" id="lcd">
+      <canvas id="intro" width="64" height="64" hidden aria-label="골목에 놓인 종이상자"></canvas>
       <svg id="scene" viewBox="0 0 200 180" shape-rendering="crispEdges" aria-label="콩떡이의 방"><g id="lRoom"></g><g id="lMove" style="transition:transform 1.6s linear"><g id="lChar"></g><g id="lFx"></g></g></svg>
       <div class="tag" id="tagL"></div><div class="tag" id="tagR"></div>
       <button class="evb" id="evb" hidden></button>
@@ -545,7 +547,7 @@ function checkEvo(){
 function flash(){const fl=$('flash');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on')}
 function tick(){
   const now=Date.now();
-  if(!found()&&now>=s.boxStart+BOX_MS){s.foundAt=s.boxStart+BOX_MS;say(`상자 안에서 아기 ${s.name}를 발견했어요!`,5000)}
+  if(!found()&&now>=s.boxStart+BOX_MS){s.foundAt=s.boxStart+BOX_MS;say(`상자 안에서 아기 ${s.name}를 발견했어요!`,5000);$('intro').hidden=true;flash()}
   if(found())step((now-Math.max(s.last,s.foundAt))/MIN);
   s.last=now;
   if(s.sleepUntil&&now>=s.sleepUntil){s.sleepUntil=0;say('잘 잤다! 개운해')}
@@ -585,6 +587,101 @@ function eatItem(id){
   s.items[id]--;s.x.items++;apply(it.fx);say(it.say);setAnim('eat:'+it.ic,2100);
   checkEvo();save();render();drawItems();closeAll();
 }
+
+// ── 처음 장면: 골목의 종이상자 (64×64 도트, 아침 → 노을) ──
+const INTRO={next:0,until:0,amp:1,last:0};
+const hx=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];
+const mix=(a,b,t)=>{const A=hx(a),B=hx(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+// 아침 → 한낮 → 노을, 세 지점 사이를 이어요
+const tri=(a,b,c,t)=>t<.5?mix(a,b,t*2):mix(b,c,(t-.5)*2);
+function drawIntro(cv,now){
+  const t=Math.max(0,Math.min(1,(now-s.boxStart)/BOX_MS)),x=cv.getContext('2d');
+  x.setTransform(1,0,0,1,0,0);
+  const P=(px,py,c)=>{x.fillStyle=c;x.fillRect(px,py,1,1)},R=(px,py,w,h,c)=>{x.fillStyle=c;x.fillRect(px,py,w,h)};
+  const warm=c=>mix(c,'#ff9a5a',Math.max(0,t-.45)*.55),dusk=c=>mix(warm(c),'#3a2f5a',Math.max(0,t-.7)*.5);
+  // 하늘: 띠 4개 + 경계는 바둑판 디더링
+  const bands=[tri('#5fb6f2','#4aa3e8','#3d3a80',t),tri('#86cbf7','#78c0f3','#b0507a',t),tri('#b3e0fb','#a9dcf8','#f0786a',t),tri('#dcf2ff','#d4efff','#ffb46a',t)];
+  const bh=[6,6,5,7];let yy=0;
+  bands.forEach((c,i)=>{R(0,yy,64,bh[i],c);if(i<3)for(let px=0;px<64;px+=2)P(px+((yy+bh[i]-1)%2),yy+bh[i]-1,bands[i+1]);yy+=bh[i]});
+  // 해: 오른쪽 위에서 지평선으로
+  const sx=Math.round(52-t*6),sy=Math.round(6+t*7),sc=tri('#fff4b0','#fffbe0','#ff8a3d',t),sg=tri('#ffffff','#ffffff','#ffc070',t),r=3+Math.round(t);
+  for(let dy=-r-1;dy<=r+1;dy++)for(let dx=-r-1;dx<=r+1;dx++){const d=dx*dx+dy*dy;if(d<=r*r)P(sx+dx,sy+dy,sc);else if(d<=(r+1)*(r+1)&&t>.5)P(sx+dx,sy+dy,sg)}
+  // 구름: 오른쪽에서 왼쪽으로 천천히 지나가요
+  const CL=[[['...wwww.....','..wwwwwww.w.','.wwwwwwwwwww','wwwwwwwwwwww','.ssssssssss.'],3,1300,0],[['..www...','.wwwwww.','wwwwwwww','.ssssss.'],9,2100,30],[['....ww.....','..wwwwww...','.wwwwwwwww.','wwwwwwwwwww','.sssssssss.'],6,1700,50]];
+  const cw=tri('#ffffff','#ffffff','#ffd2c0',t),cs=tri('#cfe6f5','#d6ebf7','#d97a86',t);
+  CL.forEach(([m,cy,spd,off])=>{const w=m[0].length,span=64+w,cx0=Math.round((((off-now/spd)%span)+span)%span)-w;m.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch!=='.')P(cx0+i,cy+j,ch==='w'?cw:cs)}))});
+  // ── 보내 준 그림 구도: 왼쪽 벽돌 담장, 가운데 왼쪽 전봇대, 담장 너머 덤불, 오른쪽 아래 덤불, 전봇대 옆 상자 ──
+  // 담장 너머 덤불 (전봇대 양쪽으로 몽글몽글)
+  const leaf=dusk('#5aa24f'),leafL=dusk('#8ccf6e'),leafD=dusk('#3b7a3c'),lo=dusk('#244a28');
+  const tops=[[0,14],[3,12],[6,13],[9,11],[12,12],[15,11],[18,13],[31,12],[34,10],[37,12],[40,9],[43,11],[46,12],[49,10],[52,12],[55,11],[58,13],[61,12],[64,13]];
+  const topAt=px=>{let a=tops[0],b=tops[tops.length-1];for(let i=0;i<tops.length-1;i++)if(px>=tops[i][0]&&px<=tops[i+1][0]){a=tops[i];b=tops[i+1];break}const k=(px-a[0])/Math.max(1,b[0]-a[0]);return Math.round(a[1]+(b[1]-a[1])*k-Math.sin(k*Math.PI)*1.6)};
+  for(let px=0;px<64;px++){const tp=topAt(px);P(px,tp-1,lo);R(px,tp,1,20-tp,leaf);P(px,tp,leafL);if(px%3===0)P(px,tp+1,leafL);if(px%4===2)P(px,tp+3,leafD);if(px%5===1)P(px,tp+5,leafD)}
+  // 담장 윗돌 (작은 블록이 이어진 난간)
+  const wl=dusk('#e2ddd2'),wd=dusk('#b9b2a4'),wc=dusk('#f1eee8'),wo=dusk('#6e675c');
+  R(0,18,64,1,wo);R(0,19,64,2,wc);R(0,21,64,1,wo);R(0,22,64,1,wd);
+  for(let px=3;px<64;px+=6)R(px,19,1,2,wd);
+  // 담장 몸통: 왼쪽은 벽돌, 오른쪽은 매끈한 면
+  R(0,23,64,27,wl);R(0,23,64,1,wd);
+  [[27,0,21],[33,0,21],[39,0,21],[27,31,7],[33,31,4]].forEach(([y,x0,w])=>R(x0,y,w,1,wo));
+  [[8,23,4],[16,23,4],[4,28,5],[12,28,5],[8,34,5],[16,34,5],[2,40,4]].forEach(([x0,y,hh])=>R(x0,y,1,hh,wo));
+  // 바닥
+  const gl=dusk('#d4cec3'),gd=dusk('#b3ac9f'),ge=dusk('#6e675c');
+  R(0,50,64,1,ge);R(0,51,64,22,gl);R(0,58,64,1,gd);
+  R(4,44,1,6,ge);[[5,53],[6,54],[8,53],[56,51],[57,51],[56,56],[57,56],[58,56]].forEach(([a,b])=>P(a,b,ge));
+  // 그림자: 해가 질수록 왼쪽으로 길어져요
+  const shL=Math.round(3+t*12),sh='rgba(40,30,60,.28)';
+  x.fillStyle=sh;x.fillRect(27-shL,51,shL+3,2);x.fillRect(9-Math.round(shL*.7),52,13+Math.round(shL*.7),2);
+  // 전봇대
+  const pl=dusk('#fbfaf6'),pm=dusk('#e6e2da'),pd=dusk('#c2bcb0'),po='#2f2a26';
+  R(21,0,1,48,po);R(30,0,1,48,po);R(22,0,2,48,pl);R(24,0,5,48,pm);R(29,0,1,48,pd);
+  [[22,3],[29,8],[28,9],[22,35]].forEach(([a,b])=>P(a,b,pd));
+  // 검은 사선 줄무늬 세 개
+  for(let py=26;py<43;py++)for(let px=22;px<30;px++){const band=(py-(px-22)*0.6-26);const m=((band%6)+6)%6;if(m<2.6)P(px,py,px>=28?'#141110':'#2b2320')}
+  // 받침
+  R(20,43,12,1,po);R(20,44,1,6,po);R(31,44,1,6,po);R(21,44,10,6,pm);R(21,44,2,6,pl);R(29,44,2,6,pd);R(20,49,12,1,po);
+  // 표지판 (살짝 기울어진 네모)과 작은 계량기
+  R(24,13,6,1,po);R(23,14,1,5,po);R(30,14,1,4,po);R(24,19,5,1,po);R(24,14,6,5,dusk('#fffdf8'));P(29,18,po);
+  R(26,20,1,1,po);R(26,21,5,1,po);R(26,22,1,4,po);R(30,22,1,4,po);R(27,22,3,4,dusk('#f4f1ea'));R(26,26,5,1,po);R(27,27,1,1,po);R(29,27,1,1,po);
+  // 오른쪽 아래 덤불
+  const bm=dusk('#56a24c'),bl=dusk('#86cc68'),bd=dusk('#357236'),bo='#1d3a20';
+  const bush=[[47,46,4],[51,43,5],[56,40,5],[60,43,5],[55,46,4],[61,47,3]];
+  bush.forEach(([cx,cy,rr])=>{for(let dy=-rr;dy<=rr;dy++)for(let dx=-rr;dx<=rr;dx++)if(dx*dx+dy*dy<=rr*rr&&cy+dy<=50)P(cx+dx,cy+dy,bo)});
+  bush.forEach(([cx,cy,rr])=>{const q=rr-1;for(let dy=-q;dy<=q;dy++)for(let dx=-q;dx<=q;dx++)if(dx*dx+dy*dy<=q*q&&cy+dy<=49)P(cx+dx,cy+dy,dy<-q/2?bl:dx>q/2?bd:bm)});
+  R(43,50,21,1,bo);
+  // 상자 흔들기: 처음엔 가끔, 나올 때가 될수록 자주 · 세게
+  if(now>=INTRO.next){
+    const dur=380+520*t;INTRO.until=now+dur;INTRO.amp=t>.65?2:1;
+    const gap=900+11000*Math.pow(1-t,2);INTRO.next=now+dur+gap*(.6+Math.random()*.8);
+  }
+  const shaking=now<INTRO.until,ph=Math.floor(now/90)%4;
+  const dx=shaking?[0,1,0,-1][ph]*INTRO.amp:0,hop=shaking&&INTRO.amp>1&&ph%2?-1:0;
+  const bo2='#5a3a20',bf=dusk('#c8945a'),bs=dusk('#a8743e'),bt=dusk('#ddb076'),bth=dusk('#efc994'),tape=dusk('#eadbb0');
+  const BX=8,BY=38+hop;
+  // 윗부분은 흔들림만큼 밀리고 아랫부분은 버텨서 기우뚱해 보여요
+  const row=(y,x0,w,c)=>{const off=y<BY+5?dx:y<BY+9?Math.sign(dx):0;R(x0+off,y,w,1,c)};
+  for(let y=BY;y<=BY+2;y++){row(y,BX+1,13,bo2)}
+  for(let y=BY+1;y<=BY+2;y++){row(y,BX+2,11,y===BY+1?bth:bt)}
+  row(BY+1,BX+6,2,tape);row(BY+2,BX+6,2,tape);
+  for(let y=BY+3;y<=BY+13;y++){row(y,BX,15,bo2);if(y<BY+13){row(y,BX+1,10,bf);row(y,BX+11,3,bs);row(y,BX+6,2,tape)}}
+  row(BY+3,BX+1,13,bo2);
+  row(BY+4,BX+2,1,tape);row(BY+5,BX+2,1,tape);row(BY+10,BX+2,1,tape);row(BY+11,BX+2,1,tape);
+  const em=dusk('#7a5030');row(BY+7,BX+9,2,em);row(BY+8,BX+8,1,em);row(BY+8,BX+11,1,em);row(BY+9,BX+8,1,em);row(BY+9,BX+11,1,em);row(BY+10,BX+9,2,em);row(BY+8,BX+12,1,em);row(BY+9,BX+12,1,em);row(BY+7,BX+11,1,em);row(BY+10,BX+11,1,em);
+  if(shaking){const m=dusk('#6a5a4a');R(BX-3,BY+4,1,3,m);R(BX-2,BY+8,1,2,m);
+    if(t>.75){const d=dusk('#eeeae0');R(BX-1+ph,BY+14,2,1,d);R(BX+12-ph,BY+14,2,1,d)}}
+  if(t>.9&&ph<2){const e='#e5534b';R(BX+6,BY-8,2,5,e);R(BX+6,BY-2,2,1,e)}
+  x.setTransform(1,0,0,1,0,0);
+  return{t,shaking};
+}
+let introRAF=0,introLast=0;
+function introLoop(now){
+  introRAF=0;
+  if(found()){$('intro').hidden=true;return}
+  const cv=$('intro');cv.hidden=false;
+  if(now-introLast>=80){introLast=now;const r=drawIntro(cv,Date.now());introState=r}
+  introRAF=requestAnimationFrame(introLoop);
+}
+let introState={t:0,shaking:false};
+function startIntro(){if(!found()&&!introRAF)introRAF=requestAnimationFrame(introLoop)}
 
 // ── 그림 ──
 // ── 방 배경: 캐릭터와 같은 방식(굵은 외곽선 벡터 → 200×180 도트 변환) ──
@@ -842,10 +939,11 @@ function render(){
   setL('lRoom',layer(room(night)));
   if(!found()){
     wx=0;curSprite=null;
-    setL('lChar',`<g class="shake" style="transform-box:fill-box;transform-origin:50% 100%">${boxSprite()}</g>`);setL('lFx','');
-    const left=Math.max(0,s.boxStart+BOX_MS-now),mm=Math.floor(left/MIN),ss=Math.floor(left%MIN/SEC);
-    if(now>msgT)$('msg').textContent=`상자가 꼼지락거려요… ${mm}:${String(ss).padStart(2,'0')}`;
-    $('tagL').textContent='종이상자';$('tagR').textContent='발견 전';
+    setL('lChar','');setL('lFx','');startIntro();
+    const left=Math.max(0,s.boxStart+BOX_MS-now),mm=Math.floor(left/MIN),ss=Math.floor(left%MIN/SEC),tt=1-left/BOX_MS;
+    const line=tt<.33?'골목에 종이상자가 놓여 있어요':tt<.66?'상자 안에서 뭔가 움직여요':tt<.9?'상자가 자꾸 들썩여요!':'곧 나올 것 같아요!';
+    if(now>msgT)$('msg').textContent=`${line} ${mm}:${String(ss).padStart(2,'0')}`;
+    $('tagL').textContent='종이상자';$('tagR').textContent=tt<.5?'아침':tt<.8?'오후':'노을';
   }else{
     const m=mood(),run=running(m),pk=pickImg(m,run),im=pk&&pk.v,st=stage(),k=SSCALE[st[0]],headY=Math.round(150-100*k*SSHAPE[st[0]][1]);
     let ch;curSprite=im&&im.n>1?im:null;
