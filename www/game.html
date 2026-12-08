@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612090055">
+<meta name="kt-version" content="202612090124">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -1147,11 +1147,20 @@ async function stitch(srcs,maxH=160){
 // 한 장: 가로가 세로의 정수배면 그 수만큼 프레임으로 봐요
 async function fromSheet(src,maxH=160){
   const i=await loadImage(src);const r=i.width/i.height,nr=Math.round(r);
-  const n=r>=1.5&&Math.abs(i.width-nr*i.height)<=Math.max(2,i.height*.03)?Math.min(32,nr):1;
+  // 프레임이 정사각형이면 그 수만큼, 정사각형이 아니어도 옆으로 긴 그림이면 2장(다마고치식)으로 봐요
+  const n=r>=1.5&&Math.abs(i.width-nr*i.height)<=Math.max(2,i.height*.03)?Math.min(32,nr):r>=1.3?2:1;
   const k=Math.min(1,maxH/i.height,4096/i.width);
   const c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));
   const x=c.getContext('2d');x.imageSmoothingEnabled=k<.5;x.drawImage(i,0,0,c.width,c.height);
   return{src:c.toDataURL('image/png'),n,fps:defFps(n),w:c.width,h:c.height,flip:false};
+}
+async function gifFrames(f){
+  if(!('ImageDecoder' in window))return[];
+  const dec=new ImageDecoder({data:await f.arrayBuffer(),type:f.type});await dec.tracks.ready;
+  const n=Math.min(32,dec.tracks.selectedTrack.frameCount),out=[];if(n<2)return[];
+  const c=document.createElement('canvas'),x=c.getContext('2d');
+  for(let k=0;k<n;k++){const {image}=await dec.decode({frameIndex:k});c.width=image.displayWidth;c.height=image.displayHeight;x.clearRect(0,0,c.width,c.height);x.drawImage(image,0,0);image.close();out.push(c.toDataURL('image/png'))}
+  return out;
 }
 const fileURL=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
 async function fillMeta(){for(const k in imgs){const v=imgs[k];if(!v.w||!v.h){try{const i=await loadImage(v.src);v.w=i.width;v.h=i.height}catch(e){delete imgs[k]}}}}
@@ -1207,13 +1216,16 @@ $('slots').addEventListener('change',async e=>{
   const files=[...inp.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
   $('imgMsg').textContent='불러오는 중…';
   try{
-    const urls=[];for(const f of files.slice(0,32))urls.push(await fileURL(f));
+    let urls=[];
+    // 움직이는 GIF 한 개를 넣으면 프레임을 꺼내서 움직임으로 만들어요
+    if(files.length===1&&/gif$/i.test(files[0].type)){try{urls=await gifFrames(files[0])}catch(e){urls=[]}}
+    if(urls.length<2){urls=[];for(const f of files.slice(0,32))urls.push(await fileURL(f))}
     const bgSlot=inp.dataset.m==='bg';
     const v=bgSlot?await fromSheet(urls[0],512):urls.length>1?await stitch(urls):await fromSheet(urls[0]);
     if(bgSlot){v.n=1}
     imgs[inp.dataset.m]=v;edKey=inp.dataset.m;
     const ok=await saveImgs();
-    if(ok)$('imgMsg').textContent=bgSlot?'방 배경을 바꿨어요!':v.n>1?`${v.n}프레임 움직임으로 넣었어요. 아래에서 속도와 프레임 수를 바꿀 수 있어요.`:'한 장짜리 이미지로 넣었어요. 시트라면 아래에서 프레임 수를 맞춰 주세요.';
+    if(ok)$('imgMsg').textContent=bgSlot?'방 배경을 바꿨어요!':v.n>1?`${v.n}장 움직임으로 넣었어요${v.n===2?' (다마고치식)':''}. 아래 \'조정\'에서 속도와 장 수를 바꿀 수 있어요.`:'한 장짜리 이미지로 넣었어요. 시트라면 아래에서 프레임 수를 맞춰 주세요.';
   }catch(err){$('imgMsg').textContent='이 파일은 열 수 없어요. PNG나 JPG로 다시 시도해 주세요.'}
   inp.value='';drawSlots();render();
 });
