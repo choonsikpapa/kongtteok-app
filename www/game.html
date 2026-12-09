@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612091307">
+<meta name="kt-version" content="202612091529">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -332,9 +332,80 @@ const GREET=['아, 왔구나…','왔다! 기다렸어','보고 싶었어!','왔
 const TAP=[['깜짝이야!','앗… 누구야?'],['왜~?','나 불렀어?'],['헤헤, 간지러워','같이 있자!'],['사랑해!','헤헤, 또 콕 해 줘']];
 const GROW_TO={child:'어린이로',teen:'청소년으로',adult:'성체로'};
 function timeLine(){const h=new Date().getHours();return h>=5&&h<11?'좋은 아침! 잘 잤어?':h<17?'햇살이 따뜻해':h<22?'저녁노을이 예쁘다':'밤이 깊었어… 너도 푹 쉬어'}
+// ── 말투: 아기(옹알이 → 단어 → 두 단어), 청학동(서당 아이의 예스러운 말), 장난꾸러기(허세 가득 반말) ──
+// 아기는 이번 단계에서 공부한 횟수만큼 말을 배워요: 0~1회 옹알이, 2~3회 한 단어, 4회 이상 두 단어
+const babyLv=()=>{const n=(s.sc&&s.sc.care&&s.sc.care.study)||0;return n>=4?2:n>=2?1:0};
+const VOICE={
+  baby:{
+    act:{feed:[['냠냠… 아부부!','응애! 우마마'],['맘마! 맘마!','냠! 마시써'],['맘마 마시써!','콩떡 배 불러']],
+      exercise:[['우우… 으쌰?','꺄르르!'],['으쌰!','영차!'],['콩떡 영차 해써!','으쌰 으쌰 튼튼!']],
+      play:[['꺄르르!','(손발을 파닥파닥)'],['까꿍!','또! 또!'],['또 놀아 조!','콩떡 재미써!']],
+      pet:[['우웅… 헤헤','아부… (방긋)'],['조아!','헤헤, 조아'],['쓰담 조아!','콩떡 기분 조아']],
+      wash:[['푸푸… 뽀글뽀글','으앙… 물!'],['물! 뽀득!','첨벙첨벙!'],['콩떡 깨끄태!','뽀득 뽀득 조아']],
+      study:[['우…? 아바바','(눈을 동그랗게 뜬다)'],['이거… 머야?','마… 맘마?'],['콩떡 알아써!','하나, 둘… 세엣!']],
+      sleep:[['(쪽쪽 손가락을 빨며 잠든다)','새근… 새근…'],['코… 코…','자… 자자'],['콩떡 코 자','잘 자아… 쿨쿨']]},
+    sp:{full:[['우웩… (고개를 돌린다)'],['시러!'],['배 불러, 시러']],tired:[['으앙… 으아앙'],['졸려…'],['콩떡 졸려…']],stress:[['으앙!'],['시러! 시러!'],['머리 아야…']]},
+    cond:{'기운이 없어요':[['응애… 으앙…'],['아야…'],['콩떡 아야 해…']],'배고파요':[['응애! 응애!'],['맘마… 맘마!'],['콩떡 배고파…']],'스트레스가 높아요':[['으아앙!'],['시러시러!'],['콩떡 심심해!']],'많이 피곤해요':[['하아암… 으앙'],['코… 졸려…'],['콩떡 코 잘래']],'씻고 싶어요':[['으앙… (꼼지락)'],['찝찝…'],['콩떡 씻을래']],'기분이 가라앉았어요':[['훌쩍… 응애…'],['시무룩…'],['콩떡 슬퍼…']]},
+    idle:[['(옹알옹알)','아부부…','우우? 꺄!','(뒹굴뒹굴)','바바바바'],['조아!','이거 머야?','맘마?','꺄르르!','(손가락으로 이것저것 가리킨다)'],['콩떡 여기 이써!','이거 머야? 신기해','같이 노라 조','콩떡 기분 조아','하나, 둘, 세엣!']],
+    health:['(볼이 발그레, 쌩쌩해 보여요)','(콧물을 훌쩍여요)'],
+    aff:['(낯선 듯 꼼지락)','(방긋 웃어요)','(팔을 뻗어 안아 달래요)','(꼭 붙어서 안 떨어져요)'],
+    greet:[['꺄아! (팔을 파닥파닥)'],['왔다! 왔다!'],['보고 시퍼써!']],
+    bed:[['하아암… 으앙…'],['졸려… 코…'],['콩떡 코 자고 시퍼…']],
+    morning:[['꺄르르! (번쩍 눈을 떴어요)'],['아침! 아침!'],['콩떡 일어나써!']],
+    learn:['콩떡이가 첫 단어를 말하기 시작했어요!','콩떡이가 두 단어를 이어 말해요!']
+  },
+  cheonghak:{
+    act:{feed:['잘 먹겠사옵니다. 쌀 한 톨도 남기지 않겠사옵니다','음식을 주신 은혜, 잊지 않겠사옵니다','맛이 참으로 좋사옵니다'],
+      exercise:['몸이 튼튼해야 글공부도 잘되는 법이옵니다','하나, 둘! 바른 자세로 하겠사옵니다','땀이 나니 정신이 맑아지옵니다'],
+      play:['노는 것도 배움이라 하였사옵니다','잠시 쉬었다가 다시 글을 읽겠사옵니다','허허, 오랜만에 크게 웃어 보옵니다'],
+      pet:['과분한 칭찬이옵니다…','스승님 손길에 힘이 나옵니다','더욱 정진하겠사옵니다'],
+      wash:['몸가짐이 바르면 마음도 바르다 하였사옵니다','의관을 단정히 하였사옵니다','깨끗하니 개운하옵니다'],
+      study:['하늘 천, 따 지, 검을 현, 누를 황…','공자 왈, 배우고 때로 익히면 기쁘지 아니한가!','오늘도 한 글자 더 익혔사옵니다','스승님, 이 구절의 뜻을 깨쳤사옵니다!'],
+      sleep:['일찍 자고 일찍 일어나는 것이 도리이옵니다','편히 쉬겠사옵니다… 쿨쿨']},
+    sp:{full:['과식은 몸에 해롭다 하였사옵니다'],tired:['숨이 차오르옵니다… 잠시 쉬어도 되겠사옵니까'],stress:['글자가 눈에 들어오지 않사옵니다…']},
+    cond:{'기운이 없어요':'몸이 편치 않사옵니다…','배고파요':'시장하옵니다… 끼니를 주시옵소서','스트레스가 높아요':'마음이 어지럽사옵니다','많이 피곤해요':'눈꺼풀이 천근만근이옵니다','씻고 싶어요':'몸가짐이 흐트러졌사옵니다… 씻고 싶사옵니다','기분이 가라앉았어요':'마음이 울적하옵니다…'},
+    idle:['하늘 천, 따 지… (중얼중얼)','오늘은 어떤 가르침을 주시옵니까?','붓글씨 연습을 하고 있었사옵니다','훈장님 말씀이 귀에 쟁쟁하옵니다','예의는 사람의 근본이라 하였사옵니다','(댕기를 단정히 고쳐 맨다)','어흠, 바른 자세로 앉아 있겠사옵니다'],
+    health:[['기운이 넘치옵니다!','오늘은 무엇이든 해낼 수 있을 것 같사옵니다'],['몸이 조금 무겁사옵니다…']],
+    intel:[['천자문을 벌써 반이나 떼었사옵니다!','사자소학을 외워 보겠사옵니다'],['한 글자씩 익히는 중이옵니다'],['글자가 아직 어렵사옵니다…']],
+    aff:['아직은 어색하옵니다…','스승님 곁이 편하옵니다','스승님을 존경하옵니다!','스승님은 제게 부모와 같사옵니다'],
+    time:['좋은 아침이옵니다. 문안 인사 올리옵니다','해가 중천이옵니다','노을이 고우니 시 한 수 떠오르옵니다','밤이 깊었사옵니다. 편히 쉬시옵소서'],
+    greet:'어서 오시옵소서, 스승님!',bed:'스승님, 잘 시간이 되었사옵니다… (잠 버튼으로 재워 주세요)',morning:'좋은 아침이옵니다! 푹 잤사옵니다'
+  },
+  jangnan:{
+    act:{feed:['냠냠! 한 개 더! 아니 열 개 더!','히히, 몰래 하나 더 먹어야지','밥 먹었으니 또 놀러 간다!'],
+      exercise:['봤냐? 이게 바로 내 실력이야!','달리기는 내가 1등이지, 히히','에헤이~ 이 정도는 껌이지!'],
+      play:['메롱~ 나 잡아 봐라!','히히, 한 판 더! 이번엔 안 봐준다!','이 놀이 내가 만든 거다?'],
+      pet:['에이, 쑥스럽게 왜 이래~ 히히','헤헤… 한 번 더 해도 되고','나 오늘 착했지?'],
+      wash:['으악, 물 차가워! 장난 아냐!','씻는 건 귀찮은데… 히히, 거품 대포다!','깨끗해지면 멋짐 두 배지!'],
+      study:['공부 싫어~ 딱 5분만 할게','이 정도는 나도 안다고, 아마도?','에이, 놀면서 하면 안 돼?'],
+      sleep:['안 졸린데… 하암… 쿨쿨','딱 1분만 눈 감을게…']},
+    sp:{full:['배 터지겠다! 그래도 디저트 배는 따로지?'],tired:['헥헥… 오늘은 이쯤에서 봐준다'],stress:['으아아, 머리 터질 것 같아!']},
+    cond:{'기운이 없어요':'아야… 이 정도는 괜찮… 아니 아파','배고파요':'배고파! 밥 안 주면 장난칠 거다!','스트레스가 높아요':'심심해 죽겠어! 놀아 줘!','많이 피곤해요':'하암… 안 졸려… 안 졸리다니까…','씻고 싶어요':'흙장난했더니 꼬질꼬질해, 히히','기분이 가라앉았어요':'흥… 나 삐졌어'},
+    idle:['히히, 방금 뭐 숨겼게?','나 오늘 반창고 하나 더 생겼다! 멋지지?','에헤이~ 심심한데 뭐 재밌는 거 없나','몰래 간식 먹은 거 아니야… 진짜야','오늘은 무슨 장난 칠까?','메롱~','(눈썹을 씰룩씰룩)'],
+    health:[['힘이 넘쳐서 가만히 못 있겠어!','오늘 컨디션 최고! 아무도 날 못 잡아'],['오늘은 장난칠 힘도 없다…']],
+    intel:[['헤헤, 나 사실 공부도 좀 한다?','구구단 다 외웠지롱!'],['구구단 2단까지는 알지!'],['숫자는 몰라도 돼, 노는 게 최고야']],
+    aff:['흥, 너 누구야?','너 좀 재밌다?','넌 내 부하… 아니 친구야! 히히','너랑 노는 게 제일 좋아, 진짜로!'],
+    time:['벌써 아침이야? 놀 시간이다!','해 떴다! 밖에 나가 놀자!','노을 봐! 저기까지 달리기 시합!','밤이 무슨 상관이야, 히히… 하암'],
+    greet:'왔냐? 히히, 기다렸지롱!',bed:'안 졸려… 진짜 안 졸려… 하암… (잠 버튼으로 재워 주세요)',morning:'좋은 아침! 오늘은 뭐 하고 놀까?'
+  }
+};
+const voiceId=()=>s.stage==='baby'||s.form==='baby'?'baby':VOICE[s.form]?s.form:'';
+// 아기 대사는 [옹알이, 한 단어, 두 단어] 단계별 목록이에요
+const vb=a=>Array.isArray(a)&&Array.isArray(a[0])&&voiceId()==='baby'?a[Math.min(a.length-1,babyLv())]:a;
+// 아기가 부르는 자기 이름: 이름 끝의 '이'는 빼요 (콩떡이 → 콩떡)
+const vp=a=>{a=vb(a);const r=Array.isArray(a)?pick(a):a;return typeof r==='string'?r.replace(/콩떡이가/g,s.name+'가').replace(/콩떡/g,(s.name||'콩떡이').replace(/이$/,'')):r};
+const todIdx=()=>({morning:0,day:1,evening:2,night:3})[tod()];
+function vLine(key){const V=VOICE[voiceId()];if(!V||!V[key])return null;return vp(V[key])}
 const stageIdx=()=>Math.max(0,STAGES.findIndex(x=>x[0]===stage()[0]));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function reactLine(a){
+  const V=VOICE[voiceId()];
+  if(V){
+    if(a==='feed'&&s.hunger<10)return vp(V.sp.full);
+    if((a==='exercise'||a==='play')&&s.fatigue>78)return vp(V.sp.tired);
+    if(a==='study'&&s.stress>75)return vp(V.sp.stress);
+    return vp(V.act[a]);
+  }
   const ai=affIdx(),p=personality(),fa=FORM_ACT[s.form];
   if(a==='feed'&&s.hunger<10)return'배불러… 그래도 한 입!';
   if(a==='exercise'&&s.fatigue>78)return'헉헉… 너무 힘들어';
@@ -352,8 +423,14 @@ let idleMsg='',idleT=0;
 function healthLine(){return s.health>=80?pick(['몸이 가뿐해!','오늘은 뭐든 할 수 있을 것 같아']):s.health>=50?pick(['컨디션 괜찮아','적당히 기운 있어']):pick(['요즘 몸이 좀 무거워…','기운이 조금 없네…'])}
 function intelLine(){return s.intel>=60?pick(['오늘 배운 거 알려 줄까?','구름은 작은 물방울로 되어 있대!','책 한 권 다 읽었어!']):s.intel>=25?pick(['그림책 읽는 거 재밌어','하나, 둘, 셋… 세어 볼래!','새로운 단어를 알았어']):pick(['이게 뭐야?','숫자는 어려워…','글자가 꼬불꼬불해'])}
 function idleLine(now){
-  const c=condition();
-  if(COND_LINES[c])return COND_LINES[c][stageIdx()];
+  const c=condition(),V=VOICE[voiceId()];
+  if(COND_LINES[c])return V?vp(V.cond[c]):COND_LINES[c][stageIdx()];
+  if(V&&(now>idleT||!idleMsg)){
+    const vid=voiceId(),pool=[vp(V.idle),vp(V.idle),vp(V.health[s.health>=50?0:1]),vp(V.aff[affIdx()])];
+    if(vid!=='baby')pool.push(vp(V.intel[s.intel>=60?0:s.intel>=25?1:2]),V.time[todIdx()]);
+    let n;do n=pick(pool);while(n===idleMsg&&pool.length>1);
+    idleMsg=n;idleT=now+7000;return idleMsg;
+  }
   if(now>idleT||!idleMsg){
     const p=personality();
     const pool=[healthLine(),intelLine(),AFF_LINE[affIdx()],p?PERS_LINE[p]:'너에 대해 알아가는 중이야',FORM_LINE[s.form],STAGE_LINE[stageIdx()],timeLine(),c==='최고 컨디션이에요'?'오늘 기분 최고야!':'평온한 하루야'];
@@ -638,7 +715,7 @@ function tick(){
   if(found())step((now-Math.max(s.last,s.foundAt))/MIN);
   if(missNew){const n=missNew;missNew=0;say(n>1?`내가 없는 동안 ${s.name}가 많이 서운했나 봐요… (돌봄 실수 ${n}회)`:`${s.name}가 서운해하고 있어요… (돌봄 실수)`,4500)}
   s.last=now;
-  if(s.sleepUntil&&now>=s.sleepUntil){s.sleepUntil=0;if(s.nightSleep){s.nightSleep=false;s.fatigue=0;say('좋은 아침! 푹 잤어요',4000)}else say('잘 잤다! 개운해')}
+  if(s.sleepUntil&&now>=s.sleepUntil){s.sleepUntil=0;if(s.nightSleep){s.nightSleep=false;s.fatigue=0;say(vLine('morning')||'좋은 아침! 푹 잤어요',4000)}else say('잘 잤다! 개운해')}
   // 밤 10시가 되면 졸려해요. 15분 안에 재워 주지 않으면 혼자 잠들고 돌봄 실수 1회
   if(found()&&!asleep()&&isNight(now)){
     if(!s.bedAsk){s.bedAsk=now;s.bedSaid=0}
@@ -646,14 +723,14 @@ function tick(){
       s.bedAsk=0;s.sleepUntil=nextMorning();s.nightSleep=true;anim='';
       if(s.stage==='baby'||s.stage==='child'){s.sc.miss=(s.sc.miss||0)+1;say(`아무도 안 재워 줘서 ${s.name}가 혼자 잠들었어요… (돌봄 실수)`,5000)}
       else say(`${s.name}가 혼자 잠들었어요`,4000);
-    }else if(now-(s.bedSaid||0)>3*MIN&&now>msgT&&!anim){s.bedSaid=now;setAnim('call',1500);say('졸려… 이제 자고 싶어 (잠 버튼으로 재워 주세요)',4500)}
+    }else if(now-(s.bedSaid||0)>3*MIN&&now>msgT&&!anim){s.bedSaid=now;setAnim('call',1500);say(vLine('bed')?(voiceId()==='baby'?vLine('bed')+' (잠 버튼으로 재워 주세요)':vLine('bed')):'졸려… 이제 자고 싶어 (잠 버튼으로 재워 주세요)',4500)}
   }else if(!isNight(now))s.bedAsk=0;
   if(anim&&now>animEnd)anim='';
   if(found()){
     const st=stage();
     s.lastStage=st[0];
     if(omen()&&!asleep()&&!anim&&now-lastCall>90000&&now>msgT){lastCall=now;setAnim('call',1500);say('몸이 근질근질해… 뭔가 달라질 것 같아!',4000)}
-    else if(!asleep()&&!anim&&COND_LINES[condition()]&&now-lastCall>40000&&now>msgT){lastCall=now;setAnim('call',1500);say(COND_LINES[condition()][stageIdx()],4000)}
+    else if(!asleep()&&!anim&&COND_LINES[condition()]&&now-lastCall>40000&&now>msgT){lastCall=now;setAnim('call',1500);say(VOICE[voiceId()]?vp(VOICE[voiceId()].cond[condition()]):COND_LINES[condition()][stageIdx()],4000)}
   }
   if(found()){
     newDay();
@@ -677,6 +754,8 @@ function act(a){
   apply(ACT[a].fx);s.cnt[a]++;lastAct=a;
   if(s.stage!=='adult'){s.sc.care[a]++;if(a==='pet'||a==='play')s.sc.bond++;if(a==='exercise'||a==='study')s.sc.train++}
   const drop=rollDrop(a),line=reactLine(a)+(drop?` (${drop} 획득!)`:'');
+  // 아기가 공부로 새 말을 배우면 알려 줘요
+  if(a==='study'&&voiceId()==='baby'){const n=s.sc.care.study;if(n===2||n===4)setTimeout(()=>say(vp([VOICE.baby.learn[n===2?0:1]]),3500),2900)}
   if(a==='sleep'&&isNight()){s.sleepUntil=nextMorning();s.nightSleep=true;s.bedAsk=0;say(`잘 자, ${s.name}… 아침 8시에 일어나요`+(drop?` (${drop} 획득!)`:''),3500);anim='';wx=0}
   else if(a==='sleep'){s.sleepUntil=Date.now()+SLEEP_MS;say(line,drop?3500:2800);anim='';wx=0}
   else{say(line,drop?3500:2800);setAnim(a==='feed'?'eat:fish':a,2100)}
@@ -1454,7 +1533,7 @@ $('dev').addEventListener('click',e=>{const b=e.target.closest('[data-dv]');if(!
   $('dev').dataset.k='';save();render()});
 const away=(Date.now()-s.last)/MIN;
 tick();
-if(found()&&away>30){say(GREET[affIdx()],4000);if(Math.random()<.6)setTimeout(()=>{if(startEvent(true))render()},4200)}
+if(found()&&away>30){say(vLine('greet')||GREET[affIdx()],4000);if(Math.random()<.6)setTimeout(()=>{if(startEvent(true))render()},4200)}
 setInterval(tick,1000);
 setInterval(()=>{if(anim||asleep()){fr^=1;render()}},350);
 // 방 안을 이리저리 돌아다니기
