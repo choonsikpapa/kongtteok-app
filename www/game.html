@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612091137">
+<meta name="kt-version" content="202612091141">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -989,8 +989,21 @@ function pickImg(m,run){
   else if(m==='sick')p=get('m_sick');
   else if(m==='sad')p=get('m_sad');
   if(p)return p;
-  if(s.form!=='baby'&&imgs['f_'+s.form])return get('f_'+s.form);
-  const st=stage();return get('g_'+st[0])||get('base');
+  let b=null;
+  if(s.form!=='baby'&&imgs['f_'+s.form])b=get('f_'+s.form);
+  else{const st=stage();b=get('g_'+st[0])||get('base')}
+  // 동작 칸이 비어 있으면: 기본(단계·형태) 그림으로 그 동작에 맞는 움직임을 만들어 써요
+  const mk=m==='sleep'?'m_sleep':anim.startsWith('eat')?'m_eat':anim==='exercise'?'m_exercise':anim==='study'?'m_study':anim==='wash'?'m_wash':(['play','pet','evo','grow'].includes(anim)||anim==='tap'&&affIdx()>=2)?'m_joy':m==='sick'?'m_sick':m==='sad'?'m_sad':'';
+  if(b&&mk&&b.v.auto){const d=derived(b.v,mk);if(d)return{key:mk,v:d}}
+  return b;
+}
+const DER=new WeakMap();
+function derived(v,mk){
+  let c=DER.get(v);if(!c){c={};DER.set(v,c)}
+  const kind=autoKind(mk);if(kind==='breathe')return null;
+  if(c[kind]&&c[kind]!=='busy')return c[kind];
+  if(!c[kind]){c[kind]='busy';autoAnim(v,mk,true).then(d=>{c[kind]=d;try{render()}catch(e){}},()=>{c[kind]=null})}
+  return null;
 }
 function mood(){
   if(asleep())return'sleep';
@@ -1216,9 +1229,13 @@ async function loadImgs(){
 // 한 장짜리 그림으로 2장 움직임 만들기: 칸(동작)마다 어울리는 움직임을 골라요
 const AUTO={breathe:['숨쉬기',2],sleep:['새근새근',1],hop:['폴짝',3],eat:['냠냠',3],lean:['영차영차',3],nod:['끄덕끄덕',2],wiggle:['뽀득뽀득',4],droop:['축 처짐',2],shiver:['덜덜',6]};
 const autoKind=k=>({m_joy:'hop',m_eat:'eat',m_sleep:'sleep',m_exercise:'lean',m_study:'nod',m_wash:'wiggle',m_sad:'droop',m_sick:'shiver'})[k]||'breathe';
-async function autoAnim(v,key){
-  const kind=autoKind(key),i=await loadImage(v.src),w=i.width,h=i.height;
-  const pt=Math.round(h*.12),ps=Math.round(w*.06),FW=w+ps*2,FH=h+pt;
+async function autoAnim(v,key,fromAuto){
+  const kind=autoKind(key);let i=await loadImage(v.src),pt,ps;
+  // fromAuto: 이미 자동 움직임이 들어간 그림의 1번 장(여백 포함)을 그대로 원본으로 써요
+  if(fromAuto){const c0=document.createElement('canvas');c0.width=Math.round(v.w/v.n);c0.height=v.h;c0.getContext('2d').drawImage(i,0,0);i=c0}
+  const w=i.width,h=i.height;
+  if(fromAuto){pt=0;ps=0}else{pt=Math.round(h*.12);ps=Math.round(w*.06)}
+  const FW=w+ps*2,FH=h+pt;
   const c=document.createElement('canvas');c.width=FW*2;c.height=FH;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
   const px=n=>Math.max(1,Math.round(n));
   // 바닥(발끝) 가운데를 기준으로 늘이고 줄여요
