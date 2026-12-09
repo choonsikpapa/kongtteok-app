@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612090959">
+<meta name="kt-version" content="202612091137">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -1120,8 +1120,10 @@ const IDB={db:null,
 };
 async function saveImgs(){
   let ok=false;
-  if(IDB.db)ok=await IDB.set('imgs',imgs);
-  if(!ok){try{localStorage.setItem(IKEY,JSON.stringify(imgs));ok=true}catch(e){}}
+  // 깃허브에서 받은 '앱 기본' 이미지는 따로 보관하고, 내가 넣은 이미지만 저장해요
+  const mine={};for(const k in imgs)if(!imgs[k].def)mine[k]=imgs[k];
+  if(IDB.db)ok=await IDB.set('imgs',mine);
+  if(!ok){try{localStorage.setItem(IKEY,JSON.stringify(mine));ok=true}catch(e){}}
   if(!ok)$('imgMsg').textContent='저장 공간이 부족해 새로고침하면 사라질 수 있어요. 큰 시트를 줄이거나 다른 칸을 지워 주세요.';
   return ok;
 }
@@ -1161,6 +1163,32 @@ async function gifFrames(f){
 }
 const fileURL=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
 async function fillMeta(){for(const k in imgs){const v=imgs[k];if(!v.w||!v.h){try{const i=await loadImage(v.src);v.w=i.width;v.h=i.height}catch(e){delete imgs[k]}}}}
+// ── 앱 기본 이미지: 깃허브 저장소 images 폴더의 그림을 받아 와요 (파일 이름 = 칸 이름, 예: m_sleep.png) ──
+const GH_IMGS='https://api.github.com/repos/choonsikpapa/kongtteok-app/contents/images';
+let defs={};
+function mergeDefs(){for(const k in imgs)if(imgs[k].def)delete imgs[k];for(const k in defs)if(LABEL[k]&&!imgs[k])imgs[k]={...defs[k],def:true}}
+async function syncDefs(){
+  try{
+    const r=await fetch(GH_IMGS+'?t='+Date.now(),{cache:'no-store'});
+    if(r.status===404){if(Object.keys(defs).length){defs={};await IDB.set('defs',defs);mergeDefs();render()}return}
+    if(!r.ok)return;const list=await r.json();if(!Array.isArray(list))return;
+    const seen={};let got=0;
+    for(const f of list){
+      const m=/^([a-z0-9_]+)\.(png|gif|webp|jpe?g)$/i.exec(f.name||'');if(!m||f.type!=='file')continue;
+      const k=m[1];if(!LABEL[k])continue;seen[k]=1;
+      if(defs[k]&&defs[k].sha===f.sha)continue;
+      try{
+        const b=await (await fetch(f.download_url+'?t='+Date.now(),{cache:'no-store'})).blob();
+        let urls=[];if(/gif$/i.test(m[2])){try{urls=await gifFrames(new File([b],f.name,{type:'image/gif'}))}catch(e){}}
+        let v=urls.length>1?await stitch(urls):await fromSheet(await fileURL(b),k==='bg'?512:undefined);
+        if(k==='bg')v.n=1;else if(v.n===1)v=await autoAnim(v,k);
+        v.sha=f.sha;defs[k]=v;got++;
+      }catch(e){}
+    }
+    let gone=0;for(const k in defs)if(!seen[k]){delete defs[k];gone++}
+    if(got||gone){await IDB.set('defs',defs);mergeDefs();render();drawSlots();if(got)say(`앱 기본 이미지 ${got}개를 새로 받았어요`,3000)}
+  }catch(e){}
+}
 async function loadImgs(){
   const ok=await IDB.open();let raw=ok?await IDB.get('imgs'):undefined,fromLS=false;
   if(!raw){try{raw=JSON.parse(localStorage.getItem(IKEY));fromLS=!!raw}catch(e){}}
@@ -1179,6 +1207,8 @@ async function loadImgs(){
   let na=0;try{if(localStorage.getItem('kt-auto')!=='1'){for(const k in imgs){const v=imgs[k];if(k!=='bg'&&v.n===1){try{imgs[k]=await autoAnim(v,k);na++}catch(e){}}}
     if(na)await saveImgs();localStorage.setItem('kt-auto','1')}}catch(e){}
   if(na)setTimeout(()=>say(`한 장짜리 이미지 ${na}개에 자동 움직임을 넣었어요`,3500),4200);
+  try{if(IDB.db){defs=(await IDB.get('defs'))||{};for(const k in defs){const v=norm(defs[k]);if(v){v.sha=defs[k].sha;defs[k]=v}else delete defs[k]}}}catch(e){defs={}}
+  mergeDefs();setTimeout(syncDefs,1500);
   if(n2)setTimeout(()=>say(`이미지 ${n2}개를 다마고치식 2장 움직임으로 바꿨어요`,3500),600);
   if(fromLS&&Object.keys(imgs).length&&ok&&await IDB.set('imgs',imgs)){try{localStorage.removeItem(IKEY)}catch(e){}}
   drawSlots();render();
@@ -1214,7 +1244,7 @@ async function to2(v){
 }
 function thumb(v){const fw=v.w/v.n;return`<svg viewBox="0 0 ${fw} ${v.h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g transform="${v.flip?`translate(${fw} 0) scale(-1 1)`:''}"><image href="${v.src}" width="${v.w}" height="${v.h}" style="image-rendering:pixelated"/></g></svg>`}
 function drawSlots(){
-  $('slots').innerHTML=GROUPS.map(([g,list])=>`<h4>${g}</h4><div class="slots">${list.map(([k,l])=>{const v=imgs[k];return`<div class="slot"><label class="${v?'has':''}" title="${l} 이미지 고르기">${v?thumb(v):'+'}<input type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif" data-m="${k}" aria-label="${l} 이미지 고르기"></label>${v?`<button class="x on" data-x="${k}" aria-label="${l} 이미지 지우기">X</button>`:''}<span>${l}${v&&v.n>1?`<b class="fb">${v.n}프레임</b>`:''}</span>${v?`<button class="ed" data-ed="${k}">조정</button>`:''}</div>`}).join('')}</div>`).join('');
+  $('slots').innerHTML=GROUPS.map(([g,list])=>`<h4>${g}</h4><div class="slots">${list.map(([k,l])=>{const v=imgs[k];return`<div class="slot"><label class="${v?'has':''}" title="${l} 이미지 고르기">${v?thumb(v):'+'}<input type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif" data-m="${k}" aria-label="${l} 이미지 고르기"></label>${v&&!v.def?`<button class="x on" data-x="${k}" aria-label="${l} 이미지 지우기">X</button>`:''}<span>${l}${v&&v.def?`<b class="fb">앱 기본</b>`:v&&v.n>1?`<b class="fb">${v.n}프레임</b>`:''}</span>${v?`<button class="ed" data-ed="${k}">조정</button>`:''}</div>`}).join('')}</div>`).join('');
   drawEditor();
 }
 let edTimer=0;
@@ -1255,16 +1285,16 @@ $('slots').addEventListener('change',async e=>{
 });
 $('slots').addEventListener('click',async e=>{
   const t=e.target.closest('[data-x],[data-ed]');if(!t)return;
-  if(t.dataset.x){delete imgs[t.dataset.x];if(edKey===t.dataset.x)edKey='';await saveImgs();$('imgMsg').textContent=''}
+  if(t.dataset.x){delete imgs[t.dataset.x];if(edKey===t.dataset.x)edKey='';mergeDefs();await saveImgs();$('imgMsg').textContent=''}
   else edKey=t.dataset.ed;
   drawSlots();render();if(t.dataset.ed)$('editor').scrollIntoView({block:'nearest'});
 });
-const edSet=async(fn)=>{const v=imgs[edKey];if(!v)return;fn(v);await saveImgs();drawSlots();render()};
+const edSet=async(fn)=>{let v=imgs[edKey];if(!v)return;if(v.def){v=imgs[edKey]={...v};delete v.def;delete v.sha}fn(v);await saveImgs();drawSlots();render()};
 $('edN').onchange=e=>edSet(v=>{v.n=Math.max(1,Math.min(32,Math.round(+e.target.value||1)))});
 $('edF').onchange=e=>edSet(v=>{v.fps=+e.target.value});
 $('edFlip').onchange=e=>edSet(v=>{v.flip=e.target.checked});
 $('edClose').onclick=()=>{edKey='';drawSlots()};
-$('clrImg').onclick=async()=>{imgs={};edKey='';await saveImgs();$('imgMsg').textContent='이미지를 모두 지웠어요.';drawSlots();render()};
+$('clrImg').onclick=async()=>{imgs={};edKey='';mergeDefs();await saveImgs();$('imgMsg').textContent='이미지를 모두 지웠어요.';drawSlots();render()};
 function spriteSVG(v,x,y,W,H,filter){
   const fw=v.w/v.n,f=v.n<2?0:Math.floor(Date.now()/(1000/v.fps))%v.n;
   return`<svg x="${x}" y="${y}" width="${W}" height="${H}" viewBox="${f*fw} 0 ${fw} ${v.h}" preserveAspectRatio="xMidYMax meet" style="filter:${filter}"><image href="${v.src}" width="${v.w}" height="${v.h}" style="image-rendering:pixelated"/></svg>`;
