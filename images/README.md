@@ -48,9 +48,9 @@
 
 | 파일 이름 | 칸 |
 |---|---|
-| `f_bangut.png` | 방긋 |
-| `f_kkoma.png` | 꼬마 |
-| `f_saechim.png` | 새침 |
+| `f_cheonghak.png` | 청학동 |
+| `f_gibon.png` | 기본 |
+| `f_jangnan.png` | 장난꾸러기 |
 | `f_glutton.png` | 먹보 |
 | `f_fit.png` | 헬스 |
 | `f_smart.png` | 똑똑 |
