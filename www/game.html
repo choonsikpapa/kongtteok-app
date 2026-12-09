@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612091257">
+<meta name="kt-version" content="202612091303">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -483,6 +483,7 @@ function sanitize(r){
   if(r.cnt)Object.keys(o.cnt).forEach(k=>{const v=r.cnt[k];if(Number.isInteger(v)&&v>=0)o.cnt[k]=v});
   if(r.items)Object.keys(o.items).forEach(k=>{const v=r.items[k];if(Number.isInteger(v)&&v>=0)o.items[k]=Math.min(v,999)});
   {const f=OLD_CHILD[r.form]||r.form;if(FORM[f])o.form=f}
+  o.nightSleep=r.nightSleep===true;o.bedAsk=typeof r.bedAsk==='number'&&isFinite(r.bedAsk)?r.bedAsk:0;
   if(STAGES.some(x=>x[0]===r.lastStage))o.lastStage=r.lastStage;
   if(Array.isArray(r.seen))o.seen=[...new Set(['baby',...r.seen.map(x=>OLD_CHILD[x]||x).filter(x=>FORM[x])])];
   if(!o.seen.includes(o.form))o.seen.push(o.form);
@@ -529,6 +530,19 @@ let charBox={half:30,top:90};
 let s=load(),anim='',animEnd=0,msgT=0,fr=0,wx=0,lastCall=0,lastAct='';
 const found=()=>s.foundAt!==null;
 const asleep=()=>Date.now()<s.sleepUntil;
+// 밤잠: 밤 10시 ~ 아침 8시
+const isNight=(t=Date.now())=>{const h=new Date(t).getHours();return h>=22||h<8};
+const nextMorning=()=>{const d=new Date();if(d.getHours()>=8)d.setDate(d.getDate()+1);d.setHours(8,0,0,0);return d.getTime()};
+const BED_WAIT=15*MIN;
+// 기기 시간으로 하루를 넷으로: 아침 6~10시 · 낮 10~17시 · 저녁 17~20시 · 밤 20~6시
+const tod=(t=Date.now())=>{const h=new Date(t).getHours();return h>=6&&h<10?'morning':h<17&&h>=10?'day':h>=17&&h<20?'evening':'night'};
+// 방 전체에 씌우는 빛: 아침은 살짝 따뜻하게, 저녁은 노을빛, 밤은 어둡게 (잘 때는 더 어둡게)
+function roomLight(sleep,w=200,y0=0,h=180){const T=tod();let o='';
+  if(T==='morning')o+=`<rect x="0" y="${y0}" width="${w}" height="${h}" fill="#ffd9a0" opacity=".08"/>`;
+  if(T==='evening')o+=`<rect x="0" y="${y0}" width="${w}" height="${h}" fill="#ff9a5a" opacity=".14"/>`;
+  if(T==='night')o+=`<rect x="0" y="${y0}" width="${w}" height="${h}" fill="#0b1238" opacity=".22"/>`;
+  if(sleep)o+=`<rect x="0" y="${y0}" width="${w}" height="${h}" fill="#0b1238" opacity=".3"/>`;
+  return o}
 function say(t,ms=2800){$('msg').textContent=t;msgT=Date.now()+ms}
 
 function stage(){
@@ -586,11 +600,13 @@ let missNew=0;
 function step(mins){
   if(mins<=0)return;
   mins=Math.min(mins,24*60);
-  s.hunger=clamp(s.hunger+0.5*mins);
+  // 밤잠 중에는 배고픔·청결·행복·스트레스가 아주 천천히 변해요
+  const nk=s.nightSleep&&asleep()?0.15:1;
+  s.hunger=clamp(s.hunger+0.5*mins*nk);
   s.fatigue=clamp(s.fatigue+(asleep()?-0.5:0.35)*mins);
-  s.stress=clamp(s.stress+0.2*mins);
-  s.clean=clamp(s.clean-0.3*mins);
-  s.happy=clamp(s.happy-(s.hunger>75||s.clean<25?0.3:0.12)*mins);
+  s.stress=clamp(s.stress+0.2*mins*nk);
+  s.clean=clamp(s.clean-0.3*mins*nk);
+  s.happy=clamp(s.happy-(s.hunger>75||s.clean<25?0.3:0.12)*mins*nk);
   // 돌봄 실수: 아기·어린이 때 나쁜 상태를 15분 넘게 방치하면 1회 (자는 동안은 세지 않아요)
   if(s.stage==='baby'||s.stage==='child'){
     if(!asleep()){
@@ -622,7 +638,16 @@ function tick(){
   if(found())step((now-Math.max(s.last,s.foundAt))/MIN);
   if(missNew){const n=missNew;missNew=0;say(n>1?`내가 없는 동안 ${s.name}가 많이 서운했나 봐요… (돌봄 실수 ${n}회)`:`${s.name}가 서운해하고 있어요… (돌봄 실수)`,4500)}
   s.last=now;
-  if(s.sleepUntil&&now>=s.sleepUntil){s.sleepUntil=0;say('잘 잤다! 개운해')}
+  if(s.sleepUntil&&now>=s.sleepUntil){s.sleepUntil=0;if(s.nightSleep){s.nightSleep=false;s.fatigue=0;say('좋은 아침! 푹 잤어요',4000)}else say('잘 잤다! 개운해')}
+  // 밤 10시가 되면 졸려해요. 15분 안에 재워 주지 않으면 혼자 잠들고 돌봄 실수 1회
+  if(found()&&!asleep()&&isNight(now)){
+    if(!s.bedAsk){s.bedAsk=now;s.bedSaid=0}
+    if(now-s.bedAsk>=BED_WAIT){
+      s.bedAsk=0;s.sleepUntil=nextMorning();s.nightSleep=true;anim='';
+      if(s.stage==='baby'||s.stage==='child'){s.sc.miss=(s.sc.miss||0)+1;say(`아무도 안 재워 줘서 ${s.name}가 혼자 잠들었어요… (돌봄 실수)`,5000)}
+      else say(`${s.name}가 혼자 잠들었어요`,4000);
+    }else if(now-(s.bedSaid||0)>3*MIN&&now>msgT&&!anim){s.bedSaid=now;setAnim('call',1500);say('졸려… 이제 자고 싶어 (잠 버튼으로 재워 주세요)',4500)}
+  }else if(!isNight(now))s.bedAsk=0;
   if(anim&&now>animEnd)anim='';
   if(found()){
     const st=stage();
@@ -652,7 +677,8 @@ function act(a){
   apply(ACT[a].fx);s.cnt[a]++;lastAct=a;
   if(s.stage!=='adult'){s.sc.care[a]++;if(a==='pet'||a==='play')s.sc.bond++;if(a==='exercise'||a==='study')s.sc.train++}
   const drop=rollDrop(a),line=reactLine(a)+(drop?` (${drop} 획득!)`:'');
-  if(a==='sleep'){s.sleepUntil=Date.now()+SLEEP_MS;say(line,drop?3500:2800);anim='';wx=0}
+  if(a==='sleep'&&isNight()){s.sleepUntil=nextMorning();s.nightSleep=true;s.bedAsk=0;say(`잘 자, ${s.name}… 아침 8시에 일어나요`+(drop?` (${drop} 획득!)`:''),3500);anim='';wx=0}
+  else if(a==='sleep'){s.sleepUntil=Date.now()+SLEEP_MS;say(line,drop?3500:2800);anim='';wx=0}
   else{say(line,drop?3500:2800);setAnim(a==='feed'?'eat:fish':a,2100)}
   checkEvo();save();render();
 }
@@ -797,11 +823,14 @@ function greenRoom(n){
   const ev=s.event&&s.event.id,k='#3b2a2a',S=`stroke="${k}" stroke-width="1.6" stroke-linejoin="round"`,G={x:116,y:26,w:72,h:56};
   let o=`<image href="${roomBase()}" x="0" y="-10" width="200" height="200" style="image-rendering:pixelated"/>`;
   o+=`<defs><clipPath id="glass">${GLASS}</clipPath></defs>`;
-  if(n)o+=`<g clip-path="url(#glass)"><rect x="${G.x}" y="${G.y}" width="${G.w}" height="${G.h}" fill="#1d2a58"/><path d="M116 70q12-10 24-6t22-4 26 2v20h-72z" fill="#16204a"/><circle cx="170" cy="38" r="5" fill="#fff3b0"/><circle cx="167" cy="36" r="4.5" fill="#1d2a58"/>${[[124,32],[138,44],[146,30],[128,54],[178,56],[160,48],[184,34]].map(([x,y])=>`<rect x="${x}" y="${y}" width="2" height="2" fill="#fff"/>`).join('')}</g>`;
+  const T=tod();
+  if(T==='morning')o+=`<g clip-path="url(#glass)"><rect x="${G.x}" y="${G.y}" width="${G.w}" height="${G.h}" fill="#ffe3c4" opacity=".55"/><rect x="${G.x}" y="${G.y+34}" width="${G.w}" height="22" fill="#ffc9a8" opacity=".5"/><circle cx="126" cy="58" r="6" fill="#fff3c0"/></g>`;
+  if(T==='evening')o+=`<g clip-path="url(#glass)"><rect x="${G.x}" y="${G.y}" width="${G.w}" height="20" fill="#6a4a8a"/><rect x="${G.x}" y="${G.y+20}" width="${G.w}" height="18" fill="#e0708a"/><rect x="${G.x}" y="${G.y+38}" width="${G.w}" height="18" fill="#ffa860"/><circle cx="176" cy="64" r="7" fill="#ffd27a"/><path d="M116 72q14-6 26-3t24-3 22 2v14h-72z" fill="#5a3a4a" opacity=".7"/></g>`;
+  if(T==='night')o+=`<g clip-path="url(#glass)"><rect x="${G.x}" y="${G.y}" width="${G.w}" height="${G.h}" fill="#1d2a58"/><path d="M116 70q12-10 24-6t22-4 26 2v20h-72z" fill="#16204a"/><circle cx="170" cy="38" r="5" fill="#fff3b0"/><circle cx="167" cy="36" r="4.5" fill="#1d2a58"/>${[[124,32],[138,44],[146,30],[128,54],[178,56],[160,48],[184,34]].map(([x,y])=>`<rect x="${x}" y="${y}" width="2" height="2" fill="#fff"/>`).join('')}</g>`;
   if(ev==='rain')o+=`<g clip-path="url(#glass)"><rect x="${G.x}" y="${G.y}" width="${G.w}" height="${G.h}" fill="#5a6a88" opacity=".55"/>${[[122,30],[134,44],[146,32],[162,46],[176,30],[126,54],[158,64],[172,70],[184,52]].map(([x,y])=>`<path d="M${x} ${y}l-3 8" stroke="#cfe6ff" stroke-width="2"/>`).join('')}</g>`;
   if(ev==='rainbow')o+=`<g clip-path="url(#glass)">${['#e5534b','#f2a03b','#f2e27a','#5ab06a','#4a7ad8','#8a6ad8'].map((c,i)=>`<path d="M${120+i*3} 84a${32-i*3} ${32-i*3} 0 0 1 ${64-i*6} 0" stroke="${c}" stroke-width="3" fill="none"/>`).join('')}</g>`;
   // 스탠드 불빛 (켜 두면 낮엔 은은하게, 밤엔 환하게)
-  if(s.decor.props.includes('lamp'))o+=`<g opacity="${n?1:.55}"><circle cx="101" cy="44" r="30" fill="#fff0a8" opacity=".14"/><circle cx="101" cy="44" r="20" fill="#fff0a8" opacity=".2"/><path d="M95.5 35h11l4 17h-19z" fill="#fff8d8"/></g>`;
+  if(s.decor.props.includes('lamp'))o+=`<g opacity="${n||T==='night'?1:.55}"><circle cx="101" cy="44" r="30" fill="#fff0a8" opacity=".14"/><circle cx="101" cy="44" r="20" fill="#fff0a8" opacity=".2"/><path d="M95.5 35h11l4 17h-19z" fill="#fff8d8"/></g>`;
   let fx=roomProps();
   // 창턱(위쪽 y 83) 위의 이벤트
   if(ev==='bird')fx+=`<g ${S}><ellipse cx="168" cy="78" rx="7" ry="5" fill="#f2c14b"/><circle cx="174" cy="72" r="4.2" fill="#f2c14b"/><path d="M178 72l5 1-5 3z" fill="#e07a2a"/></g><rect x="174" y="70.5" width="1.6" height="1.6" fill="${k}"/><path d="M163 77q4 3 8 0" stroke="#d6a43a" stroke-width="1.5" fill="none"/>`;
@@ -813,8 +842,8 @@ function greenRoom(n){
   if(ev==='word')fx+=`<g ${S}><path d="M4 162l12-4 12 4v10l-12-4-12 4z" fill="#fffaf0"/></g><path d="M16 158v10" stroke="${k}" stroke-width="1.5"/>`;
   if(ev==='treasure')fx+=[[60,160],[72,152],[48,153]].map(([x,y])=>`<path d="M${x} ${y-5}l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#fff3a0" stroke="#d6a43a" stroke-width="1"/>`).join('');
   if(fx){ROOMSTR.add(fx);o+=layer(fx)}
-  if(n)o+='<rect width="200" height="180" fill="#0b1238" opacity=".3"/>';
-  if(n&&s.decor.props.includes('lamp'))o+='<circle cx="101" cy="44" r="26" fill="#fff0a8" opacity=".12"/>';
+  o+=roomLight(n);
+  if((n||T==='night')&&s.decor.props.includes('lamp'))o+='<circle cx="101" cy="44" r="26" fill="#fff0a8" opacity=".12"/>';
   return o;
 }
 
@@ -1063,13 +1092,17 @@ function panRoom(){
   const cam=asleep()?Math.round((b.w-200)/2):Math.max(0,Math.min(b.w-200,Math.round((b.w-200)/2+hopX)));
   r.style.transform=`translate(${-cam}px,0px)`;
 }
+let lieKey='';
 function render(){
   const night=asleep(),now=Date.now();
+  {const e=document.querySelector('button[data-a="sleep"] .e');if(e){const v=isNight()?'밤잠 · 아침 8시까지':'피로↓ 45초';if(e.textContent!==v)e.textContent=v}}
   // 잘 때도 방 그대로, 불을 끈 것처럼 어둡게
   if(found()&&imgs.bg){
     // 직접 넣은 방 배경: 확대해서 콩떡이와 같은 도트 크기로 바꾸고, 콩떡이가 움직이면 따라 움직여요
     const b=bgPix(imgs.bg);
-    if(b)setL('lRoom',`<image href="${b.src}" x="0" y="${-b.y}" width="${b.w}" height="${b.h}" style="image-rendering:pixelated"/>${night?`<rect x="0" y="-20" width="${b.w}" height="220" fill="#0b1238" opacity=".35"/>`:''}`);
+    // 잘 때는 러그(그림 아래쪽 3/4 지점)가 화면 세로 가운데 오게 내려 봐요
+    const by=!b?0:night?Math.max(0,Math.min(b.h-180,Math.round(b.h*.77)-92)):b.y;
+    if(b)setL('lRoom',`<image href="${b.src}" x="0" y="${-by}" width="${b.w}" height="${b.h}" style="image-rendering:pixelated"/>${roomLight(night,b.w,-20,220)}`);
     else setL('lRoom','');
   }else setL('lRoom',greenRoom(night));
   // 잘 때는 콩떡이도 러그 한가운데로
@@ -1096,8 +1129,12 @@ function render(){
     setL('lShadow',shd);
     const cls=run||curSprite?'':anim==='play'||anim==='exercise'||anim==='evo'?'jump':anim==='pet'||anim==='call'?'wig':anim==='tap'?'':'bob';
     setL('lChar',`<g class="${cls}" style="transform-box:fill-box;transform-origin:50% 100%">${ch}</g>`);
+    // 잘 때는 러그 위에 옆으로 누워 자요 (직접 그린 잠 그림은 그대로)
+    const lie=m==='sleep'&&!(pk&&pk.key==='m_sleep'&&!pk.v.auto),up=m==='sleep'&&imgs.bg?-16:0,key=lie+'|'+up;
+    if(lieKey!==key){lieKey=key;const c=$('lChar');c.style.transformOrigin=lie?'50% 50%':'50% 100%';c.style.transform=lie?'rotate(-90deg) scale(.92)':'';
+      $('lMove').style.transform=`translate(${hopX}px,${up}px)`;$('lShadow').style.transform=up?`translate(${hopX}px,${up}px)`:''}
     let fx='';const o=fr?1:0,bh=Math.round(52*k),L=100-bh,R=100+bh;
-    if(m==='sleep'&&!(pk&&pk.key==='m_sleep'&&!pk.v.auto))fx+=pxZ(R-6,headY+4-o*4,3,'#5a6ab0')+pxZ(R+8,headY-10-o*4,2,'#5a6ab0');
+    if(m==='sleep'&&!(pk&&pk.key==='m_sleep'&&!pk.v.auto))fx+=pxZ(R-20,headY-26-o*4,3,'#5a6ab0')+pxZ(R-4,headY-42-o*4,2,'#5a6ab0');
     if(anim.startsWith('eat'))fx+=iconRects(anim.slice(4),L-26,122+o,2);
     if(anim==='play')fx+=iconRects('ball',Math.min(170,R+6),o?78:100,2);
     if(anim==='pet')fx+=iconRects('heart',L-20,headY+4-o*6,2)+iconRects('heart',R-4,headY-4-o*6,2);
@@ -1111,7 +1148,7 @@ function render(){
     setL('lFx',fx);
     $('tagL').textContent=fullName();
     $('tagR').textContent=`${st[1]} · ${ageText()}`;
-    if(now>msgT)$('msg').textContent=night?'쿨쿨… '+Math.ceil((s.sleepUntil-now)/SEC)+'초':idleLine(now);
+    if(now>msgT)$('msg').textContent=night?(s.nightSleep?'쿨쿨… 아침 8시에 일어나요':'쿨쿨… '+Math.ceil((s.sleepUntil-now)/SEC)+'초'):idleLine(now);
   }
   if(!hopping){if(!found()||asleep()){hopX=0;wx=0}$('lMove').style.transform=`translate(${hopX}px,0px)`;$('lShadow').style.transform=`translate(${hopX}px,0px)`}
   const BAD=new Set(['hunger','stress','fatigue']);
