@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612091141">
+<meta name="kt-version" content="202612091239">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -193,7 +193,8 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
 
 <div class="dim" id="dDecor"><div class="sheet">
   <div class="top"><h2>방 꾸미기</h2><button class="pbtn" data-close>닫기</button></div>
-  <p id="bgNote" class="small" hidden>지금은 직접 넣은 방 배경을 쓰고 있어서 아래 꾸미기가 보이지 않아요. 설정 → '방 배경' 칸을 지우면 다시 보여요.</p>
+  <div id="bgNote" hidden><p class="small">지금은 직접 넣은 방 배경을 쓰고 있어서 아래 꾸미기가 보이지 않아요. 설정 → '방 배경' 칸을 지우면 다시 보여요.</p>
+  <p class="small">배경 확대 <select id="bgZ"></select> · 크게 할수록 방이 넓어 보이고, 콩떡이가 움직이면 방이 따라 움직여요.</p></div>
   <p>돌봄과 이벤트로 조건을 채우면 새 꾸미기가 해금돼요. 한 번 해금하면 계속 쓸 수 있어요.</p>
   <div id="decor"></div>
 </div></div>
@@ -919,10 +920,10 @@ function hopLoop(t){
     // 뛰어오를 때 늘어나고, 내려앉을 때 납작해져요 (직접 그린 그림이면 그림 동작만 써요)
     const sq=ph===0?[1.12,.86]:ph===1?[.94,1.08]:p0<.86?[1.08,.9]:[1,1];
     if(cv){const f=hopFrame();if(f!==hopF){hopF=f;render()}}
-    hopX=x;mv.style.transform=`translate(${x}px,${y}px)`;const sh=$('lShadow');sh.style.transformBox='fill-box';sh.style.transformOrigin='50% 50%';sh.style.transform=`translate(${x}px,0px) scale(${1+y/40},1)`;ch.style.transform=`scale(${sq[0]},${sq[1]})`;
+    hopX=x;panRoom();mv.style.transform=`translate(${x}px,${y}px)`;const sh=$('lShadow');sh.style.transformBox='fill-box';sh.style.transformOrigin='50% 50%';sh.style.transform=`translate(${x}px,0px) scale(${1+y/40},1)`;ch.style.transform=`scale(${sq[0]},${sq[1]})`;
     hopRAF=requestAnimationFrame(hopLoop);
   }else{
-    hopX=hopTo;mv.style.transform=`translate(${hopX}px,0px)`;$('lShadow').style.transform=`translate(${hopX}px,0px)`;ch.style.transform='';
+    hopX=hopTo;panRoom();mv.style.transform=`translate(${hopX}px,0px)`;$('lShadow').style.transform=`translate(${hopX}px,0px)`;ch.style.transform='';
     if(hopQ.length)setTimeout(nextHop,HOP_GAP);else{hopping=false;render()}
   }
 }
@@ -1021,13 +1022,42 @@ function mood(){
 const LC={};
 function setL(id,html){if(LC[id]!==html){LC[id]=html;$(id).innerHTML=html}}
 function sparkle(x,y,c){return`<rect x="${x}" y="${y-3}" width="2" height="8" fill="${c}"/><rect x="${x-3}" y="${y}" width="8" height="2" fill="${c}"/>`}
+// ── 직접 넣은 방 배경: 확대 + 도트화 + 따라가는 카메라 ──
+const BGZ_OPTS=[[1,'원래 크기'],[1.25,'조금 크게'],[1.45,'크게 (추천)'],[1.7,'아주 크게']];
+let bgZ=1.45;try{const z=+localStorage.getItem('kt-bgz');if(BGZ_OPTS.some(o=>o[0]===z))bgZ=z}catch(e){}
+const BGC={};
+function bgPix(v){
+  const key=bgZ+'|'+v.src.length+'|'+v.src.slice(-40);
+  if(BGC[key])return BGC[key]==='busy'?null:BGC[key];
+  BGC[key]='busy';
+  loadImage(v.src).then(i=>{
+    // 화면 가로 200칸 × 확대 배율만큼의 도트로 줄여요 (도트 1칸 = 콩떡이 도트 1칸)
+    const w=Math.round(200*bgZ),h=Math.max(180,Math.round(w*i.height/i.width)),c=document.createElement('canvas');c.width=w;c.height=h;
+    const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+    const sh=Math.round(i.width*h/w)>i.height?i.height:Math.round(i.width*h/w);x.drawImage(i,0,(i.height-sh)/2,i.width,sh,0,0,w,h);
+    // 바닥이 보이게: 위쪽(천장)을 더 많이 잘라요
+    BGC[key]={src:c.toDataURL('image/png'),w,h,y:Math.max(0,Math.min(h-180,Math.round(h*.3*(bgZ>1?1:0)+(bgZ>1?0:(h-180)/2))))};
+    render();
+  }).catch(()=>{delete BGC[key]});
+  return null;
+}
+function panRoom(){
+  const r=$('lRoom');if(!r)return;
+  const b=found()&&!asleep()&&imgs.bg?BGC[bgZ+'|'+imgs.bg.src.length+'|'+imgs.bg.src.slice(-40)]:null;
+  if(!b||b==='busy'||b.w<=200){r.style.transform='';return}
+  const cam=Math.max(0,Math.min(b.w-200,Math.round((b.w-200)/2+hopX)));
+  r.style.transform=`translate(${-cam}px,0px)`;
+}
 function render(){
   const night=asleep(),now=Date.now();
   if(found()&&night){setL('lRoom','<rect width="200" height="180" fill="#ffffff"/>')}
   else if(found()&&imgs.bg){
-    // 직접 넣은 방 배경: 화면을 꽉 채우고 넘치는 위아래는 잘라요. 밤에는 어둡게.
-    setL('lRoom',`<image href="${imgs.bg.src}" x="0" y="-10" width="200" height="200" preserveAspectRatio="xMidYMid slice" style="image-rendering:pixelated"/>${night?'<rect width="200" height="180" fill="#0b1238" opacity=".35"/>':''}`);
+    // 직접 넣은 방 배경: 확대해서 콩떡이와 같은 도트 크기로 바꾸고, 콩떡이가 움직이면 따라 움직여요
+    const b=bgPix(imgs.bg);
+    if(b)setL('lRoom',`<image href="${b.src}" x="0" y="${-b.y}" width="${b.w}" height="${b.h}" style="image-rendering:pixelated"/>${night?`<rect x="0" y="-20" width="${b.w}" height="220" fill="#0b1238" opacity=".35"/>`:''}`);
+    else setL('lRoom','');
   }else setL('lRoom',greenRoom(night));
+  panRoom();
   if(!found()){
     wx=0;curSprite=null;setL('lShadow','');
     setL('lChar','');setL('lFx','');startIntro();
@@ -1348,7 +1378,9 @@ $('decor').addEventListener('click',e=>{
   if(c==='props'){const P=s.decor.props;s.decor.props=P.includes(id)?P.filter(x=>x!==id):[...P,id]}else s.decor[c]=id;
   save();drawDecor();render();
 });
-$('bDecor').onclick=()=>{$('bgNote').hidden=!imgs.bg;checkUnlocks();drawDecor();openD('dDecor')};
+$('bgZ').innerHTML=BGZ_OPTS.map(([z,n])=>`<option value="${z}">${n}</option>`).join('');
+$('bgZ').onchange=e=>{bgZ=+e.target.value;try{localStorage.setItem('kt-bgz',bgZ)}catch(x){}render()};
+$('bDecor').onclick=()=>{$('bgNote').hidden=!imgs.bg;$('bgZ').value=bgZ;checkUnlocks();drawDecor();openD('dDecor')};
 $('evRes')||document.body.insertAdjacentHTML('beforeend','<span id="evRes" hidden></span>');
 
 drawSlots();loadImgs();spriteLoop();
