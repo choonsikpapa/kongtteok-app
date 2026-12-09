@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612090918">
+<meta name="kt-version" content="202612090959">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -1136,10 +1136,16 @@ async function stitch(srcs,maxH=160){
   return{src:c.toDataURL('image/png'),n:ims.length,fps:defFps(ims.length),w:c.width,h:H,flip:false};
 }
 // 한 장: 가로가 세로의 정수배면 그 수만큼 프레임으로 봐요
+// 가운데쯤에 완전히 빈(투명) 세로줄이 있으면 2장을 붙인 그림으로 봐요. 없으면 옆으로 긴 한 장짜리
+function midGap(i){try{const c=document.createElement('canvas'),W=Math.min(400,i.width),H=Math.max(1,Math.round(i.height*W/i.width));c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(i,0,0,W,H);const d=x.getImageData(0,0,W,H).data;
+  let anyClear=false;for(let k=3;k<d.length;k+=4)if(d[k]<20){anyClear=true;break}if(!anyClear)return'opaque';
+  for(let X=Math.round(W*.38);X<=Math.round(W*.62);X++){let empty=true;for(let Y=0;Y<H;Y++)if(d[(Y*W+X)*4+3]>20){empty=false;break}if(empty)return'gap'}return'nogap'}catch(e){return'opaque'}}
 async function fromSheet(src,maxH=160){
   const i=await loadImage(src);const r=i.width/i.height,nr=Math.round(r);
   // 프레임이 정사각형이면 그 수만큼, 정사각형이 아니어도 옆으로 긴 그림이면 2장(다마고치식)으로 봐요
-  const n=r>=1.5&&Math.abs(i.width-nr*i.height)<=Math.max(2,i.height*.03)?Math.min(32,nr):r>=1.3?2:1;
+  const sq=r>=1.5&&Math.abs(i.width-nr*i.height)<=Math.max(2,i.height*.03),gp=r>=1.3?midGap(i):'';
+  // 2장짜리로 보이는 그림이라도 가운데가 이어져 있으면(투명 배경 기준) 옆으로 긴 한 장으로 봐요
+  const n=sq&&nr>2?Math.min(32,nr):sq&&nr===2?(gp==='nogap'?1:2):gp==='gap'?2:1;
   const k=Math.min(1,maxH/i.height,4096/i.width);
   const c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));
   const x=c.getContext('2d');x.imageSmoothingEnabled=k<.5;x.drawImage(i,0,0,c.width,c.height);
