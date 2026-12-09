@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612090816">
+<meta name="kt-version" content="202612090918">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -211,7 +211,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
     <div class="edrow"><canvas id="edCv" width="120" height="120" aria-label="움직임 미리보기"></canvas>
       <div class="edf">
         <label>프레임 수 <input type="number" id="edN" min="1" max="32" inputmode="numeric"></label>
-        <label>속도 <select id="edF"><option value="2">다마고치처럼 (2장)</option><option value="3">아주 느리게</option><option value="4">느리게 (4장)</option><option value="6">조금 느리게</option><option value="8">보통</option><option value="12">빠르게</option><option value="16">아주 빠르게</option></select></label>
+        <label>속도 <select id="edF"><option value="1">아주 천천히</option><option value="2">다마고치처럼 (2장)</option><option value="3">아주 느리게</option><option value="4">느리게 (4장)</option><option value="6">조금 느리게</option><option value="8">보통</option><option value="12">빠르게</option><option value="16">아주 빠르게</option></select></label>
         <label class="chk"><input type="checkbox" id="edFlip"> 그림이 왼쪽을 보고 있어요</label>
         <small id="edInfo"></small>
       </div>
@@ -1037,7 +1037,7 @@ function render(){
     const cls=run||curSprite?'':anim==='play'||anim==='exercise'||anim==='evo'?'jump':anim==='pet'||anim==='call'?'wig':anim==='tap'?'':'bob';
     setL('lChar',`<g class="${cls}" style="transform-box:fill-box;transform-origin:50% 100%">${ch}</g>`);
     let fx='';const o=fr?1:0,bh=Math.round(52*k),L=100-bh,R=100+bh;
-    if(m==='sleep'&&!(pk&&pk.key==='m_sleep'))fx+=pxZ(R-6,headY+4-o*4,3,'#5a6ab0')+pxZ(R+8,headY-10-o*4,2,'#5a6ab0');
+    if(m==='sleep'&&!(pk&&pk.key==='m_sleep'&&!pk.v.auto))fx+=pxZ(R-6,headY+4-o*4,3,'#5a6ab0')+pxZ(R+8,headY-10-o*4,2,'#5a6ab0');
     if(anim.startsWith('eat'))fx+=iconRects(anim.slice(4),L-26,122+o,2);
     if(anim==='play')fx+=iconRects('ball',Math.min(170,R+6),o?78:100,2);
     if(anim==='pet')fx+=iconRects('heart',L-20,headY+4-o*6,2)+iconRects('heart',R-4,headY-4-o*6,2);
@@ -1106,12 +1106,12 @@ const GROUPS=[['방 배경 (넣으면 기본 방 대신 쓰여요)',[['bg','방 
 const LABEL=Object.fromEntries(GROUPS.flatMap(g=>g[1]));
 // 장 수가 적으면 천천히 넘겨요: 2장 → 1초에 2번, 3~4장 → 4번, 그 이상 → 8번
 const defFps=n=>n<=2?2:n<=4?4:8;
-const FPS=[[2,'다마고치처럼 (2장)'],[3,'아주 느리게'],[4,'느리게 (4장)'],[6,'조금 느리게'],[8,'보통'],[12,'빠르게'],[16,'아주 빠르게']];
+const FPS=[[1,'아주 천천히'],[2,'다마고치처럼 (2장)'],[3,'아주 느리게'],[4,'느리게 (4장)'],[6,'조금 느리게'],[8,'보통'],[12,'빠르게'],[16,'아주 빠르게']];
 let imgs={},curSprite=null,edKey='';
 function norm(v){
   if(typeof v==='string')v={src:v,n:1,fps:8};
   if(!v||typeof v.src!=='string'||!DATA_RE.test(v.src))return null;
-  return{src:v.src,n:Math.max(1,Math.min(32,Math.round(+v.n||1))),fps:FPS.some(f=>f[0]===+v.fps)?+v.fps:8,w:Math.max(0,+v.w||0),h:Math.max(0,+v.h||0),flip:!!v.flip};
+  return{src:v.src,n:Math.max(1,Math.min(32,Math.round(+v.n||1))),fps:FPS.some(f=>f[0]===+v.fps)?+v.fps:8,w:Math.max(0,+v.w||0),h:Math.max(0,+v.h||0),flip:!!v.flip,auto:typeof v.auto==='string'?v.auto:''};
 }
 const IDB={db:null,
   open(){return new Promise(r=>{try{const q=indexedDB.open('kongtteok',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{this.db=q.result;r(true)};q.onerror=()=>r(false)}catch(e){r(false)}})},
@@ -1170,9 +1170,35 @@ async function loadImgs(){
   // 한 번만: 이미 넣어 둔 여러 장짜리 이미지를 2장(첫 장 + 가운데 장)으로 줄이고 다마고치 속도로
   let n2=0;try{if(localStorage.getItem('kt-2f')!=='1'){for(const k in imgs){const v=imgs[k];if(v.n>2){try{imgs[k]=await to2(v);n2++}catch(e){}}}
     if(n2)await saveImgs();localStorage.setItem('kt-2f','1')}}catch(e){}
+  let na=0;try{if(localStorage.getItem('kt-auto')!=='1'){for(const k in imgs){const v=imgs[k];if(k!=='bg'&&v.n===1){try{imgs[k]=await autoAnim(v,k);na++}catch(e){}}}
+    if(na)await saveImgs();localStorage.setItem('kt-auto','1')}}catch(e){}
+  if(na)setTimeout(()=>say(`한 장짜리 이미지 ${na}개에 자동 움직임을 넣었어요`,3500),4200);
   if(n2)setTimeout(()=>say(`이미지 ${n2}개를 다마고치식 2장 움직임으로 바꿨어요`,3500),600);
   if(fromLS&&Object.keys(imgs).length&&ok&&await IDB.set('imgs',imgs)){try{localStorage.removeItem(IKEY)}catch(e){}}
   drawSlots();render();
+}
+// 한 장짜리 그림으로 2장 움직임 만들기: 칸(동작)마다 어울리는 움직임을 골라요
+const AUTO={breathe:['숨쉬기',2],sleep:['새근새근',1],hop:['폴짝',3],eat:['냠냠',3],lean:['영차영차',3],nod:['끄덕끄덕',2],wiggle:['뽀득뽀득',4],droop:['축 처짐',2],shiver:['덜덜',6]};
+const autoKind=k=>({m_joy:'hop',m_eat:'eat',m_sleep:'sleep',m_exercise:'lean',m_study:'nod',m_wash:'wiggle',m_sad:'droop',m_sick:'shiver'})[k]||'breathe';
+async function autoAnim(v,key){
+  const kind=autoKind(key),i=await loadImage(v.src),w=i.width,h=i.height;
+  const pt=Math.round(h*.12),ps=Math.round(w*.06),FW=w+ps*2,FH=h+pt;
+  const c=document.createElement('canvas');c.width=FW*2;c.height=FH;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+  const px=n=>Math.max(1,Math.round(n));
+  // 바닥(발끝) 가운데를 기준으로 늘이고 줄여요
+  const put=(f,sx,sy,dx,dy)=>{const W=Math.round(w*sx),Hh=Math.round(h*sy);x.drawImage(i,f*FW+ps+Math.round((w-W)/2)+dx,pt+(h-Hh)+dy,W,Hh)};
+  // 윗부분일수록 더 밀어서 기울이기
+  const lean=(f,k)=>{for(let y=0;y<h;y++){const off=Math.round(k*(1-y/h));x.drawImage(i,0,y,w,1,f*FW+ps+off,pt+y,w,1)}};
+  const a=px(w*.03),hb=Math.max(2,Math.round(h*.04));
+  if(kind==='breathe'||kind==='sleep'){put(0,1,1,0,0);put(1,1+hb/w*1.2,1-hb/h,0,0)}
+  else if(kind==='hop'){put(0,1.05,.95,0,0);put(1,.96,1.04,0,-px(h*.1))}
+  else if(kind==='eat'){put(0,1,1,0,0);put(1,1.07,.9,0,0)}
+  else if(kind==='lean'){lean(0,-px(w*.07));lean(1,px(w*.07))}
+  else if(kind==='nod'){put(0,1,1,0,0);put(1,1.02,.96,0,0)}
+  else if(kind==='wiggle'){put(0,1,1,-a,0);put(1,1,1,a,0)}
+  else if(kind==='droop'){put(0,1,1,0,0);put(1,1.05,.92,0,0)}
+  else if(kind==='shiver'){put(0,1,1,-px(w*.015),0);put(1,1,1,px(w*.015),0)}
+  return{src:c.toDataURL('image/png'),n:2,fps:AUTO[kind][1],w:c.width,h:FH,flip:v.flip,auto:kind};
 }
 async function to2(v){
   const i=await loadImage(v.src),fw=Math.round(i.width/v.n),h=i.height,c=document.createElement('canvas');
@@ -1212,11 +1238,12 @@ $('slots').addEventListener('change',async e=>{
     if(files.length===1&&/gif$/i.test(files[0].type)){try{urls=await gifFrames(files[0])}catch(e){urls=[]}}
     if(urls.length<2){urls=[];for(const f of files.slice(0,32))urls.push(await fileURL(f))}
     const bgSlot=inp.dataset.m==='bg';
-    const v=bgSlot?await fromSheet(urls[0],512):urls.length>1?await stitch(urls):await fromSheet(urls[0]);
+    let v=bgSlot?await fromSheet(urls[0],512):urls.length>1?await stitch(urls):await fromSheet(urls[0]);
     if(bgSlot){v.n=1}
+    let made='';if(!bgSlot&&v.n===1){try{const av=await autoAnim(v,inp.dataset.m);made=AUTO[av.auto][0];v=av}catch(e){}}
     imgs[inp.dataset.m]=v;edKey=inp.dataset.m;
     const ok=await saveImgs();
-    if(ok)$('imgMsg').textContent=bgSlot?'방 배경을 바꿨어요!':v.n>1?`${v.n}장 움직임으로 넣었어요${v.n===2?' (다마고치식)':''}. 아래 \'조정\'에서 속도와 장 수를 바꿀 수 있어요.`:'한 장짜리 이미지로 넣었어요. 시트라면 아래에서 프레임 수를 맞춰 주세요.';
+    if(ok)$('imgMsg').textContent=bgSlot?'방 배경을 바꿨어요!':made?`한 장짜리라서 '${made}' 움직임을 자동으로 만들었어요. 직접 그린 2장을 넣으면 그걸 써요.`:v.n>1?`${v.n}장 움직임으로 넣었어요${v.n===2?' (다마고치식)':''}. 아래 \'조정\'에서 속도와 장 수를 바꿀 수 있어요.`:'한 장짜리 이미지로 넣었어요. 시트라면 아래에서 프레임 수를 맞춰 주세요.';
   }catch(err){$('imgMsg').textContent='이 파일은 열 수 없어요. PNG나 JPG로 다시 시도해 주세요.'}
   inp.value='';drawSlots();render();
 });
