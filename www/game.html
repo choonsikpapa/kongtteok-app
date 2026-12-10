@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612101623">
+<meta name="kt-version" content="202612101624">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -1002,7 +1002,7 @@ function greenRoom(n){
   // 창턱(y 146) 위 · 바닥의 이벤트
   // 창가의 손님: 회색 머리 + 하얀 몸의 동글동글한 새 (창턱 위, 왼쪽을 보고 있어요)
   if(ev==='bird'){const bx=168,by=129,bod=`M${bx-9} ${by+10}C${bx-11} ${by+2} ${bx-5} ${by-3} ${bx+1} ${by-2}C${bx+4} ${by-2} ${bx+6} ${by} ${bx+7} ${by+1}C${bx+9} ${by-4} ${bx+16} ${by-5} ${bx+18} ${by}C${bx+21} ${by+7} ${bx+18} ${by+15} ${bx+9} ${by+17}C${bx} ${by+18} ${bx-8} ${by+17} ${bx-9} ${by+10}Z`;
-    fx+=`<defs><clipPath id="birdc"><path d="${bod}"/></clipPath></defs><g ${S}><ellipse cx="${bx-12}" cy="${by+6}" rx="2.6" ry="2" fill="#f2d34b"/><ellipse cx="${bx-11}" cy="${by+10}" rx="2.4" ry="1.8" fill="#f2d34b"/></g><path d="${bod}" fill="#ffffff"/><g clip-path="url(#birdc)"><path d="M${bx-12} ${by-6}H${bx+6}C${bx+6} ${by+6} ${bx+2} ${by+12} ${bx-4} ${by+15}H${bx-12}Z" fill="#bdbdbd"/></g><path d="${bod}" fill="none" ${S}/><rect x="${bx-6}" y="${by+3}" width="2.2" height="2.2" fill="${k}"/><path d="M${bx+2} ${by+5}Q${bx+5} ${by+7} ${bx+8} ${by+5}" fill="none" stroke="${k}" stroke-width="1.6"/>`}
+    fx+=pixR(`<defs><clipPath id="birdc"><path d="${bod}"/></clipPath></defs><g ${S}><ellipse cx="${bx-12}" cy="${by+6}" rx="2.6" ry="2" fill="#f2d34b"/><ellipse cx="${bx-11}" cy="${by+10}" rx="2.4" ry="1.8" fill="#f2d34b"/></g><path d="${bod}" fill="#ffffff"/><g clip-path="url(#birdc)"><path d="M${bx-12} ${by-6}H${bx+6}C${bx+6} ${by+6} ${bx+2} ${by+12} ${bx-4} ${by+15}H${bx-12}Z" fill="#bdbdbd"/></g><path d="${bod}" fill="none" ${S}/><rect x="${bx-6}" y="${by+3}" width="2.2" height="2.2" fill="${k}"/><path d="M${bx+2} ${by+5}Q${bx+5} ${by+7} ${bx+8} ${by+5}" fill="none" stroke="${k}" stroke-width="1.6"/>`,bx-18,by-10,42,32)}
   if(ev==='note')fx+=`<g ${S}><rect x="106" y="137" width="13" height="9" fill="#fffaf0" transform="rotate(-8 112 141)"/><circle cx="121" cy="143" r="2.6" fill="#e5534b"/></g><path d="M109 140h7M109 143h5" stroke="#9a8a7a" stroke-width="1.2"/>`;
   if(ev==='flower')fx+=`<g ${S}><path d="M126 146h12l-2-8h-8z" fill="#e89468"/><circle cx="128" cy="133" r="3.6" fill="#ff8fa3"/><circle cx="136" cy="133" r="3.6" fill="#f2c14b"/><circle cx="132" cy="128" r="3.6" fill="#c46ad8"/></g><path d="M132 138v-6" stroke="#4f9a5a" stroke-width="2"/>`;
   if(ev==='parcel')fx+=`<g ${S}><rect x="48" y="226" width="26" height="17" rx="1" fill="#c8945a"/><path d="M54 226l7-6 7 6" fill="none" stroke="#e5534b" stroke-width="2"/></g><path d="M61 227v15" stroke="#e9d6a8" stroke-width="4"/>`;
@@ -1175,6 +1175,16 @@ function pix(inner){
   img.onerror=()=>PX.set(inner,'fail');
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="180" viewBox="0 0 200 180">${inner}</svg>`);
   return null;
+}
+// 방 그림 위 소품을 1칸 도트로: (x,y,w,h) 영역만 따로 그려서 픽셀로 바꿔요
+const PXR=new Map();
+function pixR(inner,x,y,w,h){
+  const key=`${x},${y},${w},${h}|${inner}`,u=PXR.get(key);
+  if(u&&u!=='wait')return`<image href="${u}" x="${x}" y="${y}" width="${w}" height="${h}" style="image-rendering:pixelated"/>`;
+  if(!u){PXR.set(key,'wait');const img=new Image();
+    img.onload=()=>{try{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(img,0,0);const d=g.getImageData(0,0,w,h),a=d.data;for(let i=3;i<a.length;i+=4)a[i]=a[i]>110?255:0;g.putImageData(d,0,0);PXR.set(key,c.toDataURL());if(PXR.size>40)PXR.delete(PXR.keys().next().value);render()}catch(e){PXR.delete(key)}};
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}">${inner}</svg>`)}
+  return inner;
 }
 const layer=inner=>{const u=pix(inner);return u&&u!=='fail'?`<image href="${u}" width="200" height="180" style="image-rendering:pixelated"/>`:inner};
 const pxZ=(x,y,k,c)=>{let o='';['11111','00010','00100','01000','11111'].forEach((row,j)=>[...row].forEach((v,i)=>{if(v==='1')o+=`<rect x="${x+i*k}" y="${y+j*k}" width="${k}" height="${k}" fill="${c}"/>`}));return o};
