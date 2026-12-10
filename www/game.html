@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612101008">
+<meta name="kt-version" content="202612101015">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -14,21 +14,21 @@
    PICTURE: 1px 격자의 방과 도트로 변환된 콩떡이, 진화별 색과 소품
    COLOUR and TYPE: 짙은 숲 초록 틀, 크림색 패널, 초록·노랑·빨강 게이지 / DotGothic16
    LAYOUT: 머리글, 방 화면, 컨디션 3칸, 상태 5줄, 능력치 3줄, 버튼 3×3 */
-:root{color-scheme:light dark;--bg:light-dark(#e6dfc6,#101c16);--ink:light-dark(#2b2320,#efe6cc);
---frame:#1e3a2c;--frame2:#142a1f;--line:#0d1d15;--panel:#f6efd9;--panel2:#e8dcba;
---g:#46b45c;--y:#f2c14b;--r:#e5534b;--track:#2a3c33;--sub:#5a4d44}
+:root{color-scheme:light dark;--bg:light-dark(#efe3c2,#1d140c);--ink:light-dark(#2b2320,#f6ead0);
+--frame:#f7e08a;--frame2:#8a5428;--line:#2b2320;--panel:#fffbf0;--panel2:#e6d3ad;--hi:#fff4c2;--sh:#dcb04e;--brown:#b97a3e;--pink:#f2a0a0;--pink2:#fde3df;
+--g:#8cc66a;--y:#f7d35a;--r:#d9534a;--track:#3d2210;--sub:#8a5428}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);background-image:linear-gradient(45deg,rgba(0,0,0,.035) 25%,transparent 25% 75%,rgba(0,0,0,.035) 75%),linear-gradient(45deg,rgba(0,0,0,.035) 25%,transparent 25% 75%,rgba(0,0,0,.035) 75%);background-size:16px 16px;background-position:0 0,8px 8px;color:var(--ink);font:16px/1.5 "DotGothic16",monospace;overflow-x:clip;min-height:100vh}
 .wrap{max-width:580px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 14px calc(40px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:22px}
 .pb{box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line)}
-.console{background:var(--frame);padding:12px;display:flex;flex-direction:column;gap:12px;margin:3px;box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),6px 9px 0 0 rgba(0,0,0,.25)}
-.hd{display:flex;align-items:center;gap:10px;color:#f6efd9}
-.hd>span svg{width:34px;height:34px;display:block}
-.hd h1{font:400 23px/1.1 "DotGothic16",monospace;margin:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.day{display:flex;align-items:center;gap:6px;background:var(--frame2);padding:4px 10px;font-size:17px;white-space:nowrap;margin:3px}
-.day svg{width:20px;height:20px;display:block}
-.lcd{position:relative;aspect-ratio:10/9;overflow:hidden;background:#000;margin:3px}
+.console{background:var(--frame);padding:15px 12px 18px;display:flex;flex-direction:column;gap:12px;margin:3px;box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),inset 0 3px 0 0 var(--hi),inset 3px 0 0 0 var(--hi),inset 0 -6px 0 0 var(--sh),inset -3px 0 0 0 var(--sh),6px 9px 0 0 rgba(43,35,32,.3)}
+.hd{display:flex;align-items:center;gap:10px;color:var(--line)}
+.hd>span svg{width:32px;height:32px;display:block}
+.hd h1{font:400 23px/1.1 "DotGothic16",monospace;margin:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:2px 2px 0 var(--hi)}
+.day{display:flex;align-items:center;gap:6px;background:var(--frame2);color:var(--hi);padding:4px 10px;font-size:17px;white-space:nowrap;margin:3px;box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),inset 0 -3px 0 0 #6b3f1f}
+.day svg{width:24px;height:24px;display:block}
+.lcd{position:relative;aspect-ratio:10/9;overflow:hidden;background:#000;margin:6px 3px 3px}
 .lcd>canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;object-fit:cover;z-index:1}.lcd>canvas[hidden]{display:none}
 .lcd>svg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .tag{position:absolute;top:8px;z-index:2;font-size:13px;padding:2px 8px;background:#fffaf0;color:#2b2320;box-shadow:0 -2px 0 0 #2b2320,0 2px 0 0 #2b2320,-2px 0 0 0 #2b2320,2px 0 0 0 #2b2320;white-space:nowrap}
@@ -38,32 +38,32 @@ body{margin:0;background:var(--bg);background-image:linear-gradient(45deg,rgba(0
 .flash.on{animation:fl 1.2s steps(6)}
 @keyframes fl{0%,40%{opacity:.9}100%{opacity:0}}
 .info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:3px}
-.info div{background:var(--frame2);color:#f6efd9;padding:6px 8px;text-align:center;font-size:14px;line-height:1.3}
-.info small{display:block;color:#9fc3ad;font-size:13px}
-.stagebar{background:var(--frame2);color:#f6efd9;padding:7px 12px;margin:3px;font-size:14px;line-height:1.4}.stagebar b{font-weight:400;color:var(--y)}.stagebar small{color:#9fc3ad;font-size:13px}
-.dev{background:#0d1d15;color:#cfe8d0;font:13px/1.5 monospace;padding:10px 12px;margin:3px;white-space:pre-wrap;word-break:break-all}.dev[hidden]{display:none}.dev button{font:13px monospace;margin:6px 6px 0 0;min-height:36px;padding:0 10px;border:0;background:#f6efd9;color:#2b2320;cursor:pointer}
-.stats{background:var(--frame2);padding:10px 12px;display:grid;gap:7px;margin:3px}
-.stats h3{margin:2px 0 0;font:400 13px "DotGothic16",monospace;color:#9fc3ad}
-.st{display:grid;grid-template-columns:20px 4.8em minmax(0,1fr) 2.2em;align-items:center;gap:8px;color:#f6efd9;font-size:15px}
-.st svg{width:20px;height:20px;display:block}
+.info div{background:var(--brown);color:var(--panel);padding:6px 8px;text-align:center;font-size:14px;line-height:1.3;box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),inset 0 3px 0 0 #d39a5e,inset 0 -3px 0 0 var(--frame2)}
+.info small{display:block;color:var(--hi);font-size:13px}
+.stagebar{background:var(--frame2);color:var(--panel);padding:7px 12px;margin:3px;font-size:14px;line-height:1.4;box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),inset 0 3px 0 0 #a76a35}.stagebar b{font-weight:400;color:var(--frame)}.stagebar small{color:#f2d0b0;font-size:13px}
+.dev{background:#3d2210;color:#fbe7c4;font:13px/1.5 monospace;padding:10px 12px;margin:3px;white-space:pre-wrap;word-break:break-all}.dev[hidden]{display:none}.dev button{font:13px monospace;margin:6px 6px 0 0;min-height:36px;padding:0 10px;border:0;background:#f6efd9;color:#2b2320;cursor:pointer}
+.stats{background:var(--frame2);padding:10px 12px;display:grid;gap:7px;margin:3px;box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),inset 0 3px 0 0 #a76a35}
+.stats h3{margin:2px 0 0;font:400 13px "DotGothic16",monospace;color:var(--frame)}
+.st{display:grid;grid-template-columns:24px 4.8em minmax(0,1fr) 2.2em;align-items:center;gap:8px;color:var(--panel);font-size:15px}
+.st svg{width:24px;height:24px;display:block}
 .st .n{text-align:right}
-.track{height:14px;background:var(--track);padding:2px;box-shadow:0 -2px 0 0 #0a140f,0 2px 0 0 #0a140f,-2px 0 0 0 #0a140f,2px 0 0 0 #0a140f}
-.fill{height:100%;background:var(--g);-webkit-mask:repeating-linear-gradient(90deg,#000 0 9px,transparent 9px 11px);mask:repeating-linear-gradient(90deg,#000 0 9px,transparent 9px 11px)}
+.track{height:15px;background:var(--track);padding:3px;box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line)}
+.fill{height:100%;background:var(--g);box-shadow:inset 0 3px 0 0 rgba(255,255,255,.35);-webkit-mask:repeating-linear-gradient(90deg,#000 0 9px,transparent 9px 12px);mask:repeating-linear-gradient(90deg,#000 0 9px,transparent 9px 12px)}
 .fill.mid{background:var(--y)}.fill.low{background:var(--r)}.fill.core{background:#7fb6ff}
 .btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:3px}
-.btns button{background:var(--panel);color:#2b2320;border:0;padding:7px 4px 6px;min-height:70px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),inset 0 -4px 0 0 var(--panel2)}
+.btns button{background:var(--panel);color:#2b2320;border:0;padding:7px 4px 8px;min-height:76px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),inset 0 -6px 0 0 var(--panel2),inset 0 3px 0 0 #fff,3px 6px 0 0 rgba(43,35,32,.25)}
 .btns button .t{display:flex;align-items:center;gap:6px;font-size:17px}
-.btns button svg{width:22px;height:22px;display:block}
+.btns button svg{width:32px;height:32px;display:block}
 .btns button .e{font-size:13px;color:var(--sub);line-height:1.2}
 .btns button:active{transform:translateY(3px)}
 .btns button:disabled{opacity:.45;cursor:default;transform:none}
 .btns.busy button[data-a],.btns.busy #bItem{cursor:wait}
-.btns button.alt{background:#d9ecc4;box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),inset 0 -4px 0 0 #bcd8a2}
+.btns button.alt{background:var(--pink2);box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),inset 0 -6px 0 0 var(--pink),inset 0 3px 0 0 #fff,3px 6px 0 0 rgba(43,35,32,.25)}
 button:focus-visible,input:focus-visible,textarea:focus-visible,.slot label:focus-within{outline:3px solid var(--y);outline-offset:4px}
-.pbtn{font:16px "DotGothic16",monospace;min-height:44px;min-width:88px;border:0;padding:0 14px;background:var(--panel);color:#2b2320;cursor:pointer;box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),inset 0 -4px 0 0 var(--panel2)}
+.pbtn{font:16px "DotGothic16",monospace;min-height:44px;min-width:88px;border:0;padding:0 14px;background:var(--panel);color:#2b2320;cursor:pointer;box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),inset 0 -5px 0 0 var(--panel2),inset 0 3px 0 0 #fff}
 .pbtn:active{transform:translateY(2px)}.pbtn:disabled{opacity:.45;cursor:default}
-.pbtn.wide{width:100%;margin:3px}
-.dim{position:fixed;inset:0;background:rgba(10,20,15,.6);display:none;z-index:20;padding:20px 12px;overflow-y:auto}
+.pbtn.wide{width:auto;margin:3px;background:var(--brown);color:var(--panel);box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),inset 0 -5px 0 0 var(--frame2),inset 0 3px 0 0 #d39a5e}
+.dim{position:fixed;inset:0;background:rgba(43,30,20,.6);display:none;z-index:20;padding:20px 12px;overflow-y:auto}
 .dim.on{display:block}
 .sheet{max-width:540px;margin:0 auto;background:var(--panel);color:#2b2320;padding:16px;box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),6px 9px 0 0 rgba(0,0,0,.3)}
 .sheet .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
@@ -73,15 +73,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,.slot label:focu
 .card{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;background:#fffaf0;padding:10px;margin:3px 3px 14px;box-shadow:0 -2px 0 0 #2b2320,0 2px 0 0 #2b2320,-2px 0 0 0 #2b2320,2px 0 0 0 #2b2320}
 .card svg{width:40px;height:40px;display:block}
 .card b{font-weight:400;font-size:17px}.card .q{font-size:14px;color:var(--sub)}
-.card.cur{background:#e4f4d2}.card.lock{opacity:.75}
+.card.cur{background:#fdf1bf}.card.lock{opacity:.75}
 .evo{display:block;background:#fffaf0;padding:10px 12px;margin:3px 3px 14px;box-shadow:0 -2px 0 0 #2b2320,0 2px 0 0 #2b2320,-2px 0 0 0 #2b2320,2px 0 0 0 #2b2320}
-.evo.cur{background:#e4f4d2}
+.evo.cur{background:#fdf1bf}
 .evo .h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .evo .h b{font-weight:400;font-size:17px}
 .badge{font-size:13px;padding:0 6px;background:#2b2320;color:#fffaf0;white-space:nowrap}
 .badge.no{background:#b9ad95}
 .evo ul{list-style:none;margin:6px 0 0;padding:0;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px}
-.evo li.ok{color:#2f7a3c}.evo li.ok::before{content:"■ "}.evo li::before{content:"□ "}
+.evo li.ok{color:#8a5428}.evo li.ok::before{content:"■ "}.evo li::before{content:"□ "}
 .evo .d{font-size:13px;color:var(--sub)}
 .namerow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 input[type=text],textarea{font:16px "DotGothic16",monospace;padding:8px 10px;border:0;background:#fffaf0;color:#2b2320;box-shadow:0 -2px 0 0 #2b2320,0 2px 0 0 #2b2320,-2px 0 0 0 #2b2320,2px 0 0 0 #2b2320}
@@ -89,20 +89,20 @@ input[type=text],textarea{font:16px "DotGothic16",monospace;padding:8px 10px;bor
 textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:vertical}
 .slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 12px;padding:3px}
 .slot{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;position:relative;text-align:center;line-height:1.2}
-.slot label{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#d6e8c0 center/contain no-repeat;image-rendering:pixelated;color:#2f4a2a;font-size:20px;box-shadow:0 -2px 0 0 #2b2320,0 2px 0 0 #2b2320,-2px 0 0 0 #2b2320,2px 0 0 0 #2b2320}
+.slot label{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#f6e7c1 center/contain no-repeat;image-rendering:pixelated;color:#8a5428;font-size:20px;box-shadow:0 -2px 0 0 #2b2320,0 2px 0 0 #2b2320,-2px 0 0 0 #2b2320,2px 0 0 0 #2b2320}
 .slot label.has{color:transparent}
 .slot input{position:absolute;opacity:0;width:1px;height:1px}
 .slot .x{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border:0;background:var(--r);color:#fff;font:13px "DotGothic16",monospace;cursor:pointer;display:none;box-shadow:0 0 0 2px #2b2320}
 .slot .x.on{display:block}
 .slot label svg{width:100%;height:100%;display:block}
-.slot .fb{display:block;font-weight:400;font-size:13px;color:#2f7a3c}
+.slot .fb{display:block;font-weight:400;font-size:13px;color:#8a5428}
 .slot .ed{font:13px "DotGothic16",monospace;min-height:32px;padding:0 8px;border:0;background:#fffaf0;color:#2b2320;cursor:pointer;box-shadow:0 0 0 2px #2b2320}
 #slots h4{font:400 15px "DotGothic16",monospace;margin:14px 0 6px}
 .editor{background:#fffaf0;padding:12px;margin:16px 3px 4px;box-shadow:0 -2px 0 0 #2b2320,0 2px 0 0 #2b2320,-2px 0 0 0 #2b2320,2px 0 0 0 #2b2320}
 .editor[hidden]{display:none}
 .edtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-size:16px}.edtop b{font-weight:400}
 .edrow{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.edrow canvas{width:120px;height:120px;background:#d6e8c0;image-rendering:pixelated;box-shadow:0 0 0 2px #2b2320}
+.edrow canvas{width:120px;height:120px;background:#f6e7c1;image-rendering:pixelated;box-shadow:0 0 0 2px #2b2320}
 .edf{display:grid;gap:10px;font-size:14px}
 .edf input[type=number],.edf select{font:16px "DotGothic16",monospace;padding:6px 8px;margin-left:6px;border:0;background:#fff;color:#2b2320;box-shadow:0 0 0 2px #2b2320;width:5.5em}
 .edf select{width:auto}
@@ -121,7 +121,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
 .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;padding:3px;margin-bottom:6px}
 .opt{font:15px "DotGothic16",monospace;min-height:56px;border:0;padding:6px 8px;background:#fffaf0;color:#2b2320;cursor:pointer;text-align:left;line-height:1.3;box-shadow:0 -2px 0 0 #2b2320,0 2px 0 0 #2b2320,-2px 0 0 0 #2b2320,2px 0 0 0 #2b2320}
 .opt small{display:block;font-size:13px;color:var(--sub)}
-.opt.on{background:#d9ecc4;box-shadow:0 -3px 0 0 #2f7a3c,0 3px 0 0 #2f7a3c,-3px 0 0 0 #2f7a3c,3px 0 0 0 #2f7a3c}
+.opt.on{background:var(--pink2);box-shadow:0 -3px 0 0 #d9737a,0 3px 0 0 #d9737a,-3px 0 0 0 #d9737a,3px 0 0 0 #d9737a}
 .opt:disabled{opacity:.55;cursor:default}
 @media(prefers-reduced-motion:reduce){.evb{animation:none}}
 .bob{animation:bob 1.2s steps(2) infinite}
@@ -265,7 +265,12 @@ function iconRects(name,x0,y0,k){
   I.m.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.')out+=`<rect x="${x0+x*k}" y="${y0+y*k}" width="${k}" height="${k}" fill="${P[ch]}"/>`}));
   return out;
 }
-const icon=name=>`<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${iconRects(name,0,0,1)}</svg>`;
+// 버튼·상태창용 16×16 도트 아이콘 (방 그림과 같은 도트 느낌, 노랑·갈색·분홍 색 배치)
+const UIPAL={"o": "#2b2320", "y": "#f7e08a", "Y": "#fff4c2", "d": "#dcb04e", "b": "#c08347", "B": "#8a5428", "w": "#fffbf0", "g": "#cfc6b4", "p": "#f2a0a0", "P": "#d9737a", "r": "#d9534a", "R": "#9b3029", "u": "#9fd3f5", "U": "#5a8fd0", "G": "#8cc66a", "H": "#4f8f4a", "m": "#8fd9b6", "M": "#5fb08c", "k": "#2b2320", "e": "#e98a3a"};
+const UIOV={fish:{y:'#e8b65c',Y:'#f6d68e',d:'#b97a3e'}};
+const UICON={"fish": ["................", "................", "................", "....ooooooo.....", "...oYYyyyyyoo.oo", "..oYyyyyyyyyyooy", ".oYyokyyyyyyydyo", ".oyyyyyyddyyyddo", ".oyyyydyyyyyyddo", ".odyyyyyyyyyyddo", "..oddyyyyyyddooo", "...oodddddddo.oo", ".....ooooooo....", "................", "................", "................"], "shoe": ["................", "................", "......oooo......", "......owwo......", "......owwoo.....", "......owgwwo....", "......owgwwwo...", "...ooooowwwwwo..", "..orrrrroowwwwo.", ".orRrrrrrrrrrrro", ".orrrrrrrrrrrrro", ".oRRRRRRRRRRRRRo", ".owwwwwwwwwwwwwo", "..ooooooooooooo.", "................", "................"], "ball": ["................", ".....oooooo.....", "...oowwppppoo...", "..owwwpppppppo..", "..owwppppppppo..", ".owwpppppppppPo.", ".owppppppppppPo.", ".oooooooooooooo.", ".owwwwwwwwwwwgo.", ".owwwwwwwwwwwgo.", "..owwwwwwwwwggo.", "..owwwwwwwwggo..", "...oogwwwggoo...", ".....oooooo.....", "................", "................"], "house": ["................", ".......oo.......", "......orro......", ".....orrrro.....", "....orrrrrro....", "...orrrrrrrro...", "..orrRRRRRRrro..", ".oooooooooooooo.", "..oyyyyyyyyyyo..", "..oyuuyyyyuuyo..", "..oyuuyobbyuuyo.", "..oyyyyobbyyyyo.", "..oyyyyobbyyyyo.", "..oddddobbddddo.", "..oooooooooooooo", "................"], "soap": ["..........ooo...", ".........owwuo..", "........owuuuo..", ".........oooo...", "....ooo.........", "...owwuo........", "...oooo.........", "..oooooooooooo..", ".oYYppppppppppo.", ".oYpppwwpppppPo.", ".oppppwwppppppo.", ".oppppppppppPPo.", ".oPPPPPPPPPPPPo.", "..oooooooooooo..", "................", "................"], "book": ["................", "................", "..ooooo..ooooo..", ".owwwwwoowwwwwo.", ".owggwwwowggwwo.", ".owwwwwwowwwwwo.", ".owggggwowggggo.", ".owwwwwwowwwwwo.", ".owggggwowggggo.", ".owwwwwwowwwwwo.", ".owwwwwwowwwwwo.", ".ooooooooooooooo", ".obbbbbboobbbbbo", "..oooooo..oooooo", "................", "................"], "moon": ["................", ".....oooo.......", "...ooYYyo.......", "..oYYyyo........", "..oYyyo.....o...", ".oYyyo.....oYo..", ".oYyyo......o...", ".oyyyo..........", ".oyyyyo.........", ".oyyyyyo.....o..", "..oyyyyyooooyo..", "..odyyyyyyyydo..", "...oddyyyyddo...", "....oodddoo.....", "......ooo.......", "................"], "bag": ["................", "......oooo......", ".....oBBBBo.....", "....oBo..oBo....", "..oooooooooooo..", ".obbbbbbbbbbbbo.", ".obyyyyyyyyyybo.", ".obbbbbooobbbbo.", ".obbbbbodobbbbo.", ".obbbbbooobbbbo.", ".obbbbbbbbbbbbo.", ".obbbbbbbbbbbbo.", ".oBBBBBBBBBBBBo.", "..oooooooooooo..", "................", "................"], "star": ["................", ".......oo.......", "......oYyo......", "......oYyo......", ".....oYyyyo.....", "ooooooYyyyoooooo", "oYYYYyyyyyyyyydo", ".oYyyyyyyyyyddo.", "..oyyyyyyyyddo..", "...oyyyyyyddo...", "...oyyyddyydo...", "..oyyddoodyydo..", "..oydoo..oodyo..", ".ooo........ooo.", "................", "................"], "face": ["................", "......HHH.......", "....HGGGH.HH....", "......HHHGGH....", "......ooo.......", "....oommmoo.....", "...ommmmmmmo....", "..omYYmmmmmmo...", "..omkmmmmkmmo...", ".ommmmmmmmmmmo..", ".ompmmkkmmpmmo..", ".ommmmmmmmmmMo..", "..oMmmmmmmmMo...", "...ooMMMMMoo....", ".....ooooo......", "................"], "smile": ["................", ".....oooooo.....", "...ooYYyyyyoo...", "..oYYyyyyyyydo..", ".oYyyyyyyyyyydo.", ".oYyyokyyokyydo.", ".oyyyokyyokyydo.", ".oyyyyyyyyyyydo.", ".oypyyyyyyyypdo.", ".oyyyokkkkoyydo.", ".odyyyokkoyyddo.", "..odyyyyyyyddo..", "...oodddddoo....", ".....oooooo.....", "................", "................"], "anger": ["................", "..oo........oo..", ".orRo......oRro.", ".orrRo....oRrro.", "..orrRo..oRrro..", "...orro..orro...", "....oo....oo....", "................", "................", "....oo....oo....", "...orro..orro...", "..orrRo..oRrro..", ".orrRo....oRrro.", ".orRo......oRro.", "..oo........oo..", "................"], "zz": ["................", "........oooooo..", "........ouuuuo..", "...........ouo..", "..........ouo...", ".........ouo....", "........ouuuuo..", "........oooooo..", ".oooooo.........", ".ouuuuo.........", "....ouo.........", "...ouo..........", "..ouo...........", ".ouuuuo.........", ".oooooo.........", "................"], "drop": ["................", ".......oo.......", "......ouuo......", "......ouuo......", ".....ouuuuo.....", ".....ouuuuo.....", "....owuuuuuo....", "...owwuuuuuuo...", "...owuuuuuuuo...", "..owuuuuuuuuuo..", "..ouuuuuuuuuUo..", "..ouuuuuuuuuUo..", "...ouuuuuuuUo...", "....oUUUUUUo....", ".....oooooo.....", "................"], "sun": ["................", ".......ee.......", "..e....ee....e..", "...e........e...", "......oooo......", ".....oYYyyo.....", "....oYyyyyyo....", "ee..oyyyyyyo..ee", "ee..oyyyyydo..ee", "....oyyyyddo....", ".....oddddo.....", "......oooo......", "...e........e...", "..e....ee....e..", ".......ee.......", "................"], "heart": ["................", "................", "..ooo....ooo....", ".oYwro..orrro...", ".oYrrrooorrrro..", ".orrrrrrrrrrro..", ".orrrrrrrrrrro..", "..orrrrrrrrRo...", "...orrrrrrRo....", "....orrrrRo.....", ".....orrRo......", "......oRo.......", ".......o........", "................", "................", "................"], "plus": ["................", "................", "......oooo......", "......owro......", "......orro......", "..ooooorrooooo..", "..owwwrrrrrrro..", "..orrrrrrrrrRo..", "..oooooorRooooo.", "......orRo......", "......orRo......", "......oooo......", "................", "................", "................", "................"], "banana": ["................", "............oo..", "...........oBo..", "..........oyyo..", ".........oyyyo..", "........oyyydo..", "......ooyyyydo..", "....ooYyyyyddo..", "..ooYyyyyyddo...", ".oYyyyyyyddo....", ".oyyyyydddo.....", "..ooddddoo......", "....oooo........", "................", "................", "................"], "carrot": ["..........G.G...", "..........GHG...", ".........GHHG...", "........oooo....", ".......oeeeeo...", "......oeeeeRo...", ".....oeeeeRo....", "....oeeoeeRo....", "...oeeeeeRo.....", "...oeeeeRo......", "..oeeoeRo.......", "..oeeeRo........", ".oeeRoo.........", ".oRoo...........", ".oo.............", "................"], "cake": ["................", ".......r........", ".......o........", ".......y........", "....oooooooo....", "...owwwwwwwwo...", "...opwpwpwpwo...", "...oYYYYYYYYo...", "..oooooooooooo..", "..owwwwwwwwwwo..", "..oppppppppppo..", "..oYYYYYYYYYYo..", "..oddddddddddo..", "..oooooooooooo..", "................", "................"], "fishr": ["................", "................", "................", "....oooooo......", "...ouuuuuuoo..oo", "..ouwuuuuuuuooUo", ".ouuokuuuuuuuUUo", ".ouuuuuuuuuuuUUo", ".ouuuuuUUuuuuoUo", "..oUUuuuuuUUoooo", "...ooUUUUUUo..oo", ".....oooooo.....", "................", "................", "................", "................"]};
+function uiRects(name){const m=UICON[name],P=Object.assign({},UIPAL,UIOV[name]||{});let o='';m.forEach((row,y)=>{let x=0;while(x<16){const ch=row[x];if(ch==='.'){x++;continue}let w=1;while(x+w<16&&row[x+w]===ch)w++;o+=`<rect x="${x}" y="${y}" width="${w}" height="1" fill="${P[ch]}"/>`;x+=w}});return o}
+const icon=name=>UICON[name]?`<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${uiRects(name)}</svg>`:`<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${iconRects(name,0,0,1)}</svg>`;
 document.querySelectorAll('[data-i]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.i)));
 $('hdIcon').innerHTML=icon('face');
 
