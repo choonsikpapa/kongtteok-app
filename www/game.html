@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612102059">
+<meta name="kt-version" content="202612102125">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -151,7 +151,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
     <div class="info">
       <div><small>컨디션</small><span id="iCond"></span></div>
       <div><small>애정</small><span id="iAff"></span></div>
-      <div><small>성격</small><span id="iPer"></span></div>
+      <div id="perBox" role="button" tabindex="0" style="cursor:pointer"><small>성격 ⓘ</small><span id="iPer"></span></div>
     </div>
     <div class="stagebar" id="stagebar"></div>
     <div class="stats" id="stats"></div>
@@ -188,6 +188,11 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
   <p id="evD"></p>
   <div id="evC" class="evc"></div>
   <p class="small">이벤트는 플레이 중이나 다시 들어왔을 때 하루 최대 4번 생기고, 3시간 안에 확인하지 않으면 지나가요.</p>
+</div></div>
+
+<div class="dim" id="dPer"><div class="sheet">
+  <div class="top"><h2>성격</h2><button class="pbtn" data-close>닫기</button></div>
+  <div id="perBody"></div>
 </div></div>
 
 <div class="dim" id="dSet"><div class="sheet">
@@ -460,6 +465,38 @@ const vb=a=>Array.isArray(a)&&Array.isArray(a[0])&&voiceId()==='baby'?a[Math.min
 const vp=a=>{a=vb(a);const r=Array.isArray(a)?pick(a):a;return typeof r==='string'?r.replace(/콩떡이가/g,s.name+'가').replace(/콩떡/g,(s.name||'콩떡이').replace(/이$/,'')):r};
 const todIdx=()=>({morning:0,day:1,evening:2,night:3})[tod()];
 function vLine(key){const V=VOICE[voiceId()];if(!V||!V[key])return null;return vp(V[key])}
+// ── 성격: 좋아하는 행동(보너스) · 싫어하는 행동(디메리트) · 타고난 약점 ──
+const PTRAIT={
+  feed:{like:'feed',bonus:{happy:5},dis:'exercise',minus:{stress:5},weak:'배고픔이 10% 빨리 올라요'},
+  exercise:{like:'exercise',bonus:{health:3,fatigue:-3},dis:'study',minus:{stress:5},weak:'놀아 주지 않으면 행복이 10% 빨리 떨어져요'},
+  play:{like:'play',bonus:{affection:2},dis:'wash',minus:{happy:-3},weak:'청결이 10% 빨리 떨어져요'},
+  pet:{like:'pet',bonus:{affection:2,stress:-5},dis:null,minus:null,weak:'30분 넘게 비웠다 오면 서운해서 행복 -5'},
+  wash:{like:'wash',bonus:{happy:5},dis:'play',minus:{clean:-5},weak:'청결 40 미만이면 스트레스가 더 빨리 쌓여요'},
+  study:{like:'study',bonus:{intel:3},dis:'exercise',minus:{fatigue:5},weak:'운동으로 오르는 건강이 20% 적어요'},
+  sleep:{like:'sleep',bonus:{stress:-10},dis:'exercise',minus:{fatigue:5},weak:'피로가 10% 빨리 쌓여요'}
+};
+// 말투별 반응: [좋아하는 행동 반응, 싫어하는 행동 반응(성격별)]
+const PLIKE={def:['역시 이게 제일 좋아!','이거 할 때가 제일 행복해!'],baby:[['꺄아! 꺄아!'],['조아! 조아!'],['콩떡 이거 제일 조아!']],cheonghak:['역시 이것이 제일이옵니다!','소자, 이것이 참으로 즐겁사옵니다'],jangnan:['역시 이게 최고지! 히히','이거라면 하루 종일도 할 수 있어!']};
+const PDIS={
+  def:{feed:'배고파서 못 뛰겠어…',exercise:'가만히 있기 답답해!',play:'씻기 싫어~',wash:'옷 더러워지잖아…',study:'책 읽고 싶은데…',sleep:'귀찮아… 누워 있고 싶어'},
+  baby:{feed:[['으앙…'],['맘마…'],['배고파, 시러']],exercise:[['으앙!'],['시러!'],['가만히 시러!']],play:[['으앙… 물 시러'],['물 시러!'],['씻기 시러!']],wash:[['우웅…'],['더러워…'],['옷 더러워져…']],study:[['우웅…'],['책…'],['책 볼래…']],sleep:[['하아암…'],['귀차나…'],['코 자고 시퍼…']]},
+  cheonghak:{feed:'시장하여 몸이 잘 움직이지 않사옵니다…',exercise:'소자, 가만히 앉아 있기가 답답하옵니다…',play:'씻는 것은 조금 귀찮사옵니다…',wash:'의관이 더러워지옵니다…',study:'소자, 몸을 쓰는 건 서툴사옵니다…',sleep:'소자, 조금만 더 쉬고 싶사옵니다…'},
+  jangnan:{feed:'배고파서 못 뛰어! 밥부터!',exercise:'공부는 지루해! 나가 놀자!',play:'으악, 씻기 싫어~ 도망간다!',wash:'흥, 옷 더러워지잖아!',study:'에이, 운동은 귀찮아…',sleep:'귀찮아~ 오늘은 뒹굴래'}
+};
+// 말투가 있는 형태가 가만히 있을 때 섞는 성격 대사
+const PIDLE={
+  baby:{feed:[['맘마…?'],['맘마… 또!'],['맘마 또 줘!']],exercise:[['으쌰?'],['으쌰! 으쌰!'],['콩떡 뛰어!']],play:[['꺄르르!'],['또 놀아!'],['또 놀아 조!']],pet:[['(꼭 안겨요)'],['안아!'],['콩떡 안아 조']],wash:[['푸푸…'],['뽀득!'],['뽀득뽀득 조아']],study:[['우…?'],['이거 머야?'],['이거 머야? 저거 머야?']],sleep:[['코…'],['코… 코…'],['콩떡 코 잘래']]},
+  cheonghak:{feed:'소자, 고구마가 자꾸 생각나옵니다',exercise:'몸을 움직이니 글도 잘 읽히옵니다',play:'부모님, 잠시 놀아도 되겠사옵니까?',pet:'부모님 곁이 제일 따뜻하옵니다',wash:'몸가짐을 단정히 하였사옵니다',study:'소자, 오늘은 사자소학을 떼겠사옵니다',sleep:'서두르지 않는 것도 도리이옵니다'},
+  jangnan:{feed:'간식 어디 숨겼어? 다 알아~',exercise:'달리기 한 판 하자! 내가 이기지만~',play:'히히, 오늘은 무슨 장난 칠까?',pet:'…쓰다듬어 줘도 돼. 딱 한 번만!',wash:'흙장난해도 씻으면 되지롱',study:'사실 나 책 좀 읽는다? 비밀이야',sleep:'하암… 오늘은 좀 뒹굴래'}
+};
+let perFx={k:'',until:0};
+// 행동 뒤 성격 보너스·디메리트를 적용하고, 그에 맞는 반응을 돌려줘요 (없으면 '')
+function persReact(a){
+  const p=personality();if(!p)return'';const T=PTRAIT[p],v=voiceId()||'def';
+  if(T.like===a){apply(T.bonus);perFx={k:'like',until:Date.now()+2200};return vp(PLIKE[v]||PLIKE.def)+` (${PERS[p]} 보너스!)`}
+  if(T.dis===a){apply(T.minus);perFx={k:'dis',until:Date.now()+2200};const D=(PDIS[v]||PDIS.def)[p];return vp(D)}
+  return'';
+}
 const stageIdx=()=>Math.max(0,STAGES.findIndex(x=>x[0]===stage()[0]));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function reactLine(a){
@@ -476,7 +513,6 @@ function reactLine(a){
   if(a==='study'&&s.stress>75)return'머리가 지끈지끈…';
   if(a==='play'&&s.fatigue>78)return'놀고 싶은데 졸려…';
   if(fa&&fa[0]===a&&Math.random()<.6)return fa[1];
-  if(p===a&&Math.random()<.5)return'역시 이게 제일 좋아!';
   if(a==='pet'&&ai===3)return'우린 가족이야, 사랑해';
   if(a==='pet'&&ai===2)return'단짝 손길은 최고야';
   if(a==='sleep')return'잘 자… 쿨쿨';
@@ -492,6 +528,7 @@ function idleLine(now){
   if(V&&(now>idleT||!idleMsg)){
     const vid=voiceId(),pool=[vp(V.idle),vp(V.idle),vp(V.health[s.health>=50?0:1]),vp(V.aff[affIdx()])];
     if(vid!=='baby')pool.push(vp(V.intel[s.intel>=60?0:s.intel>=25?1:2]),V.time[todIdx()]);
+    {const pp=personality();if(pp&&PIDLE[vid])pool.push(vp(PIDLE[vid][pp]),vp(PIDLE[vid][pp]))}
     let n;do n=pick(pool);while(n===idleMsg&&pool.length>1);
     idleMsg=n;idleT=now+7000;return idleMsg;
   }
@@ -629,7 +666,7 @@ const clamp=v=>Math.max(0,Math.min(100,v));
 const fresh=()=>({v:2,name:'콩떡이',boxStart:Date.now(),foundAt:null,hunger:30,happy:70,stress:20,fatigue:20,clean:80,health:80,affection:20,intel:10,
   cnt:{feed:0,exercise:0,play:0,pet:0,wash:0,study:0,sleep:0},items:Object.fromEntries(ITEMS.map(i=>[i.id,i.start])),
   form:'baby',seen:['baby'],lastStage:'baby',lastAff:0,stage:'',stageStart:0,judgeAt:0,sc:{bond:0,train:0,miss:0,care:{feed:0,exercise:0,play:0,pet:0,wash:0,study:0,sleep:0}},nm:{},sleepUntil:0,badMin:0,last:Date.now(),
-  x:{items:0,taps:0,events:0},decor:{wall:'green',floor:'wood',rug:'gray',props:[],v:2},unlock:[],flags:{},event:null,evDay:'',evN:0,lastEv:'',giftDay:'',rainAt:0});
+  x:{items:0,taps:0,events:0},decor:{wall:'green',floor:'wood',rug:'gray',props:[],v:2},unlock:[],flags:{},event:null,evDay:'',evN:0,lastEv:'',giftDay:'',rainAt:0,perLast:''});
 function sanitize(r){
   const f=fresh();if(!r||typeof r!=='object')return f;
   const o=Object.assign(f,{});
@@ -657,6 +694,7 @@ function sanitize(r){
   if(r.event&&EV[r.event.id]&&typeof r.event.at==='number')o.event={id:r.event.id,at:r.event.at};
   ['evDay','lastEv','giftDay'].forEach(k=>{if(typeof r[k]==='string')o[k]=r[k].slice(0,20)});
   if(typeof r.rainAt==='number'&&isFinite(r.rainAt))o.rainAt=r.rainAt;
+  if(typeof r.perLast==='string'&&PERS[r.perLast])o.perLast=r.perLast;
   if(Number.isInteger(r.evN)&&r.evN>=0)o.evN=r.evN;
   // 진화 단계 (v3.1): 아기 · 어린이 · 성체
   if(['baby','child','adult'].includes(r.stage)){o.stage=r.stage;['stageStart','judgeAt'].forEach(k=>{if(typeof r[k]==='number'&&isFinite(r[k]))o[k]=r[k]})}
@@ -757,16 +795,19 @@ function stageLine(now){
 
 // ── 시간 경과 ──
 let missNew=0;
+let lastPlayAt=Date.now();
 function step(mins){
   if(mins<=0)return;
   mins=Math.min(mins,24*60);
   // 밤잠 중에는 배고픔·청결·행복·스트레스가 아주 천천히 변해요
-  const nk=s.nightSleep&&asleep()?0.15:1;
-  s.hunger=clamp(s.hunger+0.5*mins*nk);
-  s.fatigue=clamp(s.fatigue+(asleep()?-0.5:0.35)*mins);
-  s.stress=clamp(s.stress+0.2*mins*nk);
-  s.clean=clamp(s.clean-0.3*mins*nk);
-  s.happy=clamp(s.happy-(s.hunger>75||s.clean<25?0.3:0.12)*mins*nk);
+  const nk=s.nightSleep&&asleep()?0.15:1,pp=personality();
+  // 성격별 타고난 약점
+  const wH=pp==='feed'?1.1:1,wC=pp==='play'?1.1:1,wF=pp==='sleep'?1.1:1,wJ=pp==='exercise'&&Date.now()-lastPlayAt>HOUR?1.1:1;
+  s.hunger=clamp(s.hunger+0.5*mins*nk*wH);
+  s.fatigue=clamp(s.fatigue+(asleep()?-0.5:0.35*wF)*mins);
+  s.stress=clamp(s.stress+(0.2+(pp==='wash'&&s.clean<40?0.1:0))*mins*nk);
+  s.clean=clamp(s.clean-0.3*mins*nk*wC);
+  s.happy=clamp(s.happy-(s.hunger>75||s.clean<25?0.3:0.12)*mins*nk*wJ);
   // 돌봄 실수: 아기·어린이 때 나쁜 상태를 15분 넘게 방치하면 1회 (자는 동안은 세지 않아요)
   if(s.stage==='baby'||s.stage==='child'){
     if(!asleep()){
@@ -837,9 +878,16 @@ function apply(fx){for(const k in fx)s[k]=clamp(s[k]+fx[k])}
 function act(a){
   if(!found()||asleep()||busy())return;
   if(hopping){stopHops();$('lMove').style.transform=`translate(${hopX}px,0px)`;$('lShadow').style.transform=`translate(${hopX}px,0px)`}
-  apply(ACT[a].fx);s.cnt[a]++;lastAct=a;
+  apply(ACT[a].fx);
+  // 공부형의 약점: 운동으로 오르는 건강이 20% 적어요
+  if(a==='exercise'&&personality()==='study')apply({health:-Math.round(ACT.exercise.fx.health*.2)});
+  if(a==='play'||a==='exercise')lastPlayAt=Date.now();
+  const pr=persReact(a);
+  s.cnt[a]++;lastAct=a;
+  // 성격이 새로 생기거나 바뀌면 알려 줘요
+  {const np=personality();if(np&&np!==s.perLast){s.perLast=np;setTimeout(()=>say(`${s.name}의 성격이 '${PERS[np]}'이 되었어요! (성격 칸을 누르면 설명을 볼 수 있어요)`,4500),3000)}}
   if(s.stage!=='adult'){s.sc.care[a]++;if(a==='pet'||a==='play')s.sc.bond++;if(a==='exercise'||a==='study')s.sc.train++}
-  const drop=rollDrop(a),line=reactLine(a)+(drop?` (${drop} 획득!)`:'');
+  const drop=rollDrop(a),line=(pr||reactLine(a))+(drop?` (${drop} 획득!)`:'');
   // 아기가 공부로 새 말을 배우면 알려 줘요
   if(a==='study'&&voiceId()==='baby'){const n=s.sc.care.study;if(n===2||n===4)setTimeout(()=>say(vp([VOICE.baby.learn[n===2?0:1]]),3500),2900)}
   if(a==='sleep'&&isNight()){s.sleepUntil=nextMorning();s.nightSleep=true;s.bedAsk=0;say(`잘 자, ${s.name}… 아침 8시에 일어나요`+(drop?` (${drop} 획득!)`:''),3500);anim='';wx=0}
@@ -854,7 +902,10 @@ const busy=()=>!!anim&&anim!=='call'&&anim!=='tap'&&Date.now()<animEnd;
 function eatItem(id){
   const it=ITEMS.find(i=>i.id===id);
   if(!found()||asleep()||busy()||!s.items[id])return;
-  s.items[id]--;s.x.items++;apply(it.fx);say(it.say);setAnim('eat:'+it.ic,2100);
+  s.items[id]--;s.x.items++;apply(it.fx);
+  // 먹보형은 특별 음식에도 보너스
+  let bon='';if(personality()==='feed'){apply(PTRAIT.feed.bonus);perFx={k:'like',until:Date.now()+2200};bon=` (${PERS.feed} 보너스!)`}
+  say(it.say+bon);setAnim('eat:'+it.ic,2100);
   checkEvo();save();render();drawItems();closeAll();
 }
 
@@ -1336,6 +1387,7 @@ function render(){
     if(anim==='exercise')fv+=vDumbbell(R-14,o?98:112)+vDrop(o?L-8:L-3,headY+10)+vDrop(o?R+8:R+3,headY+2);
     if(anim==='call'||anim==='tap'&&affIdx()<2)fv+=vBang(R-2,headY-14+o*2);
     if(anim==='tap'&&affIdx()>=2)fv+=vHeart(R,headY-8-o*4);
+    if(Date.now()<perFx.until)fv+=perFx.k==='like'?`<path d="M${R-6} ${headY-22-o*3}l2.5 5.5 5.5 2.5-5.5 2.5-2.5 5.5-2.5-5.5-5.5-2.5 5.5-2.5z" fill="#fff3a0" stroke="${VO}" stroke-width="1.6"/>`:vDrop(R-4,headY-14+o*2);
     if(fv)fx+=layer(fv);
     if(omen()&&!anim&&m!=='sleep')fx+=[[L-4,headY+20],[R+4,headY+12]].map(([x,y],i)=>(i+o)%2?sparkle(x,y,'#f2c14b'):'').join('');
     if(anim==='evo'||anim==='grow')fx+=[[L-8,96],[R+8,90],[L+6,headY],[R-6,headY-6],[100,headY-16]].map(([x,y],i)=>(i+o)%2?sparkle(x,y,'#f2c14b'):sparkle(x,y+3,'#fffaf0')).join('');
@@ -1384,6 +1436,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 $('btns').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a)});
 $('bItem').onclick=()=>{drawItems();openD('dItem')};
 $('bDex').onclick=()=>{drawDex();openD('dDex')};
+$('perBox').onclick=()=>{
+  const p=personality(),A=k=>ACT[k].n;
+  $('perBody').innerHTML=(p?`<p><b>${s.name}는 지금 '${PERS[p]}'이에요.</b></p><ul style="padding-left:1.2em;line-height:1.6"><li>💛 좋아하는 것: ${A(PTRAIT[p].like)} → ${fxText(PTRAIT[p].bonus)} 보너스${p==='feed'?' (특별 음식 포함)':''}</li><li>💧 싫어하는 것: ${PTRAIT[p].dis?A(PTRAIT[p].dis)+' → '+fxText(PTRAIT[p].minus):'없어요'}</li><li>⚠ 타고난 약점: ${PTRAIT[p].weak}</li></ul>`:'<p><b>아직 성격을 알아가는 중이에요.</b></p>')
+    +`<p class="small">성격은 지금까지 가장 많이 한 행동으로 정해져요(5번 이상부터). 다른 행동을 더 많이 하면 성격이 바뀔 수 있어요.</p><ul class="small">${Object.keys(PERS).map(k=>`<li>${PERS[k]}: ${A(k)} 횟수가 가장 많을 때 (지금 ${s.cnt[k]||0}회)</li>`).join('')}</ul>`;
+  openD('dPer')};
 $('bSet').onclick=()=>{$('nmIn').value=s.name;$('bgNote').hidden=!imgs.bg;$('bgZ').value=bgZ;openD('dSet')};
 $('items').addEventListener('click',e=>{const b=e.target.closest('[data-eat]');if(b)eatItem(b.dataset.eat)});
 
@@ -1634,7 +1691,7 @@ $('dev').addEventListener('click',e=>{const b=e.target.closest('[data-dv]');if(!
   $('dev').dataset.k='';save();render()});
 const away=(Date.now()-s.last)/MIN;
 tick();
-if(found()&&away>30){say(vLine('greet')||GREET[affIdx()],4000)}
+if(found()&&away>30){if(personality()==='pet'){apply({happy:-5});perFx={k:'dis',until:Date.now()+2500};say(({baby:'으앙… (꼭 안겨서 안 떨어져요)',cheonghak:'부모님… 소자 많이 기다렸사옵니다',jangnan:'흥! 왜 이제 왔어… 기다린 거 아니거든?'})[voiceId()]||'보고 싶었어… 왜 이제 왔어',4500)}else say(vLine('greet')||GREET[affIdx()],4000)}
 setInterval(tick,1000);
 setInterval(()=>{if(anim||asleep()){fr^=1;render()}},350);
 // 방 안을 이리저리 돌아다니기
