@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612101628">
+<meta name="kt-version" content="202612101724">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -160,16 +160,15 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
       <button data-a="feed"><span class="t" data-i="potato">먹이기</span><span class="e">배고픔↓ 행복↑</span></button>
       <button data-a="exercise"><span class="t" data-i="shoe">운동</span><span class="e">건강↑ 피로↑</span></button>
       <button data-a="play"><span class="t" data-i="teaser">놀이</span><span class="e">행복↑ 애정↑</span></button>
-      <button class="alt" id="bDecor"><span class="t" data-i="house">꾸미기</span><span class="e">벽지·소품</span></button>
+      <button class="alt" id="bSet"><span class="t" data-i="gear">설정</span><span class="e">이름·이미지·저장</span></button>
       <button data-a="wash"><span class="t" data-i="soap">씻기</span><span class="e">청결↑</span></button>
       <button data-a="study"><span class="t" data-i="book">공부</span><span class="e">지능↑ 피로↑</span></button>
       <button data-a="sleep"><span class="t" data-i="moon">잠</span><span class="e">피로↓ 45초</span></button>
       <button class="alt" id="bItem"><span class="t" data-i="bag">아이템</span><span class="e">특별 음식</span></button>
       <button class="alt" id="bDex"><span class="t" data-i="star">도감</span><span class="e">진화 조건</span></button>
     </div>
-    <button class="pbtn wide" id="bSet">이름 · 이미지 · 저장</button>
   </div>
-  <p class="help">실제 시간이 흐르면 배고픔·피로·스트레스가 오르고 청결이 내려가요. 창을 닫아도 최대 24시간까지 반영돼요. 기록은 이 브라우저에 자동 저장돼요. 화면 속 캐릭터를 누르면 쓰다듬어 줄 수 있어요. 매일 첫 접속엔 간식 선물이 있어요.</p>
+  <p class="help">실제 시간이 흐르면 배고픔·피로·스트레스가 오르고 청결이 내려가요. 창을 닫아도 최대 24시간까지 반영돼요. 기록은 이 브라우저에 자동 저장돼요. 화면 속 캐릭터를 누르면 쓰다듬어 줄 수 있어요. 매일 첫 접속엔 꿀고구마 선물이 있어요.</p>
 </div>
 
 <div class="dim" id="dItem"><div class="sheet">
@@ -191,16 +190,9 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
   <p class="small">이벤트는 플레이 중이나 다시 들어왔을 때 하루 최대 4번 생기고, 3시간 안에 확인하지 않으면 지나가요.</p>
 </div></div>
 
-<div class="dim" id="dDecor"><div class="sheet">
-  <div class="top"><h2>방 꾸미기</h2><button class="pbtn" data-close>닫기</button></div>
-  <div id="bgNote" hidden><p class="small">지금은 직접 넣은 방 배경을 쓰고 있어서 아래 꾸미기가 보이지 않아요. 설정 → '방 배경' 칸을 지우면 다시 보여요.</p>
-  <p class="small">배경 확대 <select id="bgZ"></select> · 크게 할수록 방이 넓어 보이고, 콩떡이가 움직이면 방이 따라 움직여요.</p></div>
-  <p>돌봄과 이벤트로 조건을 채우면 새 꾸미기가 해금돼요. 한 번 해금하면 계속 쓸 수 있어요.</p>
-  <div id="decor"></div>
-</div></div>
-
 <div class="dim" id="dSet"><div class="sheet">
   <div class="top"><h2>설정</h2><button class="pbtn" data-close>닫기</button></div>
+  <div id="bgNote" hidden><p class="small">배경 확대 <select id="bgZ"></select> · 직접 넣은 방 배경을 크게 할수록 방이 넓어 보이고, 콩떡이가 움직이면 방이 따라 움직여요.</p></div>
   <h3>이름</h3>
   <div class="namerow"><input type="text" id="nmIn" maxlength="8" aria-label="이름"></div>
   <h3>캐릭터 이미지</h3>
@@ -335,6 +327,7 @@ function vBang(x,y){return`<rect x="${x}" y="${y}" width="6" height="13" rx="2" 
 const efx=(n,x,y,k=2,flip)=>patRects(EFX[n],EPAL,Math.round(x),Math.round(y),k,flip);
 const EUI=Object.assign({},UIPAL,{o:EPAL.o,k:EPAL.o,v:EPAL.v,V:EPAL.V,l:EPAL.l});
 Object.assign(UICON,{sfries:["......o...o.....", "...o.ovo.ovo....", "..ovoove.oeoo...", "..oeoeeooeooeo..", ".ooeoeeoeeoeeo..", ".oeeoeeoeeoeeo..", ".oooooooooooooo.", ".owwwwwwwwwwwwo.", ".owwBBwwwwBBwwo.", "..owBBBwwwBBwo..", "..owBBwBwwBBwo..", "..owBBwwBwBBwo..", "..oyBByyyBBByo..", "..oyBByyyyBByo..", "...oyyyyyyyyo...", "...oooooooooo..."]});
+Object.assign(UICON,{gear:["................", ".......oo.......", "...oo.oggo.oo...", "..oggoggggoggo..", "..ogggggggggo...", "...ogggoogggo...", ".oogggo..ogggoo.", ".ogggo....ogggo.", ".ogggo....ogggo.", ".oogggo..ogggoo.", "...ogggoogggo...", "...ogggggggggo..", "..oggoggggoggo..", "...oo.oggo.oo...", ".......oo.......", "................"]});
 function uiRects(name){const m=UICON[name],P=Object.assign({},UIPAL,UIOV[name]||{});let o='';m.forEach((row,y)=>{let x=0;while(x<16){const ch=row[x];if(ch==='.'){x++;continue}let w=1;while(x+w<16&&row[x+w]===ch)w++;o+=`<rect x="${x}" y="${y}" width="${w}" height="1" fill="${P[ch]}"/>`;x+=w}});return o}
 const icon=name=>UICON[name]?`<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${uiRects(name)}</svg>`:`<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${iconRects(name,0,0,1)}</svg>`;
 document.querySelectorAll('[data-i]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.i)));
@@ -624,7 +617,7 @@ function unlocked(cat,id){
   if(o[3]()){s.unlock.push(cat+':'+id);return true}
   return false;
 }
-function checkUnlocks(){
+function checkUnlocks(){return;
   if(s.affection>=70)s.flags.aff70=1;
   const before=s.unlock.length;
   for(const c in DECOR)DECOR[c].o.forEach(o=>unlocked(c,o[0]));
@@ -657,6 +650,8 @@ function sanitize(r){
     const dd=Object.assign({},d);if(dd.wall==='cream'&&old)dd.wall='green';if(dd.floor==='wood'&&old)dd.floor='gray';if(dd.rug==='beige')dd.rug='gray';
     if(d.v!==2&&dd.floor==='gray')dd.floor='wood';// 새 거실 기본 바닥은 원목
     ['wall','floor','rug'].forEach(c=>{if(DECOR[c].o.some(x=>x[0]===dd[c]))o.decor[c]=dd[c]});if(Array.isArray(d.props))o.decor.props=d.props.filter(p=>DECOR.props.o.some(x=>x[0]===p))}
+  // 꾸미기 기능은 없앴어요: 방은 늘 기본 모습
+  o.decor={wall:'green',floor:'wood',rug:'gray',props:[],v:2};
   if(Array.isArray(r.unlock))o.unlock=r.unlock.filter(u=>typeof u==='string'&&/^[a-z]+:[a-z]+$/.test(u));
   if(r.flags&&typeof r.flags==='object')['rainbow','flower','aff70'].forEach(k=>{if(r.flags[k])o.flags[k]=1});
   if(r.event&&EV[r.event.id]&&typeof r.event.at==='number')o.event={id:r.event.id,at:r.event.at};
@@ -1389,7 +1384,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 $('btns').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a)});
 $('bItem').onclick=()=>{drawItems();openD('dItem')};
 $('bDex').onclick=()=>{drawDex();openD('dDex')};
-$('bSet').onclick=()=>{$('nmIn').value=s.name;openD('dSet')};
+$('bSet').onclick=()=>{$('nmIn').value=s.name;$('bgNote').hidden=!imgs.bg;$('bgZ').value=bgZ;openD('dSet')};
 $('items').addEventListener('click',e=>{const b=e.target.closest('[data-eat]');if(b)eatItem(b.dataset.eat)});
 
 // ── 설정: 이름 · 이미지 · 저장 ──
@@ -1624,17 +1619,9 @@ function openEvent(){
 }
 $('evb').onclick=openEvent;
 $('evC').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(b)resolveEvent(+b.dataset.ch)});
-function drawDecor(){
-  $('decor').innerHTML=Object.entries(DECOR).map(([c,D])=>`<h3>${D.n}</h3><div class="opts">${D.o.map(o=>{const u=unlocked(c,o[0]),on=D.multi?s.decor.props.includes(o[0]):s.decor[c]===o[0];return`<button class="opt${on?' on':''}" data-c="${c}" data-o="${o[0]}" ${u?'':'disabled'} aria-pressed="${on}">${o[1]}${on?' ✓':''}<small>${u?(on?'사용 중':'해금됨'):'잠김 · '+o[2]}</small></button>`}).join('')}</div>`).join('');
-}
-$('decor').addEventListener('click',e=>{
-  const b=e.target.closest('[data-c]');if(!b||b.disabled)return;const c=b.dataset.c,id=b.dataset.o;
-  if(c==='props'){const P=s.decor.props;s.decor.props=P.includes(id)?P.filter(x=>x!==id):[...P,id]}else s.decor[c]=id;
-  save();drawDecor();render();
-});
 $('bgZ').innerHTML=BGZ_OPTS.map(([z,n])=>`<option value="${z}">${n}</option>`).join('');
 $('bgZ').onchange=e=>{bgZ=+e.target.value;try{localStorage.setItem('kt-bgz',bgZ)}catch(x){}render()};
-$('bDecor').onclick=()=>{$('bgNote').hidden=!imgs.bg;$('bgZ').value=bgZ;checkUnlocks();drawDecor();openD('dDecor')};
+
 $('evRes')||document.body.insertAdjacentHTML('beforeend','<span id="evRes" hidden></span>');
 
 drawSlots();loadImgs();spriteLoop();
