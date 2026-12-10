@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612110057">
+<meta name="kt-version" content="202612110858">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -760,7 +760,7 @@ const clamp=v=>Math.max(0,Math.min(100,v));
 const fresh=()=>({v:2,name:'콩떡이',boxStart:Date.now(),foundAt:null,hunger:30,happy:70,stress:20,fatigue:20,clean:80,health:80,affection:20,intel:10,
   cnt:{feed:0,exercise:0,play:0,pet:0,wash:0,study:0,sleep:0},items:Object.fromEntries(ITEMS.map(i=>[i.id,i.start])),
   form:'baby',seen:['baby'],lastStage:'baby',lastAff:0,stage:'',stageStart:0,judgeAt:0,sc:{bond:0,train:0,miss:0,stressEp:0,items:{banana:0,snack:0,fish:0},care:{feed:0,exercise:0,play:0,pet:0,wash:0,study:0,sleep:0}},nm:{},sleepUntil:0,badMin:0,last:Date.now(),
-  x:{items:0,taps:0,events:0},decor:{wall:'green',floor:'wood',rug:'gray',props:[],v:2},unlock:[],flags:{},event:null,evDay:'',evN:0,lastEv:'',giftDay:'',rainAt:0,perLast:''});
+  x:{items:0,taps:0,events:0},decor:{wall:'green',floor:'wood',rug:'gray',props:[],v:2},unlock:[],flags:{},event:null,evDay:'',evN:0,lastEv:'',giftDay:'',rainAt:0,perLast:'',dreamDay:''});
 function sanitize(r){
   const f=fresh();if(!r||typeof r!=='object')return f;
   const o=Object.assign(f,{});
@@ -786,7 +786,7 @@ function sanitize(r){
   if(Array.isArray(r.unlock))o.unlock=r.unlock.filter(u=>typeof u==='string'&&/^[a-z]+:[a-z]+$/.test(u));
   if(r.flags&&typeof r.flags==='object')['rainbow','flower','aff70'].forEach(k=>{if(r.flags[k])o.flags[k]=1});
   if(r.event&&EV[r.event.id]&&typeof r.event.at==='number')o.event={id:r.event.id,at:r.event.at};
-  ['evDay','lastEv','giftDay'].forEach(k=>{if(typeof r[k]==='string')o[k]=r[k].slice(0,20)});
+  ['evDay','lastEv','giftDay','dreamDay'].forEach(k=>{if(typeof r[k]==='string')o[k]=r[k].slice(0,20)});
   if(typeof r.rainAt==='number'&&isFinite(r.rainAt))o.rainAt=r.rainAt;
   if(typeof r.perLast==='string'&&PERS[r.perLast])o.perLast=r.perLast;
   if(Number.isInteger(r.evN)&&r.evN>=0)o.evN=r.evN;
@@ -958,8 +958,8 @@ function tick(){
   if(missNew){const n=missNew;missNew=0;say(n>1?`내가 없는 동안 ${s.name}가 많이 서운했나 봐요… (돌봄 실수 ${n}회)`:`${s.name}가 서운해하고 있어요… (돌봄 실수)`,4500)}
   s.last=now;
   if(s.sleepUntil&&now>=s.sleepUntil){s.sleepUntil=0;
-    // 자고 일어나면 꿈 얘기를 할 때가 있어요: 밤잠 60%, 낮잠 20%
-    {const ch=s.nightSleep?.6:.2;if(Math.random()<ch)setTimeout(()=>{if(startEvent(true))render()},4300)}
+    // 자고 일어나면 꿈 얘기를 할 때가 있어요: 밤잠 50%, 낮잠 5%, 하루 한 번까지
+    {const today=new Date().toDateString(),ch=s.nightSleep?.5:.05;if(s.dreamDay!==today&&Math.random()<ch){s.dreamDay=today;setTimeout(()=>{if(startEvent(true))render()},4300)}}
     if(s.nightSleep){s.nightSleep=false;s.fatigue=0;say(vLine('morning')||'좋은 아침! 푹 잤어요',4000)}else say('잘 잤다! 개운해')}
   // 밤 10시가 되면 졸려해요. 15분 안에 재워 주지 않으면 혼자 잠들고 돌봄 실수 1회
   if(found()&&!asleep()&&isNight(now)){
