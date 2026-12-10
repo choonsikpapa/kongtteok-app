@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612091550">
+<meta name="kt-version" content="202612101006">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -1107,21 +1107,18 @@ function boxSprite(){
 
 function pickImg(m,run){
   const get=k=>imgs[k]?{key:k,v:imgs[k]}:null;
-  let p=null;
-  if(m==='sleep')p=get('m_sleep');
-  else if(anim.startsWith('eat'))p=get('m_eat');
-  else if(anim==='exercise')p=get('m_exercise');
-  else if(anim==='study')p=get('m_study');
-  else if(anim==='wash')p=get('m_wash');
-  else if(['play','pet','evo','grow'].includes(anim)||anim==='tap'&&affIdx()>=2)p=get('m_joy');
-  else if(m==='sick')p=get('m_sick');
-  else if(m==='sad')p=get('m_sad');
-  if(p)return p;
-  let b=null;
-  if(s.form!=='baby'&&imgs['f_'+s.form])b=get('f_'+s.form);
-  else{const st=stage();b=get('g_'+st[0])||get('base')}
-  // 동작 칸이 비어 있으면: 기본(단계·형태) 그림으로 그 동작에 맞는 움직임을 만들어 써요
   const mk=m==='sleep'?'m_sleep':anim.startsWith('eat')?'m_eat':anim==='exercise'?'m_exercise':anim==='study'?'m_study':anim==='wash'?'m_wash':(['play','pet','evo','grow'].includes(anim)||anim==='tap'&&affIdx()>=2)?'m_joy':m==='sick'?'m_sick':m==='sad'?'m_sad':'';
+  // 진화 형태(또는 성장 단계) 그림이 있으면 그 그림이 모든 행동에 나와요 (공통 동작 칸보다 먼저)
+  const st=stage();
+  const own=(s.form!=='baby'&&get('f_'+s.form))||get('g_'+st[0]);
+  if(own){
+    if(mk&&own.v.auto){const d=derived(own.v,mk);if(d)return{key:mk,v:d}}
+    return own;
+  }
+  // 형태·단계 그림이 없을 때: 공통 동작 칸 → 없으면 기본 그림으로 그 동작 움직임을 만들어 써요
+  const p=mk?get(mk):null;
+  if(p)return p;
+  const b=get('base');
   if(b&&mk&&b.v.auto){const d=derived(b.v,mk);if(d)return{key:mk,v:d}}
   return b;
 }
