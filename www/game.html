@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612110039">
+<meta name="kt-version" content="202612110057">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -74,6 +74,21 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,.slot label:focu
 .card svg{width:40px;height:40px;display:block}
 .card b{font-weight:400;font-size:17px}.card .q{font-size:14px;color:var(--sub)}
 .card.cur{background:#fdf1bf}.card.lock{opacity:.75}
+.shelfbox{position:relative;background:#3a2414;padding:14px 34px 10px;margin:3px;box-shadow:0 -3px 0 0 #2b2320,0 3px 0 0 #2b2320,-3px 0 0 0 #2b2320,3px 0 0 0 #2b2320;background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.12) 0 6px,transparent 6px 12px),repeating-linear-gradient(-45deg,rgba(255,220,150,.05) 0 6px,transparent 6px 12px)}
+.shelfbox:before,.shelfbox:after{content:"";position:absolute;top:0;bottom:0;width:26px;background:repeating-linear-gradient(90deg,#24406a 0 5px,#2f5486 5px 10px,#1c3254 10px 13px);box-shadow:inset 0 -6px 0 #f2c14b}
+.shelfbox:before{left:0}.shelfbox:after{right:0}
+.drape{height:16px;margin:-14px -34px 8px;background:radial-gradient(circle at 50% 0,#2f5486 11px,transparent 12px) 0 0/40px 18px repeat-x,#24406a;box-shadow:0 3px 0 #1c3254}
+.shelf{display:flex;justify-content:center;align-items:flex-end;gap:6px;padding:6px 4px 0;min-height:108px;border-bottom:10px solid #b07a42;box-shadow:0 6px 0 #6b4320,0 9px 0 rgba(0,0,0,.35);margin-bottom:16px}
+.shelf h4{display:none}
+.trophy{flex:0 1 84px;background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;font:13px "DotGothic16",monospace;color:#fbe7c4}
+.trophy .art{width:72px;height:72px;display:flex;align-items:flex-end;justify-content:center}
+.trophy .art svg{width:100%;height:100%;display:block}
+.trophy .art .im{width:100%;height:100%;background-repeat:no-repeat;background-position:0 100%;image-rendering:pixelated}
+.trophy.no .art{filter:brightness(0) opacity(.85)}
+.trophy .nm{margin-top:3px;padding:1px 6px;background:#2b1a0e;box-shadow:0 0 0 2px #b07a42;white-space:nowrap}
+.trophy.cur .nm{background:#b07a42;color:#2b1a0e}
+.shelflabel{color:#f2c14b;font:13px "DotGothic16",monospace;text-align:center;margin:0 0 2px}
+#dexInfo{min-height:48px}
 .evo{display:block;background:#fffaf0;padding:10px 12px;margin:3px 3px 14px;box-shadow:0 -2px 0 0 #2b2320,0 2px 0 0 #2b2320,-2px 0 0 0 #2b2320,2px 0 0 0 #2b2320}
 .evo.cur{background:#fdf1bf}
 .evo .h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -1529,13 +1544,25 @@ function render(){
 function drawItems(){
   $('items').innerHTML=ITEMS.map(it=>{const q=s.items[it.id];return`<div class="card${q?'':' lock'}">${icon(it.ic)}<div><b>${it.n}</b> <span class="q">× ${q}</span><div class="q">${fxText(it.fx)}</div><div class="q">얻는 법: ${HOWGET[it.id]}</div></div><button class="pbtn" data-eat="${it.id}" ${q&&found()&&!asleep()&&!busy()?'':'disabled'}>먹이기</button></div>`}).join('');
 }
-function drawDex(){
-  const kids=FORMS.filter(f=>f.id==='baby'||f.child),adults=FORMS.filter(f=>f.adult);
-  const seenA=adults.filter(f=>s.seen.includes(f.id)).length;
-  $('dexSum').textContent=`지금 모습: ${fullName()}. 아깽이는 1시간 30분 뒤 어린이로, 어린이는 24~36시간 뒤 성체로 자라요. 성체가 마지막 모습이에요.`;
-  const card=f=>{const cur=f.id===s.form,seen=s.seen.includes(f.id);const b=cur?'<span class="badge">지금 모습</span>':seen?'<span class="badge">발견</span>':'<span class="badge no">미발견</span>';return`<div class="evo${cur?' cur':''}"><div class="eh"><b>${f.adult&&!seen?'???':f.n}</b>${b}</div><p class="small">${f.d}</p></div>`};
-  $('dex').innerHTML=`<h3>아깽이 · 어린이</h3>${kids.map(card).join('')}<h3>성체 (발견 ${seenA} / ${adults.length})</h3><p class="small">붓다춘은 청학동만, 야구춘은 장난꾸러기만 될 수 있어요. 대학생은 누구나 될 수 있어요.</p>${adults.map(card).join('')}`;
+// 진화 도감: 진열장. 만난 모습은 그대로, 못 만난 모습은 검은 실루엣
+function formArt(f){
+  // 직접 넣은 그림이 있으면 그 그림(첫 장), 없으면 게임이 그리는 모습
+  const key=f.id==='baby'?(imgs.g_baby?'g_baby':imgs.base?'base':''):imgs['f_'+f.id]?'f_'+f.id:'';
+  if(key){const v=imgs[key],fw=v.w/v.n,ar=fw/v.h;return`<div class="im" style="background-image:url(${v.src});background-size:${v.n*100}% 100%;${ar>=1?`height:${Math.round(100/ar)}%`:`width:${Math.round(100*ar)}%`}"></div>`}
+  const sf=s.form,ss=s.stage;s.form=f.id;s.stage=f.id==='baby'?'baby':f.child?'child':'adult';
+  let g='';try{g=charInner('normal')}catch(e){}
+  s.form=sf;s.stage=ss;
+  return`<svg viewBox="36 18 128 150" shape-rendering="crispEdges">${g}</svg>`;
 }
+function drawDex(){
+  const kids=FORMS.filter(f=>f.child),adults=FORMS.filter(f=>f.adult),seenA=adults.filter(f=>s.seen.includes(f.id)).length;
+  $('dexSum').textContent=`지금 모습: ${fullName()} · 성체 발견 ${seenA} / ${adults.length}. 진열된 모습을 누르면 설명을 볼 수 있어요.`;
+  const tro=f=>{const seen=s.seen.includes(f.id),cur=f.id===s.form;return`<button class="trophy${seen?'':' no'}${cur?' cur':''}" data-fm="${f.id}" aria-label="${seen?f.n:'미발견'}"><span class="art">${formArt(f)}</span><span class="nm">${seen?f.n:'???'}</span></button>`};
+  const shelf=(label,list)=>`<p class="shelflabel">${label}</p><div class="shelf">${list.map(tro).join('')}</div>`;
+  $('dex').innerHTML=`<div class="shelfbox"><div class="drape"></div>${shelf('아깽이',[FORM.baby])}${shelf('어린이',kids)}${shelf('성체',adults.slice(0,3))}${shelf('',adults.slice(3))}</div><p id="dexInfo" class="small">붓다춘은 청학동만, 야구춘은 장난꾸러기만 될 수 있어요. 대학생은 누구나 될 수 있어요.</p>`;
+}
+$('dex').addEventListener('click',e=>{const b=e.target.closest('[data-fm]');if(!b)return;const f=FORM[b.dataset.fm],seen=s.seen.includes(f.id);
+  $('dexInfo').innerHTML=`<b>${seen?f.n:'??? (아직 만나지 못했어요)'}</b> · ${f.id==='baby'?'시작 모습':f.child?'어린이':'성체'}<br>${f.d}`});
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function openD(id){closeAll();$(id).classList.add('on');const b=$(id).querySelector('[data-close]');b&&b.focus()}
 function closeAll(){document.querySelectorAll('.dim').forEach(d=>d.classList.remove('on'))}
