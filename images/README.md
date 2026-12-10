@@ -72,3 +72,16 @@
 | `f_athlete.png` | 운동선수 |
 | `f_doctor.png` | 박사 |
 | `f_perfect.png` | 완벽 |
+
+**진화 형태**
+
+| 파일 이름 | 칸 |
+|---|---|
+| `f_cheonghak.png` | 청학동 (어린이) |
+| `f_gibon.png` | 그냥춘 (어린이) |
+| `f_jangnan.png` | 장난꾸러기 (어린이) |
+| `f_daehak.png` | 대학생 (성체) |
+| `f_buddha.png` | 붓다춘 (성체) |
+| `f_chungu.png` | 춘구마 (성체) |
+| `f_yagu.png` | 야구춘 (성체) |
+| `f_bath.png` | 배쓰춘 (성체) |
