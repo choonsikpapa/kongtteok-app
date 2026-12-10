@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612101006">
+<meta name="kt-version" content="202612101008">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -1111,6 +1111,8 @@ function pickImg(m,run){
   // 진화 형태(또는 성장 단계) 그림이 있으면 그 그림이 모든 행동에 나와요 (공통 동작 칸보다 먼저)
   const st=stage();
   const own=(s.form!=='baby'&&get('f_'+s.form))||get('g_'+st[0]);
+  // 잠은 진화와 상관없이 잠 칸 그림 → 기본 그림 순서로 그대로 유지해요
+  if(mk==='m_sleep'){const sp=get('m_sleep');if(sp)return sp;const b=get('base');if(b){if(b.v.auto){const d=derived(b.v,mk);if(d)return{key:mk,v:d}}return b}}
   if(own){
     if(mk&&own.v.auto){const d=derived(own.v,mk);if(d)return{key:mk,v:d}}
     return own;
