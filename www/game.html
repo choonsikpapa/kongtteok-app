@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612101618">
+<meta name="kt-version" content="202612101621">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -298,15 +298,16 @@ const VO='#4a3a33',VW='stroke="'+VO+'" stroke-width="2.2" stroke-linejoin="round
 // 고구마: cut 0~3 = 통째로 → 한입 → 두입 → 꼭지만. pal: 껍질·그림자·하이라이트·속살
 function vPotato(x,y,cut,pal){
   const P=pal||{v:'#9a5bb0',V:'#6e3d82',l:'#c79ad6',f:'#fcd46e'};
-  const shape=`<path d="M${x} ${y+9}C${x} ${y+2} ${x+9} ${y-1} ${x+17} ${y}C${x+26} ${y+1} ${x+33} ${y+5} ${x+33} ${y+10}C${x+33} ${y+16} ${x+24} ${y+19} ${x+15} ${y+18}C${x+6} ${y+17} ${x} ${y+15} ${x} ${y+9}Z"/>`;
+  // 양끝이 뾰족한 고구마 모양 (살짝 휘어진 방추형)
+  const shape=`<path d="M${x} ${y+13}C${x+3} ${y+1} ${x+22} ${y-5} ${x+34} ${y+4}C${x+33} ${y+17} ${x+15} ${y+24} ${x} ${y+13}Z"/>`;
   // 오른쪽부터 베어 먹은 자리: bx 오른쪽은 모두 사라지고, 경계는 동그란 이빨 자국 3개
   const bx=[x+60,x+29,x+22,x+15][cut];
-  const bites=cut?[[bx,y+3,4.5],[bx-1.5,y+10,4.5],[bx,y+17,4.5]]:[];
+  const bites=cut?[[bx,y+2,4.5],[bx-1.5,y+9,4.5],[bx,y+16,4.5]]:[];
   const mask=`<mask id="vbite" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="180"><rect width="200" height="180" fill="#fff"/>${cut?`<rect x="${bx}" y="${y-6}" width="60" height="32" fill="#000"/>`:''}${bites.map(([cx,cy,r])=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#000"/>`).join('')}</mask><clipPath id="vpot">${shape}</clipPath><clipPath id="vleft"><rect x="${x-6}" y="${y-6}" width="${bx-x+6}" height="32"/></clipPath>`;
   let o=`<defs>${mask}</defs><g mask="url(#vbite)">`;
   o+=`<g fill="${P.v}" ${VW}>${shape}</g>`;
-  o+=`<g clip-path="url(#vpot)"><path d="M${x} ${y+12}C${x+8} ${y+18} ${x+24} ${y+18} ${x+34} ${y+11}V${y+22}H${x}Z" fill="${P.V}"/><ellipse cx="${x+10}" cy="${y+6}" rx="5" ry="2.2" fill="${P.l}"/></g>`;
-  o+=`<g fill="${P.V}"><rect x="${x+18}" y="${y+7}" width="2" height="2"/><rect x="${x+24}" y="${y+11}" width="2" height="2"/><rect x="${x+9}" y="${y+12}" width="2" height="2"/></g>`;
+  o+=`<g clip-path="url(#vpot)"><path d="M${x} ${y+15}C${x+12} ${y+17} ${x+26} ${y+12} ${x+34} ${y+5}V${y+22}H${x}Z" fill="${P.V}"/><path d="M${x+9} ${y+7}C${x+14} ${y+4} ${x+20} ${y+3} ${x+25} ${y+3}" stroke="${P.l}" stroke-width="2" fill="none"/></g>`;
+  o+=`<g fill="${VO}"><rect x="${x+11}" y="${y+10}" width="2" height="2"/><rect x="${x+14}" y="${y+12}" width="2" height="2"/><rect x="${x+22}" y="${y+7}" width="2" height="2"/><rect x="${x+23}" y="${y+10}" width="2" height="2"/></g>`;
   o+=`<g fill="none" stroke="${VO}" stroke-width="2.2">${shape.replace('<path','<path fill="none"')}</g></g>`;
   // 베어 문 자리: 노란 속살 띠 + 외곽선 (남은 고구마 쪽에만)
   if(cut)o+=`<g clip-path="url(#vpot)"><g clip-path="url(#vleft)"><g mask="url(#vbite)">${bites.map(([cx,cy,r])=>`<circle cx="${cx}" cy="${cy}" r="${r+2.4}" fill="none" stroke="${P.f}" stroke-width="4.5"/>`).join('')}</g><g mask="url(#vbite)">${bites.map(([cx,cy,r])=>`<circle cx="${cx}" cy="${cy}" r="${r+1}" fill="none" stroke="${VO}" stroke-width="2"/>`).join('')}</g></g></g>`;
@@ -317,7 +318,10 @@ function vBubble(x,y,r){return`<circle cx="${x}" cy="${y}" r="${r}" fill="#a8d8e
 function vDrop(x,y){return`<path d="M${x} ${y}C${x+2} ${y+4} ${x+5} ${y+6} ${x+5} ${y+9}A5 5 0 0 1 ${x-5} ${y+9}C${x-5} ${y+6} ${x-2} ${y+4} ${x} ${y}Z" fill="#a8d8ec" ${VW}/><rect x="${x-3}" y="${y+7}" width="2" height="2" fill="#ffffff"/>`}
 function vDumbbell(x,y){return`<rect x="${x+8}" y="${y+6}" width="18" height="4" fill="#d9d4cc" ${VW}/><g ${VW}><rect x="${x}" y="${y}" width="9" height="16" rx="2" fill="#8a93a6"/><rect x="${x+25}" y="${y}" width="9" height="16" rx="2" fill="#8a93a6"/></g><rect x="${x+2}" y="${y+2}" width="2" height="9" fill="#b9c0cf"/><rect x="${x+27}" y="${y+2}" width="2" height="9" fill="#b9c0cf"/><rect x="${x+5}" y="${y+10}" width="3" height="5" fill="#5d6578"/><rect x="${x+30}" y="${y+10}" width="3" height="5" fill="#5d6578"/>`}
 function vBook(x,y){return`<path d="M${x} ${y+2}Q${x+8} ${y-2} ${x+16} ${y+3}Q${x+24} ${y-2} ${x+32} ${y+2}V${y+20}Q${x+24} ${y+16} ${x+16} ${y+21}Q${x+8} ${y+16} ${x} ${y+20}Z" fill="#fff7e6" ${VW}/><path d="M${x+16} ${y+3}V${y+21}" stroke="${VO}" stroke-width="2"/><path d="M${x+4} ${y+7}h8M${x+4} ${y+11}h8M${x+4} ${y+15}h6M${x+20} ${y+7}h8M${x+20} ${y+11}h8M${x+20} ${y+15}h5" stroke="#d9cbb0" stroke-width="1.6"/><path d="M${x-1} ${y+20}Q${x+8} ${y+17} ${x+16} ${y+22}Q${x+24} ${y+17} ${x+33} ${y+20}V${y+23}H${x-1}Z" fill="#c58a52" ${VW}/>`}
-function vTeaser(x,y,swing){const fx=x+(swing?-12:12),fy=y;return`<path d="M${x} ${y+42}Q${x+(swing?-4:4)} ${y+22} ${fx} ${fy+8}" fill="none" stroke="${VO}" stroke-width="2"/><rect x="${x-3}" y="${y+40}" width="7" height="9" rx="2" fill="#fff7e6" ${VW}/><g ${VW} fill="#f7977f">${[[0,0,6],[-5,3,4.5],[5,3,4.5],[-3,-5,4.5],[3,-5,4.5],[0,5,4.5]].map(([dx,dy,r])=>`<circle cx="${fx+dx}" cy="${fy+dy}" r="${r}"/>`).join('')}</g><circle cx="${fx}" cy="${fy}" r="6.5" fill="#f7977f"/><rect x="${fx-4}" y="${fy-4}" width="3" height="2" fill="#ffd2c6"/><rect x="${fx+1}" y="${fy}" width="2" height="2" fill="${VO}"/><rect x="${fx+4}" y="${fy-1}" width="2" height="2" fill="${VO}"/>`}
+function vTeaser(x,y,swing){
+  // 손잡이(x, y+46)를 축으로 좌우로 기울여 흔들어요
+  const ang=swing?-18:14,bumps=[];for(let i=0;i<14;i++){const a=i/14*Math.PI*2;bumps.push([Math.cos(a)*6.2,Math.sin(a)*11])}
+  return`<g transform="rotate(${ang} ${x} ${y+46})"><path d="M${x} ${y+40}L${x+2} ${y+14}" stroke="${VO}" stroke-width="2"/><ellipse cx="${x}" cy="${y+44}" rx="3.2" ry="5" fill="#ffffff" ${VW}/><g transform="rotate(14 ${x+3} ${y+2})"><g fill="#f7a8a0" ${VW}>${bumps.map(([dx,dy])=>`<circle cx="${x+3+dx}" cy="${y+2+dy}" r="3"/>`).join('')}</g><ellipse cx="${x+3}" cy="${y+2}" rx="7.2" ry="12" fill="#f7a8a0"/><path d="M${x+6} ${y-6}C${x+8} ${y-1} ${x+8} ${y+6} ${x+6} ${y+10}" stroke="#e98d86" stroke-width="2" fill="none"/><rect x="${x+3}" y="${y-5}" width="2" height="2" fill="${VO}"/><rect x="${x+5}" y="${y-2}" width="2" height="2" fill="${VO}"/></g></g>`}
 function vBang(x,y){return`<rect x="${x}" y="${y}" width="6" height="13" rx="2" fill="#e06a6a" ${VW}/><rect x="${x}" y="${y+16}" width="6" height="6" rx="2" fill="#e06a6a" ${VW}/><rect x="${x+1.5}" y="${y+2}" width="2" height="4" fill="#ffb0a8"/>`}
 
 const efx=(n,x,y,k=2,flip)=>patRects(EFX[n],EPAL,Math.round(x),Math.round(y),k,flip);
@@ -1308,7 +1312,7 @@ function render(){
       else fv+=`<path d="M${L-22} ${114-o*3}q-3-4 0-8M${L-13} ${112-o*3}q3-4 0-8" stroke="#ffffff" stroke-width="2.4" fill="none"/>`;
     }else if(anim.startsWith('eat')){const n=anim.slice(4);fx+=UICON[n]?patRects(UICON[n],EUI,L-34,112+o,2):iconRects(n,L-26,122+o,2)}
     // 놀이: 분홍 털뭉치 낚싯대를 좌우로 흔들어요
-    if(anim==='play'){const tx=Math.min(168,R+8),ty=headY-16;fv+=vTeaser(tx,ty,o)+(o?`<path d="M${tx-26} ${ty+2}h-5M${tx-27} ${ty+8}h-4" stroke="${VO}" stroke-width="2"/>`:`<path d="M${tx+26} ${ty+2}h5M${tx+27} ${ty+8}h4" stroke="${VO}" stroke-width="2"/>`)}
+    if(anim==='play'){const tx=Math.min(168,R+6),ty=headY-10;fv+=vTeaser(tx,ty,o)+(o?`<path d="M${tx-26} ${ty+2}h-5M${tx-27} ${ty+8}h-4" stroke="${VO}" stroke-width="2"/>`:`<path d="M${tx+26} ${ty+2}h5M${tx+27} ${ty+8}h4" stroke="${VO}" stroke-width="2"/>`)}
     if(anim==='pet')fv+=vHeart(L-18,headY+6-o*6)+vHeart(R+2,headY-4-o*6);
     if(anim==='wash')fv+=vBubble(L-12,108-o*8,7)+vBubble(R+8,98-o*8,6)+vBubble(L-2,90+o*6,3.5)+vBubble(R+16,122-o*6,3.5)+vDrop(100,headY-16+o*4);
     if(anim==='study')fv+=vBook(R-18,112+o)+[0,1,2].slice(0,2+o).map(i=>`<rect x="${R-12+i*6}" y="${headY-6}" width="3" height="3" fill="${VO}"/>`).join('');
