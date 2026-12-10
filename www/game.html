@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612101233">
+<meta name="kt-version" content="202612101237">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -314,11 +314,11 @@ const LINES={
   study:['음… 조금 알 것 같아!','머리가 말랑말랑해졌어','공부는 어렵지만 뿌듯해']
 };
 const ITEMS=[
-  {id:'banana',n:'더 달달한 꿀고구마',ic:'potato_honey',start:3,fx:{hunger:-18,happy:14},say:'꿀이 뚝뚝! 세상에서 제일 달아!'},
-  {id:'carrot',n:'달달한 호박고구마',ic:'potato_pumpkin',start:2,fx:{hunger:-16,health:8,happy:4},say:'포슬포슬 달콤한 호박고구마!'},
+  {id:'banana',n:'달달한 호박고구마',ic:'potato_pumpkin',start:3,fx:{hunger:-18,happy:10},say:'포슬포슬 달콤한 호박고구마!'},
+  {id:'carrot',n:'간식',ic:'star',start:2,fx:{hunger:-15,health:8},say:'간식 최고!'},
   {id:'cake',n:'케이크',ic:'cake',start:1,fx:{hunger:-30,happy:20,affection:2},say:'생일 아니어도 맛있어!'},
   {id:'fish',n:'생선',ic:'fishr',start:1,fx:{hunger:-28,health:5},say:'냠! 생선이다!'},
-  {id:'snack',n:'간식',ic:'star',start:0,fx:{hunger:-10,happy:15},say:'간식 최고!'}
+  {id:'snack',n:'더 달달한 꿀고구마',ic:'potato_honey',start:0,fx:{hunger:-10,happy:15},say:'꿀이 뚝뚝! 세상에서 제일 달아!'}
 ];
 const STAT={hunger:'배고픔',happy:'행복',stress:'스트레스',fatigue:'피로',clean:'청결',health:'건강',affection:'애정',intel:'지능'};
 const fxText=fx=>Object.entries(fx).map(([k,v])=>`${STAT[k]} ${v>0?'+':''}${v}`).join(' / ');
@@ -516,7 +516,7 @@ const EVENTS=[
   {id:'rainbow',t:'무지개',d:'비가 그치고 창밖에 무지개가 떴어요!',flag:'rainbow',ch:[['같이 구경하기',{happy:12,affection:2},null,'우와, 일곱 색깔이야!']]},
   {id:'dust',t:'먼지 뭉치',d:'침대 밑에서 커다란 먼지 뭉치가 굴러 나왔어요.',ch:[['같이 청소하기',{clean:15,fatigue:5,happy:3},null,'반짝반짝 깨끗해졌다!'],['나중에 하기',{clean:-10},null,'에취!']]},
   {id:'word',t:'새로운 단어',d:'콩떡이가 그림책에서 처음 보는 단어를 발견했어요.',ch:[['뜻 알려 주기',{intel:6,affection:2},null,'아하, 그런 뜻이구나!']]},
-  {id:'note',t:'친구의 쪽지',d:'창틈에 쪽지와 작은 간식이 끼워져 있어요.',ch:[['쪽지 읽어 주기',{happy:6},'snack2','친구가 준 간식이다!']]},
+  {id:'note',t:'친구의 쪽지',d:'창틈에 쪽지와 꿀고구마가 끼워져 있어요.',ch:[['쪽지 읽어 주기',{happy:6},'snack2','친구가 꿀고구마를 줬다!']]},
   {id:'cold',t:'감기 기운',d:'콩떡이가 콜록콜록 기침을 해요.',ch:[['따뜻하게 돌봐 주기',{health:10,fatigue:-10,affection:3},null,'따뜻해… 고마워'],['괜찮겠지',{health:-8},null,'콜록콜록…']]},
   {id:'flower',t:'꽃이 피었어요',d:'서랍장 위 화분에 꽃이 피었어요.',flag:'flower',ch:[['물 주기',{happy:6},'carrot','꽃 향기가 나!']]},
   {id:'dreamgood',t:'좋은 꿈',d:'자리를 비운 사이 콩떡이가 아주 좋은 꿈을 꿨대요.',ret:1,ch:[['꿈 얘기 들어 주기',{happy:10,stress:-5,affection:2},null,'하늘을 날았어!']]},
@@ -1548,7 +1548,7 @@ $('rsY').onclick=()=>{const nm=s.name;s=fresh();s.name=nm;save();$('rsBox').clas
 function openEvent(){
   if(!s.event)return;const e=EV[s.event.id];
   $('evT').textContent=e.t;$('evD').textContent=e.d;
-  const RW={rand:'음식 1개',rare:'케이크나 생선 1개',snack2:'간식 2개',carrot:'당근 1개'};
+  const RW={rand:'음식 1개',rare:'케이크나 생선 1개',snack2:'꿀고구마 2개',carrot:'간식 1개'};
   $('evC').innerHTML=e.ch.map((c,i)=>`<button class="pbtn" data-ch="${i}">${c[0]}<small>${fxText(c[1])}${c[2]?' · 보상: '+RW[c[2]]:''}</small></button>`).join('');
   openD('dEvent');
 }
