@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612111030">
+<meta name="kt-version" content="202612111105">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -44,7 +44,7 @@ body{margin:0;background:var(--bg);background-image:linear-gradient(45deg,rgba(0
 .info div{background:var(--brown);color:var(--panel);padding:6px 8px;text-align:center;font-size:14px;line-height:1.3;box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),inset 0 3px 0 0 #d39a5e,inset 0 -3px 0 0 var(--frame2)}
 .info small{display:block;color:var(--hi);font-size:13px}
 .stagebar{background:var(--frame2);color:var(--panel);padding:7px 12px;margin:3px;font-size:14px;line-height:1.4;box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),inset 0 3px 0 0 #a76a35}.stagebar b{font-weight:400;color:var(--frame)}.stagebar small{color:#f2d0b0;font-size:13px}
-.dev{background:#3d2210;color:#fbe7c4;font:13px/1.5 monospace;padding:10px 12px;margin:3px;white-space:pre-wrap;word-break:break-all}.dev[hidden]{display:none}.dev button{font:13px monospace;margin:6px 6px 0 0;min-height:36px;padding:0 10px;border:0;background:#f6efd9;color:#2b2320;cursor:pointer}
+.dev{background:#3d2210;color:#fbe7c4;font:13px/1.5 monospace;padding:10px 12px;margin:3px;word-break:break-all}.dev[hidden]{display:none}.dev .dvtxt{white-space:pre-wrap}.dev .dvh{margin-top:12px;color:#f2c14b;border-top:1px dashed #8a6a48;padding-top:8px}.dev .dvr{display:flex;flex-wrap:wrap;align-items:center}.dev .dvs{display:grid;grid-template-columns:5em 2.6em auto auto;align-items:center;column-gap:4px;justify-content:start}.dev .dvs b{text-align:right;font-weight:400;padding-right:4px}.dev .dvs button{margin:3px 3px 0 0;min-width:52px}.dev select{font:13px monospace;min-height:36px;margin:6px 6px 0 0;max-width:100%}.dev button:disabled{opacity:.45;cursor:default}.dev button{font:13px monospace;margin:6px 6px 0 0;min-height:36px;padding:0 10px;border:0;background:#f6efd9;color:#2b2320;cursor:pointer}
 .stats{background:var(--frame2);padding:10px 12px;display:grid;gap:7px;margin:3px;box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),inset 0 3px 0 0 #a76a35}
 .stats h3{margin:2px 0 0;font:400 13px "DotGothic16",monospace;color:var(--frame)}
 .st{display:grid;grid-template-columns:24px 4.8em minmax(0,1fr) 2.2em;align-items:center;gap:8px;color:var(--panel);font-size:15px}
@@ -807,9 +807,47 @@ function drawDev(now){
     `성체 예상: ${s.stage==='child'?FORM[adultOf()].n:'-'} · 특별고구마 호박${(s.sc.items||{}).banana||0}/꿀${(s.sc.items||{}).snack||0}/후라이${(s.sc.items||{}).fish||0} · 씻기 ${s.sc.care.wash} · 운동 ${s.sc.care.exercise} · 공부 ${s.sc.care.study} · 스트레스 방치 ${s.sc.stressEp||0}`,
     `누적 돌봄 ${Object.entries(s.cnt).map(([k,v])=>k+':'+v).join(' ')} · 특별음식 ${s.x.items} · 이벤트 ${s.x.events}`,
     `발견 ${s.seen.join(', ')}`].join('\n');
-  const key=txt;if(d.dataset.k===key)return;d.dataset.k=key;
-  d.textContent=txt;
-  d.insertAdjacentHTML('beforeend','<br><button data-dv="judge">판정 1분 뒤로</button><button data-dv="stats">능력치 50으로</button><button data-dv="off">개발자 모드 끄기</button>');
+  if(!d.dataset.built){d.dataset.built='1';d.innerHTML=devUI()}
+  const pre=d.querySelector('.dvtxt');if(pre.textContent!==txt)pre.textContent=txt;
+  d.querySelectorAll('[data-sv]').forEach(el=>{const v=Math.round(s[el.dataset.sv]);if(el.textContent!==String(v))el.textContent=v});
+  const ev=d.querySelector('[data-dv="evo"]');if(ev)ev.disabled=!found()||s.stage==='adult';
+  if(devArm&&Date.now()>devArm.until){devArm=null;d.querySelectorAll('[data-dv^="reset"]').forEach(b=>b.textContent=b.dataset.t)}
+}
+// 개발자 패널: 시간 · 진화 · 다시 시작 · 능력치
+let devArm=null;
+const DEV_STATS=['hunger','happy','stress','fatigue','clean','health','affection','intel'];
+function devUI(){
+  const opt=f=>`<option value="${f.id}">${f.n}${f.child?' (어린이)':f.adult?' (성체)':' (아기)'}</option>`;
+  return`<div class="dvtxt"></div>
+<div class="dvh">시간</div><div class="dvr"><button data-dv="t-10">◀ 10분 전으로</button><button data-dv="t+10">10분 뒤로 ▶</button><button data-dv="t+60">1시간 뒤로 ▶▶</button></div>
+<div class="dvh">진화</div><div class="dvr"><button data-dv="evo">지금 진화 (조건대로)</button><button data-dv="judge">판정 1분 뒤로</button></div>
+<div class="dvr"><select id="dvForm">${FORMS.map(opt).join('')}</select><button data-dv="form">이 모습으로 바꾸기</button></div>
+<div class="dvh">능력치</div><div class="dvs">${DEV_STATS.map(k=>`<span>${STAT[k]}</span><b data-sv="${k}"></b><button data-dv="s-${k}">−10</button><button data-dv="s+${k}">+10</button>`).join('')}</div>
+<div class="dvr"><button data-dv="best">전부 최상으로</button><button data-dv="worst">전부 최악으로</button><button data-dv="mid">전부 50으로</button></div>
+<div class="dvh">다시 시작</div><div class="dvr"><button data-dv="reset-box" data-t="상자부터 다시">상자부터 다시</button><button data-dv="reset-baby" data-t="아깽이부터 다시">아깽이부터 다시</button></div>
+<div class="dvr"><button data-dv="off">개발자 모드 끄기</button></div>`;
+}
+// 게임 속 시각을 m분 옮겨요. 앞으로 가면 그동안의 배고픔·피로 변화와 돌봄 실수도 그대로 계산돼요
+function devShift(m){
+  const ms=m*MIN,now=Date.now();
+  if(ms>0){
+    ['boxStart','foundAt','last','stageStart','judgeAt','sleepUntil','bedAsk','bedSaid','rainAt','evNext'].forEach(k=>{if(typeof s[k]==='number'&&s[k])s[k]-=ms});
+    if(s.event)s.event.at-=ms;
+  }else{
+    // 뒤로: 진화 · 잠 · 상자 시간만 되돌려요 (능력치는 되돌리지 않아요)
+    ['boxStart','foundAt','stageStart'].forEach(k=>{if(s[k])s[k]=Math.min(now,s[k]-ms)});
+    ['judgeAt','sleepUntil','bedAsk'].forEach(k=>{if(s[k])s[k]-=ms});
+  }
+  tick();say(`${m>0?m+'분 뒤로 갔어요':-m+'분 전으로 돌아갔어요'}`,2000);
+}
+function devSetForm(id){
+  const f=FORM[id],now=Date.now();if(!f)return;
+  if(!found()){s.boxStart=now-BOX_MS;tick()}
+  s.form=id;s.stage=id==='baby'?'baby':f.child?'child':'adult';s.stageStart=now;
+  s.judgeAt=s.stage==='baby'?now+BABY_JUDGE:s.stage==='child'?judgeTime(now+CHILD_MIN+Math.random()*CHILD_SPAN):0;
+  s.sc={bond:0,train:0,miss:0,stressEp:0,items:{banana:0,snack:0,fish:0},care:{feed:0,exercise:0,play:0,pet:0,wash:0,study:0,sleep:0}};s.nm={};
+  if(!s.seen.includes(id))s.seen.push(id);
+  say(`${fullName()}(으)로 바꿨어요`,2500);flash();setAnim('evo',2600);
 }
 const fullName=()=>`${FORM[s.form].n} ${s.name}`;
 const dur=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/DAY),hh=Math.floor(ms%DAY/HOUR),mm=Math.floor(ms%HOUR/MIN);return d?`${d}일 ${hh}시간`:hh?`${hh}시간 ${mm}분`:`${Math.max(1,mm)}분`};
@@ -1623,12 +1661,22 @@ $('evRes')||document.body.insertAdjacentHTML('beforeend','<span id="evRes" hidde
 
 drawSlots();loadImgs();spriteLoop();
 let devTaps=[];
-$('day').parentElement.addEventListener('click',()=>{const n=Date.now();devTaps=devTaps.filter(x=>n-x<3000);devTaps.push(n);if(devTaps.length>=7){devTaps=[];DEV=!DEV;try{localStorage.setItem('kt-dev',DEV?'1':'0')}catch(e){}say(DEV?'개발자 모드를 켰어요':'개발자 모드를 껐어요',2500);$('dev').dataset.k='';render()}});
+$('day').parentElement.addEventListener('click',()=>{const n=Date.now();devTaps=devTaps.filter(x=>n-x<3000);devTaps.push(n);if(devTaps.length>=7){devTaps=[];DEV=!DEV;try{localStorage.setItem('kt-dev',DEV?'1':'0')}catch(e){}say(DEV?'개발자 모드를 켰어요':'개발자 모드를 껐어요',2500);render()}});
 $('dev').addEventListener('click',e=>{const b=e.target.closest('[data-dv]');if(!b)return;const a=b.dataset.dv;
-  if(a==='judge'&&s.judgeAt){s.judgeAt=Date.now()+MIN;say('판정을 1분 뒤로 당겼어요',2500)}
-  if(a==='stats'){['health','affection','intel'].forEach(k=>s[k]=50)}
-  if(a==='off'){DEV=false;try{localStorage.setItem('kt-dev','0')}catch(e){}}
-  $('dev').dataset.k='';save();render()});
+  if(a==='t-10')devShift(-10);
+  else if(a==='t+10')devShift(10);
+  else if(a==='t+60')devShift(60);
+  else if(a==='judge'&&s.judgeAt){s.judgeAt=Date.now()+MIN;say('판정을 1분 뒤로 당겼어요',2500)}
+  else if(a==='evo'&&found()&&s.stage!=='adult'){s.sleepUntil=0;s.nightSleep=false;s.judgeAt=Date.now()-1;checkEvo()}
+  else if(a==='form')devSetForm($('dvForm').value);
+  else if(a.startsWith('s+')||a.startsWith('s-')){const k=a.slice(2);s[k]=clamp(s[k]+(a[1]==='+'?10:-10))}
+  else if(a==='best'||a==='worst'||a==='mid'){const good={hunger:0,happy:100,stress:0,fatigue:0,clean:100,health:100,affection:100,intel:100};DEV_STATS.forEach(k=>s[k]=a==='mid'?50:a==='best'?good[k]:100-good[k])}
+  else if(a.startsWith('reset')){
+    if(!devArm||devArm.a!==a){devArm={a,until:Date.now()+3000};$('dev').querySelectorAll('[data-dv^="reset"]').forEach(x=>x.textContent=x.dataset.t);b.textContent='한 번 더 누르면 시작';return}
+    devArm=null;b.textContent=b.dataset.t;const nm=s.name;s=fresh();s.name=nm;if(a==='reset-baby')s.boxStart=Date.now()-BOX_MS;closeAll();say(a==='reset-baby'?'아깽이부터 다시 시작해요':'새 종이상자가 도착했어요!');tick();
+  }
+  else if(a==='off'){DEV=false;try{localStorage.setItem('kt-dev','0')}catch(e){}}
+  save();render()});
 const away=(Date.now()-s.last)/MIN;
 tick();
 if(found()&&away>30){if(personality()==='pet'){apply({happy:-5});perFx={k:'dis',until:Date.now()+2500};say(({baby:'으앙… (꼭 안겨서 안 떨어져요)',cheonghak:'부모님… 소자 많이 기다렸사옵니다',jangnan:'흥! 왜 이제 왔어… 기다린 거 아니거든?'})[voiceId()]||'보고 싶었어… 왜 이제 왔어',4500)}else say(vLine('greet')||GREET[affIdx()],4000)}
