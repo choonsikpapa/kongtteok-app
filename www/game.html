@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612110858">
+<meta name="kt-version" content="202612110945">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -333,6 +333,16 @@ function vFries(x,y,st){
   o+=`<path d="M${x+8} ${y+20}V${y+7}L${x+20} ${y+20}V${y+7}" fill="none" stroke="#c58a52" stroke-width="3.4" stroke-linejoin="miter"/>`;
   return o;
 }
+// 고구마 디저트: 접시 위 고구마 모양 무스 + 양옆 크림. 먹을수록 무스가 작아져요 (st 0~3)
+function vDessert(x,y,st){
+  const k=[1,.72,.46,.22][st],mw=13*k+3,mh=14*k+2,cx=x+17,by=y+20;
+  let o=`<ellipse cx="${cx}" cy="${by+3}" rx="19" ry="6" fill="#fffbf0" ${VW}/><ellipse cx="${cx}" cy="${by+4}" rx="13" ry="3" fill="none" stroke="#d9d2c4" stroke-width="1.6"/>`;
+  o+=`<g fill="#eadbc0" ${VW}><circle cx="${x+5}" cy="${by-1}" r="4"/><circle cx="${x+8}" cy="${by-4}" r="3.2"/><circle cx="${x+29}" cy="${by-1}" r="4"/><circle cx="${x+26}" cy="${by-4}" r="3.2"/></g>`;
+  o+=`<path d="M${cx-mw} ${by}C${cx-mw} ${by-mh} ${cx-mw*.4} ${by-mh-3} ${cx} ${by-mh-2}C${cx+mw*.6} ${by-mh-1} ${cx+mw} ${by-mh*.6} ${cx+mw} ${by}Z" fill="#8e4fa0" ${VW}/><path d="M${cx-mw+3} ${by-mh*.5}C${cx-mw+4} ${by-mh+2} ${cx-2} ${by-mh} ${cx} ${by-mh-1}" stroke="#b784c6" stroke-width="2" fill="none"/>`;
+  if(st<2)o+=`<rect x="${cx-4}" y="${by-mh*.55}" width="2" height="2" fill="${VO}"/><rect x="${cx+3}" y="${by-mh*.55}" width="2" height="2" fill="${VO}"/>`;
+  if(st===0)o+=`<path d="M${cx} ${by-mh-2}q-1-5 2-8" stroke="${VO}" stroke-width="1.6" fill="none"/><path d="M${cx+2} ${by-mh-10}q6-4 9 1-5 4-9-1z" fill="#8cc66a" ${VW}/>`;
+  return o;
+}
 function vHeart(x,y,s=1){return`<g transform="translate(${x} ${y}) scale(${s})"><path d="M7 13C2 9 0 6 0 3.6C0 1.4 1.8 0 3.8 0C5.2 0 6.4 .8 7 2C7.6 .8 8.8 0 10.2 0C12.2 0 14 1.4 14 3.6C14 6 12 9 7 13Z" fill="#f7977f" ${VW}/><path d="M7.2 12.2C11 9 13 6.6 13 4.6" fill="none" stroke="#e0705f" stroke-width="2"/><rect x="2.6" y="2.4" width="2.4" height="2" fill="#ffffff"/></g>`}
 function vBubble(x,y,r){return`<circle cx="${x}" cy="${y}" r="${r}" fill="#a8d8ec" ${VW}/><path d="M${x+r*.2} ${y+r*.75}A${r*.75} ${r*.75} 0 0 0 ${x+r*.75} ${y+r*.15}" fill="none" stroke="#6fa6c9" stroke-width="2"/><rect x="${x-r*.5}" y="${y-r*.55}" width="${Math.max(2,r*.4)}" height="${Math.max(2,r*.35)}" fill="#ffffff"/>`}
 function vDrop(x,y){return`<path d="M${x} ${y}C${x+2} ${y+4} ${x+5} ${y+6} ${x+5} ${y+9}A5 5 0 0 1 ${x-5} ${y+9}C${x-5} ${y+6} ${x-2} ${y+4} ${x} ${y}Z" fill="#a8d8ec" ${VW}/><rect x="${x-3}" y="${y+7}" width="2" height="2" fill="#ffffff"/>`}
@@ -346,7 +356,8 @@ function vBang(x,y){return`<rect x="${x}" y="${y}" width="6" height="13" rx="2" 
 
 const efx=(n,x,y,k=2,flip)=>patRects(EFX[n],EPAL,Math.round(x),Math.round(y),k,flip);
 const EUI=Object.assign({},UIPAL,{o:EPAL.o,k:EPAL.o,v:EPAL.v,V:EPAL.V,l:EPAL.l});
-Object.assign(UICON,{sfries:["......o...o.....", "...o.ovo.ovo....", "..ovoove.oeoo...", "..oeoeeooeooeo..", ".ooeoeeoeeoeeo..", ".oeeoeeoeeoeeo..", ".oooooooooooooo.", ".owwwwwwwwwwwwo.", ".owwBBwwwwBBwwo.", "..owBBBwwwBBwo..", "..owBBwBwwBBwo..", "..owBBwwBwBBwo..", "..oyBByyyBBByo..", "..oyBByyyyBByo..", "...oyyyyyyyyo...", "...oooooooooo..."]});
+Object.assign(UIPAL,{c:'#eadbc0',C:'#cdb894',G:'#8cc66a',H:'#4f8f4a'});
+Object.assign(UICON,{sdessert:["..........ooo...", ".........oGGHo..", "........oGGHo...", "........oo.o....", ".......oo.......", ".....oooooo.....", "....ovlvvvvo....", "...ovlvvvvvvo...", "..oovvkvvkvVooo.", ".occovvvvvvVocco", ".occCovvvvVVoCco", "ooooCCoVVVVooCoo", "owwwooooooooowwo", ".owwwwwwwwwwwwo.", "..ogggwwwwwgggo.", "...oooooooooooo."],sfries:["......o...o.....", "...o.ovo.ovo....", "..ovoove.oeoo...", "..oeoeeooeooeo..", ".ooeoeeoeeoeeo..", ".oeeoeeoeeoeeo..", ".oooooooooooooo.", ".owwwwwwwwwwwwo.", ".owwBBwwwwBBwwo.", "..owBBBwwwBBwo..", "..owBBwBwwBBwo..", "..owBBwwBwBBwo..", "..oyBByyyBBByo..", "..oyBByyyyBByo..", "...oyyyyyyyyo...", "...oooooooooo..."]});
 Object.assign(UICON,{gear:["................", ".......oo.......", "...oo.oggo.oo...", "..oggoggggoggo..", "..ogggggggggo...", "...ogggoogggo...", ".oogggo..ogggoo.", ".ogggo....ogggo.", ".ogggo....ogggo.", ".oogggo..ogggoo.", "...ogggoogggo...", "...ogggggggggo..", "..oggoggggoggo..", "...oo.oggo.oo...", ".......oo.......", "................"]});
 function uiRects(name){const m=UICON[name],P=Object.assign({},UIPAL,UIOV[name]||{});let o='';m.forEach((row,y)=>{let x=0;while(x<16){const ch=row[x];if(ch==='.'){x++;continue}let w=1;while(x+w<16&&row[x+w]===ch)w++;o+=`<rect x="${x}" y="${y}" width="${w}" height="1" fill="${P[ch]}"/>`;x+=w}});return o}
 const icon=name=>UICON[name]?`<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${uiRects(name)}</svg>`:`<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${iconRects(name,0,0,1)}</svg>`;
@@ -374,7 +385,7 @@ const LINES={
 const ITEMS=[
   {id:'banana',n:'달달한 호박고구마',ic:'potato_pumpkin',start:3,fx:{hunger:-18,happy:10},say:'포슬포슬 달콤한 호박고구마!'},
   {id:'carrot',n:'간식',ic:'star',start:2,fx:{hunger:-15,health:8},say:'간식 최고!'},
-  {id:'cake',n:'케이크',ic:'cake',start:1,fx:{hunger:-30,happy:20,affection:2},say:'생일 아니어도 맛있어!'},
+  {id:'cake',n:'고구마 디저트',ic:'sdessert',start:1,fx:{hunger:-30,happy:20,affection:2},say:'부드럽고 달콤해! 고구마 디저트 최고!'},
   {id:'fish',n:'고구마 후라이',ic:'sfries',start:0,fx:{hunger:-28,health:5},say:'바삭바삭! 고구마 후라이 최고!'},
   {id:'snack',n:'더 달달한 꿀고구마',ic:'potato_honey',start:0,fx:{hunger:-10,happy:15},say:'꿀이 뚝뚝! 세상에서 제일 달아!'}
 ];
@@ -1502,6 +1513,7 @@ function render(){
       if(hon)fv+=`<path d="M${L-16} ${134+o}v${4+o*3}" stroke="#f6c03a" stroke-width="3" stroke-linecap="round"/>`+[[L-34,112],[L-2,110],[L-18,104]].map(([x,y],i)=>(i+o)%2?`<path d="M${x} ${y-4}L${x+1.5} ${y-1}L${x+4} ${y}L${x+1.5} ${y+1}L${x} ${y+4}L${x-1.5} ${y+1}L${x-4} ${y}L${x-1.5} ${y-1}Z" fill="#fff3a0" stroke="#d6a43a" stroke-width="1"/>`:'').join('');
       else fv+=`<path d="M${L-22} ${114-o*3}q-3-4 0-8M${L-13} ${112-o*3}q3-4 0-8" stroke="#ffffff" stroke-width="2.4" fill="none"/>`;
     }else if(anim==='eat:sfries')fv+=vFries(L-30,112+o,bite());
+    else if(anim==='eat:sdessert')fv+=vDessert(L-34,108+o,bite());
     else if(anim.startsWith('eat')){const n=anim.slice(4);fx+=UICON[n]?patRects(UICON[n],EUI,L-34,112+o,2):iconRects(n,L-26,122+o,2)}
     // 놀이: 분홍 털뭉치 낚싯대를 좌우로 흔들어요
     if(anim==='play'){const tx=Math.min(168,R+6),ty=headY-10;fv+=vTeaser(tx,ty,o)+(o?`<path d="M${tx-26} ${ty+2}h-5M${tx-27} ${ty+8}h-4" stroke="${VO}" stroke-width="2"/>`:`<path d="M${tx+26} ${ty+2}h5M${tx+27} ${ty+8}h4" stroke="${VO}" stroke-width="2"/>`)}
@@ -1806,7 +1818,7 @@ $('rsY').onclick=()=>{const nm=s.name;s=fresh();s.name=nm;save();$('rsBox').clas
 function openEvent(){
   if(!s.event)return;const e=EV[s.event.id];
   $('evT').textContent=e.t;$('evD').textContent=e.d;
-  const RW={rand:'음식 1개',rare:'케이크나 고구마 후라이 1개',snack2:'꿀고구마 2개',carrot:'간식 1개'};
+  const RW={rand:'음식 1개',rare:'고구마 디저트나 고구마 후라이 1개',snack2:'꿀고구마 2개',carrot:'간식 1개'};
   $('evC').innerHTML=e.ch.map((c,i)=>`<button class="pbtn" data-ch="${i}">${c[0]}<small>${fxText(c[1])}${c[2]?' · 보상: '+RW[c[2]]:''}</small></button>`).join('');
   openD('dEvent');
 }
