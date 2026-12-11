@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612120105">
+<meta name="kt-version" content="202612120110">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -1411,10 +1411,11 @@ function greenRoom(n){
 }
 
 const FSTYLE={baby:['#8fd9b6','#6fc39b'],daehak:['#a9d8c0','#86c0a4'],buddha:['#f3d77a','#dcb84f'],chungu:['#c79ad6','#a874bd'],yagu:['#9fdc8a','#7cc466'],bath:['#bfe3f2','#97cbe2'],cheonghak:['#a6e3c6','#7fcca6'],gibon:['#8fd9b6','#6fc39b'],jangnan:['#b5e07e','#94c860']};
-// 단계별 크기 (예전 크기). 붓다춘만 새 크기(85 기준)를 써요
+// 단계별 크기 (예전 크기). 아래 모습만 정해 둔 높이(여백 뺀 실제 캐릭터 칸 수)를 써요
 const SSCALE={baby:.69,child:.8,adult:.975};
-const NEWSIZE=['buddha'];
-const sScale=st=>NEWSIZE.includes(s.form)?.68:SSCALE[st];
+const FORM_H={buddha:85,bath:68};
+const NEWSIZE=Object.keys(FORM_H);
+const sScale=st=>FORM_H[s.form]?.68*FORM_H[s.form]/85:SSCALE[st];
 const SSHAPE={baby:[1.06,.9],child:[1,1],adult:[1,1.12]};
 function face(m){
   const ink='#2f4a2a';let eyes,mouth='',extra='';
@@ -1634,7 +1635,7 @@ function render(){
       const flt=m==='sick'&&pk.key!=='m_sick'?'saturate(.4)':m==='sleep'&&pk.key!=='m_sleep'?'brightness(.75)':'none';
       // 투명 여백을 뺀 실제 캐릭터 부분을 단계별 기본 그림과 같은 높이로 (모든 단계 85로 통일)
       // 지금 모습의 기준 그림 하나로 크기를 정하고, 그 그림에서 만든 동작(먹기·뛰기 등)은 같은 크기·같은 발 위치로 그려요
-      const TH=IMG_H[st[0]]||85,ref=refImg(),rb=ref&&imgBox(ref),fw=im.w/im.n;
+      const TH=FORM_H[s.form]||IMG_H[st[0]]||85,ref=refImg(),rb=ref&&imgBox(ref),fw=im.w/im.n;
       let lay=null;
       if(!NEWSIZE.includes(s.form)){
         // 예전 크기: 그림 전체(여백 포함)가 단계별 상자(아깽이 93×89 · 어린이 108×103 · 성체 132×126) 안에 들어가요
