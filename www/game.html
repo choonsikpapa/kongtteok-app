@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612111228">
+<meta name="kt-version" content="202612112023">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -90,6 +90,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,.slot label:focu
 .trophy.no .art{filter:brightness(0) opacity(.85)}
 .trophy .nm{margin-top:3px;padding:1px 6px;background:#2b1a0e;box-shadow:0 0 0 2px #b07a42;white-space:nowrap}
 .trophy.cur .nm{background:#b07a42;color:#2b1a0e}
+.trophy .art{position:relative}.trophy .how{position:absolute;top:-2px;right:-4px;font-size:11px;padding:0 4px;background:#fff6dd;color:#2b1a0e;box-shadow:0 0 0 2px #2b1a0e}.trophy .how.dream{background:#d9ccff}
+.memo{margin-top:12px;background:#fff6dd;box-shadow:0 0 0 3px #2b2320;padding:10px 12px}.memo h3{margin:0 0 6px;font-size:16px}.memo ol{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto}.memo li{display:flex;gap:10px;padding:5px 0;border-top:1px dashed #c9b48e;line-height:1.4}.memo li:first-child{border-top:0}.memo time{flex:0 0 auto;color:#8a6a48;min-width:4.6em}
 .shelflabel{color:#f2c14b;font:13px "DotGothic16",monospace;text-align:center;margin:0 0 2px}
 #dexInfo{min-height:48px}
 .evo{display:block;background:#fffaf0;padding:10px 12px;margin:3px 3px 14px;box-shadow:0 -2px 0 0 #2b2320,0 2px 0 0 #2b2320,-2px 0 0 0 #2b2320,2px 0 0 0 #2b2320}
@@ -174,7 +176,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
       <button data-a="study"><span class="t" data-i="book">공부</span><span class="e">지능↑ 피로↑</span></button>
       <button data-a="sleep"><span class="t" data-i="moon">잠</span><span class="e">피로↓ 45초</span></button>
       <button class="alt" id="bItem"><span class="t" data-i="bag">아이템</span><span class="e">특별 음식</span></button>
-      <button class="alt" id="bDex"><span class="t" data-i="star">도감</span><span class="e">진화 조건</span></button>
+      <button class="alt" id="bDex"><span class="t" data-i="star">앨범</span><span class="e">모습과 추억</span></button>
       <button class="alt" id="bSet"><span class="t" data-i="gear">설정</span><span class="e">이름·이미지·저장</span></button>
     </div>
   </div>
@@ -188,7 +190,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
 </div></div>
 
 <div class="dim" id="dDex"><div class="sheet">
-  <div class="top"><h2>진화 도감</h2><button class="pbtn" data-close>닫기</button></div>
+  <div class="top"><h2>콩떡이 앨범</h2><button class="pbtn" data-close>닫기</button></div>
   <p id="dexSum"></p>
   <div id="dex"></div>
 </div></div>
@@ -198,6 +200,12 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
   <p id="evD"></p>
   <div id="evC" class="evc"></div>
   <p class="small">이벤트는 플레이 중이나 다시 들어왔을 때 하루 최대 4번 생기고, 3시간 안에 확인하지 않으면 지나가요.</p>
+</div></div>
+
+<div class="dim" id="dLife"><div class="sheet">
+  <div class="top"><h2>변화의 조짐</h2><button class="pbtn" data-close>닫기</button></div>
+  <div id="lifeBody"></div>
+  <div class="row2"><button class="pbtn" id="lifeGo">변하게 두기</button><button class="pbtn" id="lifeKeep">지금 모습 유지하기</button></div>
 </div></div>
 
 <div class="dim" id="dPer"><div class="sheet">
@@ -369,11 +377,11 @@ const STAT={hunger:'배고픔',happy:'행복',stress:'스트레스',fatigue:'피
 const fxText=fx=>Object.entries(fx).map(([k,v])=>`${STAT[k]} ${v>0?'+':''}${v}`).join(' / ');
 const FORMS=[
   {id:'baby',n:'아깽이',d:'상자에서 발견한 시작 모습',c:[]},
-  {id:'chungu',n:'춘구마',d:'고구마에 얽힌 오래된 전설이 있대요…',c:[],adult:1},
-  {id:'buddha',n:'붓다춘',d:'청학동이 흔들림 없이 차분하게 자랐을 때',c:[],adult:1},
-  {id:'yagu',n:'야구춘',d:'장난꾸러기가 운동을 아주아주 많이 했을 때',c:[],adult:1},
-  {id:'bath',n:'배쓰춘',d:'어떤 어린이든 씻기를 아주아주 많이 했을 때',c:[],adult:1},
-  {id:'daehak',n:'대학생',d:'그 밖의 모든 어린이가 자라면',c:[],adult:1}
+  {id:'chungu',n:'춘구마',d:'고구마에 얽힌 오래된 전설이 있대요… 성체가 된 뒤에도 일주일 동안 세 가지 특별 고구마를 고루 먹으면 될지도?',c:[],adult:1},
+  {id:'buddha',n:'붓다춘',d:'청학동이 흔들림 없이 차분하게 자랐을 때 · 성체라면 일주일 동안 실수 없이 차분하게 공부를 많이 했을 때',c:[],adult:1},
+  {id:'yagu',n:'야구춘',d:'장난꾸러기가 운동을 아주아주 많이 했을 때 · 성체라면 일주일 동안 운동을 아주 많이 했을 때',c:[],adult:1},
+  {id:'bath',n:'배쓰춘',d:'어떤 어린이든 씻기를 아주아주 많이 했을 때 · 성체라면 일주일 동안 씻기를 아주 많이 했을 때',c:[],adult:1},
+  {id:'daehak',n:'대학생',d:'그 밖의 모든 어린이가 자라면 · 성체라면 일주일 동안 공부와 운동을 고루 했을 때',c:[],adult:1}
 ];
 const OLD_ADULT=['glutton','fit','smart','sleepy','insa','neat','wild','artist','perfect','grumpy','gourmet','chatter','explorer','chef','dreamer','spoiled','zen','idol','athlete','doctor'];
 const FORM=Object.fromEntries(FORMS.map(f=>[f.id,f]));
@@ -721,12 +729,19 @@ function resolveEvent(i){
 }
 
 
+// 받침에 맞는 조사: jo('춘구마','이','가') → 가, ro('배쓰춘') → 으로
+const bat=w=>{const c=(w||'').charCodeAt((w||'').length-1)-0xAC00;return c>=0&&c<11172?c%28:0};
+const jo=(w,a,b)=>w+(bat(w)?a:b),ro=w=>w+(bat(w)&&bat(w)!==8?'으로':'로');
+// 하루 생활 기록 칸 (날짜별)
+const dayKey=t=>{const d=new Date(t);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const LIFE0=()=>({feed:0,exercise:0,play:0,pet:0,wash:0,study:0,sleep:0,miss:0,stress:0,bed:0,banana:0,snack:0,fish:0});
+
 // ── 상태 ──
 const clamp=v=>Math.max(0,Math.min(100,v));
 const fresh=()=>({v:2,name:'콩떡이',boxStart:Date.now(),foundAt:null,hunger:30,happy:70,stress:20,fatigue:20,clean:80,health:80,affection:20,intel:10,
   cnt:{feed:0,exercise:0,play:0,pet:0,wash:0,study:0,sleep:0},items:Object.fromEntries(ITEMS.map(i=>[i.id,i.start])),
   form:'baby',seen:['baby'],lastStage:'baby',lastAff:0,stage:'',stageStart:0,judgeAt:0,sc:{bond:0,train:0,miss:0,stressEp:0,items:{banana:0,snack:0,fish:0},care:{feed:0,exercise:0,play:0,pet:0,wash:0,study:0,sleep:0}},nm:{},sleepUntil:0,badMin:0,last:Date.now(),
-  x:{items:0,taps:0,events:0,runs:0},away:null,runMin:0,runCool:0,event:null,evDay:'',evN:0,lastEv:'',giftDay:'',rainAt:0,perLast:'',dreamDay:''});
+  x:{items:0,taps:0,events:0,runs:0},away:null,runMin:0,runCool:0,event:null,evDay:'',evN:0,lastEv:'',giftDay:'',rainAt:0,perLast:'',dreamDay:'',life:{},formSince:0,lifeAt:0,lifePend:null,seenHow:{},album:[],sleepDay:''});
 function sanitize(r){
   const f=fresh();if(!r||typeof r!=='object')return f;
   const o=Object.assign(f,{});
@@ -741,10 +756,18 @@ function sanitize(r){
   if(STAGES.some(x=>x[0]===r.lastStage))o.lastStage=r.lastStage;
   if(Array.isArray(r.seen))o.seen=[...new Set(['baby',...r.seen.map(x=>OLD_CHILD[x]||(OLD_ADULT.includes(x)?'daehak':x)).filter(x=>FORM[x])])];
   if(!o.seen.includes(o.form))o.seen.push(o.form);
+  // 앨범이 생기기 전 기록: 지금까지 본 모습은 '직접 거친 모습'으로, 만난 날과 지금 모습을 앨범 첫 장으로
+  o.seen.forEach(f=>{if(!o.seenHow[f])o.seenHow[f]='real'});
   if(r.x)Object.keys(o.x).forEach(k=>{const v=r.x[k];if(Number.isInteger(v)&&v>=0)o.x[k]=v});
   if(r.away&&typeof r.away.at==='number'&&isFinite(r.away.at))o.away={at:r.away.at,tries:Number.isInteger(r.away.tries)?r.away.tries:0,next:typeof r.away.next==='number'?r.away.next:0};
   ['runMin','runCool'].forEach(k=>{if(typeof r[k]==='number'&&isFinite(r[k])&&r[k]>=0)o[k]=r[k]});
   if(r.event&&EV[r.event.id]&&typeof r.event.at==='number')o.event={id:r.event.id,at:r.event.at};
+  if(r.life&&typeof r.life==='object')Object.keys(r.life).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort().slice(-9).forEach(k=>{const d=LIFE0(),x=r.life[k]||{};for(const f in d)if(Number.isInteger(x[f])&&x[f]>=0)d[f]=x[f];o.life[k]=d});
+  ['formSince','lifeAt'].forEach(k=>{if(typeof r[k]==='number'&&isFinite(r[k])&&r[k]>=0)o[k]=r[k]});
+  if(r.lifePend&&FORM[r.lifePend.to]&&FORM[r.lifePend.to].adult&&typeof r.lifePend.at==='number')o.lifePend={to:r.lifePend.to,at:r.lifePend.at,ok:r.lifePend.ok?1:0};
+  if(r.seenHow&&typeof r.seenHow==='object')for(const k in r.seenHow)if(FORM[k]&&(r.seenHow[k]==='real'||r.seenHow[k]==='dream'))o.seenHow[k]=r.seenHow[k];
+  if(Array.isArray(r.album))o.album=r.album.filter(a=>a&&typeof a.t==='number'&&typeof a.k==='string'&&(!a.f||FORM[a.f])).slice(-60).map(a=>({t:a.t,k:a.k.slice(0,10),f:a.f||''}));
+  if(typeof r.sleepDay==='string')o.sleepDay=r.sleepDay.slice(0,10);
   ['evDay','lastEv','giftDay','dreamDay'].forEach(k=>{if(typeof r[k]==='string')o[k]=r[k].slice(0,20)});
   if(typeof r.rainAt==='number'&&isFinite(r.rainAt))o.rainAt=r.rainAt;
   if(typeof r.perLast==='string'&&PERS[r.perLast])o.perLast=r.perLast;
@@ -762,6 +785,8 @@ function sanitize(r){
     else if(CHILD_FORMS.includes(o.form)){o.stage='child';o.stageStart=now;o.judgeAt=judgeTime(now+CHILD_MIN+Math.random()*CHILD_SPAN)}
     else{o.stage='adult';o.stageStart=now;o.judgeAt=0}
   }
+  if(o.foundAt!==null&&!o.album.length){o.album.push({t:o.foundAt,k:'found',f:'baby'});if(o.form!=='baby')o.album.push({t:o.stageStart||o.foundAt,k:o.stage==='adult'?'adult':'child',f:o.form})}
+  if(o.stage==='adult'&&!o.formSince)o.formSince=o.stageStart||Date.now();
   return o;
 }
 function load(){
@@ -835,7 +860,8 @@ function drawDev(now){
     `성체 예상: ${s.stage==='child'?FORM[adultOf()].n:'-'} · 특별고구마 호박${(s.sc.items||{}).banana||0}/꿀${(s.sc.items||{}).snack||0}/후라이${(s.sc.items||{}).fish||0} · 씻기 ${s.sc.care.wash} · 운동 ${s.sc.care.exercise} · 공부 ${s.sc.care.study} · 스트레스 방치 ${s.sc.stressEp||0}`,
     `누적 돌봄 ${Object.entries(s.cnt).map(([k,v])=>k+':'+v).join(' ')} · 특별음식 ${s.x.items} · 이벤트 ${s.x.events}`,
     `가출: ${s.away?Math.floor((Date.now()-s.away.at)/MIN)+'분째 · 찾기 '+s.away.tries+'회':'집에 있음'} · 위험 ${dur((s.runMin||0)*MIN)}/48시간${runBad()?' (진행 중)':''} · 재가출 ${s.runCool>Date.now()?dur(s.runCool-Date.now())+' 뒤':'가능'} · 누적 ${s.x.runs||0}회`,
-    `발견 ${s.seen.join(', ')}`].join('\n');
+    `최근 7일: ${(L=>`씻기${L.wash} 운동${L.exercise} 공부${L.study} 놀이${L.play} 실수${L.miss} 스트레스${L.stress} 호박${L.banana}/꿀${L.snack}/후라이${L.fish}`)(lifeSum())} → ${lifeOf()?FORM[lifeOf()].n:'변화 없음'}${s.lifePend?` · 예고: ${FORM[s.lifePend.to].n} ${new Date(s.lifePend.at).toLocaleString('ko-KR')}`:''}`,
+    `발견 ${s.seen.map(f=>f+((s.seenHow||{})[f]==='dream'?'(꿈)':'')).join(', ')}`].join('\n');
   if(!d.dataset.built){d.dataset.built='1';d.innerHTML=devUI()}
   const pre=d.querySelector('.dvtxt');if(pre.textContent!==txt)pre.textContent=txt;
   d.querySelectorAll('[data-sv]').forEach(el=>{const v=Math.round(s[el.dataset.sv]);if(el.textContent!==String(v))el.textContent=v});
@@ -851,6 +877,7 @@ function devUI(){
   return`<div class="dvtxt"></div>
 <div class="dvh">시간</div><div class="dvr"><button data-dv="t-10">◀ 10분 전으로</button><button data-dv="t+10">10분 뒤로 ▶</button><button data-dv="t+60">1시간 뒤로 ▶▶</button></div>
 <div class="dvh">진화</div><div class="dvr"><button data-dv="evo">지금 진화 (조건대로)</button><button data-dv="judge">판정 1분 뒤로</button></div>
+<div class="dvh">성체 변신 · 꿈</div><div class="dvr"><button data-dv="life">변신 판정 지금</button><button data-dv="lifego">예고된 변신 바로</button><button data-dv="kdream">어린이 꿈 바로 꾸기</button></div>
 <div class="dvh">가출</div><div class="dvr"><button data-dv="runaway">지금 가출하기</button><button data-dv="runback">혼자 돌아오기</button><button data-dv="runcool">재가출 대기 풀기</button></div>
 <div class="dvr"><select id="dvForm">${FORMS.map(opt).join('')}</select><button data-dv="form">이 모습으로 바꾸기</button></div>
 <div class="dvh">아이템</div><div class="dvr"><button data-dv="inf"></button><button data-dv="items99">전부 99개로</button></div>
@@ -881,7 +908,7 @@ function devSetForm(id){
   s.judgeAt=s.stage==='baby'?now+BABY_JUDGE:s.stage==='child'?judgeTime(now+CHILD_MIN+Math.random()*CHILD_SPAN):0;
   s.sc={bond:0,train:0,miss:0,stressEp:0,items:{banana:0,snack:0,fish:0},care:{feed:0,exercise:0,play:0,pet:0,wash:0,study:0,sleep:0}};s.nm={};
   if(!s.seen.includes(id))s.seen.push(id);
-  say(`${fullName()}(으)로 바꿨어요`,2500);flash();setAnim('evo',2600);
+  say(`${ro(fullName())} 바꿨어요`,2500);flash();setAnim('evo',2600);
 }
 const fullName=()=>`${FORM[s.form].n} ${s.name}`;
 const dur=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/DAY),hh=Math.floor(ms%DAY/HOUR),mm=Math.floor(ms%HOUR/MIN);return d?`${d}일 ${hh}시간`:hh?`${hh}시간 ${mm}분`:`${Math.max(1,mm)}분`};
@@ -890,7 +917,8 @@ function stageLine(now){
   const el=now-s.stageStart;
   if(s.stage==='baby')return`<b>아기</b> · 진화까지 ${dur(s.judgeAt-now)}${omen()?' · 전조!':''}<br><small>이번 단계 교감(쓰다듬기+놀이) ${s.sc.bond}회</small>`;
   if(s.stage==='child'){const due=now>=s.judgeAt;return`<b>어린이</b> · ${dur(el)}째${due?' · 곧 성체로 진화해요':` · 성체 판정은 24~36시간 사이${omen()?' · 전조!':''}`}<br><small>이번 단계 훈련(운동+공부) ${s.sc.train}회 · 교감 ${s.sc.bond}회</small>`}
-  return`<b>성체</b> · ${dur(el)}째<br><small>다 자랐어요! 도감에서 다른 성체 모습도 찾아보세요</small>`;
+  const fs=s.formSince||s.stageStart,lk=fs+LIFE_LOCK-now;
+  return`<b>성체</b> · 이 모습 ${dur(now-fs)}째<br><small>${s.lifePend?`변화의 조짐! ${ro(FORM[s.lifePend.to].n)} 변할 것 같아요`:lk>0?`${dur(lk)} 뒤부터 지내는 방식에 따라 모습이 바뀔 수 있어요`:'최근 일주일을 어떻게 지내느냐에 따라 모습이 바뀌어요'}</small>`;
 }
 
 // ── 시간 경과 ──
@@ -909,7 +937,7 @@ function step(mins){
   s.clean=clamp(s.clean-0.3*mins*nk*wC);
   s.happy=clamp(s.happy-(s.hunger>75||s.clean<25?0.3:0.12)*mins*nk*wJ);
   // 돌봄 실수: 아기·어린이 때 나쁜 상태를 15분 넘게 방치하면 1회 (자는 동안은 세지 않아요)
-  if(s.stage==='baby'||s.stage==='child'){
+  if(found()){
     if(!asleep()){
       // 나쁜 상태로 15분 넘게 두면 1건. 그 상태가 이어지는 동안은 더 세지 않고, 회복되면 다시 셀 수 있어요 (-1 = 이미 셈)
       const bad={hunger:s.hunger>=80,happy:s.happy<=20,clean:s.clean<=20,fatigue:s.fatigue>=85,sick:s.health<25,stress:s.stress>=70};
@@ -917,7 +945,7 @@ function step(mins){
         if(!bad[k]){s.nm[k]=0;continue}
         if(s.nm[k]===-1)continue;
         s.nm[k]=(s.nm[k]||0)+mins;
-        if(s.nm[k]>=MISS_MIN){s.nm[k]=-1;if(k==='stress')s.sc.stressEp=(s.sc.stressEp||0)+1;else{s.sc.miss=(s.sc.miss||0)+1;missNew++}}
+        if(s.nm[k]>=MISS_MIN){s.nm[k]=-1;const kid=s.stage==='baby'||s.stage==='child';if(k==='stress'){logLife('stress');if(kid)s.sc.stressEp=(s.sc.stressEp||0)+1}else{logLife('miss');if(kid){s.sc.miss=(s.sc.miss||0)+1;missNew++}}}
       }
     }
   }
@@ -927,6 +955,7 @@ function step(mins){
 function checkEvo(){
   if(!found()||asleep()||s.away)return;
   const now=Date.now();
+  if(s.stage==='adult'){checkLife();return}
   if(s.stage==='baby'&&now>=s.judgeAt){
     // 어린이 분기: 장난꾸러기 → 청학동 → 기본 순서로 따져요
     const c=s.sc.care,mi=s.sc.miss||0;
@@ -934,16 +963,72 @@ function checkEvo(){
     const prev=fullName();
     s.form=to;s.stage='child';s.stageStart=now;s.judgeAt=judgeTime(now+CHILD_MIN+Math.random()*CHILD_SPAN);
     s.sc={bond:0,train:0,miss:0,stressEp:0,items:{banana:0,snack:0,fish:0},care:{feed:0,exercise:0,play:0,pet:0,wash:0,study:0,sleep:0}};s.nm={};
-    if(!s.seen.includes(to))s.seen.push(to);
+    if(!s.seen.includes(to))s.seen.push(to);s.seenHow[to]='real';addAlbum('child',to);
     say(`${prev}가 ${fullName()}로 진화했어요!`,5000);flash();setAnim('evo',2600);
     // 어린이가 된 기념 선물
     s.items.fish=(s.items.fish||0)+1;setTimeout(()=>say('어린이가 된 기념 선물! 고구마 후라이 +1',4000),5200);
   }else if(s.stage==='child'&&now>=s.judgeAt){
     const to=adultOf(),prev=fullName();
-    s.form=to;s.stage='adult';s.stageStart=now;s.judgeAt=0;
-    if(!s.seen.includes(to))s.seen.push(to);
+    s.form=to;s.stage='adult';s.stageStart=now;s.judgeAt=0;s.formSince=now;s.lifeAt=next10(now+LIFE_LOCK);
+    if(!s.seen.includes(to))s.seen.push(to);s.seenHow[to]='real';addAlbum('adult',to);
     say(`${prev}가 드디어 ${fullName()}로 자랐어요!`,5500);flash();setAnim('evo',2600);
   }
+}
+// ── 하루 생활 기록 (성체 변신 · 어린이 꿈 판정에 써요) ──
+function logLife(k,n=1){
+  if(!found())return;const key=dayKey(Date.now());s.life=s.life||{};
+  if(!s.life[key]){s.life[key]=LIFE0();Object.keys(s.life).sort().slice(0,-9).forEach(x=>delete s.life[x])}
+  s.life[key][k]=(s.life[key][k]||0)+n;
+}
+function lifeSum(days=7,end=Date.now()){
+  const o=LIFE0();for(let i=0;i<days;i++){const d=(s.life||{})[dayKey(end-i*DAY)];if(d)for(const k in o)o[k]+=d[k]||0}return o;
+}
+// ── 성체 생활 변신: 같은 아이가 최근 7일을 어떻게 지냈는지에 따라 모습이 바뀌어요 (이전 모습으로도 돌아가요) ──
+const LIFE_LOCK=7*DAY;
+function lifeOf(L=lifeSum()){
+  if(L.banana>0&&L.snack>0&&L.fish>0&&L.banana+L.snack+L.fish>=7)return'chungu';  // 특별 고구마 3종 포함 7개
+  if(L.study>=25&&L.exercise*3<=L.study&&L.miss<=1&&L.stress===0)return'buddha';  // 차분하게 공부 25회 (운동은 공부의 1/3 이하)
+  if(L.exercise>=30)return'yagu';                                                   // 운동 30회
+  if(L.wash>=30)return'bath';                                                       // 씻기 30회
+  if(L.study>=20&&L.exercise>=10)return'daehak';                                    // 공부 20 + 운동 10
+  return null;
+}
+const next10=t=>{const d=new Date(t);if(d.getHours()>=10)d.setDate(d.getDate()+1);d.setHours(10,0,0,0);return d.getTime()};
+function addAlbum(k,f){s.album=s.album||[];s.album.push({t:Date.now(),k,f:f||s.form});if(s.album.length>60)s.album.splice(1,s.album.length-60)}
+function checkLife(){
+  if(!found()||s.stage!=='adult'||asleep()||s.away)return;
+  const now=Date.now();if(!s.formSince)s.formSince=s.stageStart||now;
+  // 예고된 변신 날: 다시 확인하고 그대로면 바뀌어요
+  if(s.lifePend&&now>=s.lifePend.at){
+    const to=s.lifePend.to;s.lifePend=null;
+    if(lifeOf()===to&&to!==s.form){
+      const prev=fullName();s.form=to;s.formSince=now;s.lifeAt=next10(now);
+      const first=!s.seen.includes(to);if(first)s.seen.push(to);s.seenHow=s.seenHow||{};if(!s.seenHow[to])s.seenHow[to]='real';
+      addAlbum('change',to);
+      say(`${jo(prev,'이','가')} ${ro(fullName())} 변했어요!${first?' (앨범에 새 모습이 생겼어요)':''}`,5500);flash();setAnim('evo',2600);
+    }
+    return;
+  }
+  if(s.lifePend||now<s.formSince+LIFE_LOCK)return;
+  if(now<(s.lifeAt||0))return;
+  s.lifeAt=next10(now);
+  const to=lifeOf();
+  if(to&&to!==s.form){s.lifePend={to,at:next10(now)};const O=OMENA[to];say(`${s.name}가 뭔가 달라질 것 같아요… "${O.def}"`,5000);setAnim('call',1500)}
+}
+// ── 어린이 모습 꿈: 성체가 된 뒤, 그날 지낸 방식에 따라 거치지 않은 어린이 모습이 되는 꿈을 꿔요 ──
+const KID_DREAM={
+  cheonghak:{ok:L=>L.miss===0&&L.study>L.exercise,hint:'오늘은 참 반듯하게 지냈어… 왠지 이상한 꿈을 꿀 것 같아',line:'부모님, 소자 문안 인사 올리옵니다',how:'의젓한 청학동'},
+  jangnan:{ok:L=>L.exercise+L.play>=5,hint:'오늘 너무 신나게 놀았어… 꿈에서도 뛰어다닐 것 같아',line:'에헤헤, 잡아 봐라~! 나 잡으면 고구마 줄게!',how:'개구쟁이 장난꾸러기'},
+  gibon:{ok:L=>L.bed>0,hint:'오늘도 무난한 하루였어… 포근한 꿈을 꿀 것 같아',line:'그냥… 오늘도 좋았어. 고구마도 좋고, 너도 좋고',how:'느긋한 그냥춘'}
+};
+const kidDreamCands=key=>{const L=Object.assign(LIFE0(),(s.life||{})[key]);return Object.keys(KID_DREAM).filter(f=>!s.seen.includes(f)&&KID_DREAM[f].ok(L))};
+function kidDreamHint(){if(s.stage!=='adult')return'';const c=kidDreamCands(dayKey(Date.now()));return c.length?` "${KID_DREAM[c[0]].hint}"`:''}
+function kidDreamWake(){
+  if(s.stage!=='adult'||!s.sleepDay)return false;
+  const c=kidDreamCands(s.sleepDay);if(!c.length||Math.random()>=.3)return false;
+  const f=pick(c),D=KID_DREAM[f];s.seen.push(f);s.seenHow=s.seenHow||{};s.seenHow[f]='dream';addAlbum('dream',f);
+  setTimeout(()=>{say(`${s.name}가 꿈속에서 ${D.how} 콩떡이가 되었대요… "${D.line}" (앨범에 '꿈에서 본 모습'으로 남았어요)`,7000);render()},4300);
+  return true;
 }
 // 성체 판정 (위에서부터 먼저 맞는 것)
 function adultOf(){
@@ -959,20 +1044,20 @@ function judgeTime(t){const d=new Date(t),h=d.getHours();if(h>=22){d.setDate(d.g
 function flash(){const fl=$('flash');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on')}
 function tick(){
   const now=Date.now();
-  if(!found()&&now>=s.boxStart+BOX_MS){s.foundAt=s.boxStart+BOX_MS;s.stage='baby';s.stageStart=s.foundAt;s.judgeAt=s.foundAt+BABY_JUDGE;say(`상자 안에서 아깽이 ${s.name}를 발견했어요!`,5000);$('intro').hidden=true;flash()}
+  if(!found()&&now>=s.boxStart+BOX_MS){s.foundAt=s.boxStart+BOX_MS;s.stage='baby';s.stageStart=s.foundAt;s.judgeAt=s.foundAt+BABY_JUDGE;s.seenHow.baby='real';s.album=[{t:s.foundAt,k:'found',f:'baby'}];say(`상자 안에서 아깽이 ${s.name}를 발견했어요!`,5000);$('intro').hidden=true;flash()}
   if(found())step((now-Math.max(s.last,s.foundAt))/MIN);
   if(missNew){const n=missNew;missNew=0;say(n>1?`내가 없는 동안 ${s.name}가 많이 서운했나 봐요… (돌봄 실수 ${n}회)`:`${s.name}가 서운해하고 있어요… (돌봄 실수)`,4500)}
   s.last=now;
   if(s.sleepUntil&&now>=s.sleepUntil){s.sleepUntil=0;
     // 자고 일어나면 꿈 얘기를 할 때가 있어요: 밤잠 50%, 낮잠 5%, 하루 한 번까지
-    {const today=new Date().toDateString(),ch=s.nightSleep?.5:.05;if(s.dreamDay!==today&&Math.random()<ch){s.dreamDay=today;setTimeout(()=>{if(startEvent(true))render()},4300)}}
+    {const today=new Date().toDateString(),ch=s.nightSleep?.5:.05;if(s.dreamDay!==today&&s.nightSleep&&kidDreamWake())s.dreamDay=today;else if(s.dreamDay!==today&&Math.random()<ch){s.dreamDay=today;setTimeout(()=>{if(startEvent(true))render()},4300)}}
     if(s.nightSleep){s.nightSleep=false;s.fatigue=0;say(vLine('morning')||'좋은 아침! 푹 잤어요',4000)}else say('잘 잤다! 개운해')}
   // 밤 10시가 되면 졸려해요. 15분 안에 재워 주지 않으면 혼자 잠들고 돌봄 실수 1회
   if(s.away&&now-s.away.at>=RUN_BACK)returnHome(false);
   if(found()&&!asleep()&&!s.away&&isNight(now)){
     if(!s.bedAsk){s.bedAsk=now;s.bedSaid=0}
     if(now-s.bedAsk>=BED_WAIT){
-      s.bedAsk=0;s.sleepUntil=nextMorning();s.nightSleep=true;anim='';
+      s.bedAsk=0;s.sleepDay=dayKey(now);s.sleepUntil=nextMorning();s.nightSleep=true;anim='';
       if(s.stage==='baby'||s.stage==='child'){s.sc.miss=(s.sc.miss||0)+1;say(`아무도 안 재워 줘서 ${s.name}가 혼자 잠들었어요… (돌봄 실수)`,5000)}
       else say(`${s.name}가 혼자 잠들었어요`,4000);
     }else if(now-(s.bedSaid||0)>3*MIN&&now>msgT&&!anim){s.bedSaid=now;setAnim('call',1500);say(vLine('bed')?(voiceId()==='baby'?vLine('bed')+' (잠 버튼으로 재워 주세요)':vLine('bed')):'졸려… 이제 자고 싶어 (잠 버튼으로 재워 주세요)',4500)}
@@ -1022,11 +1107,13 @@ function startRunaway(){
   s.away={at:now,tries:0,next:0};s.runMin=0;s.x.runs=(s.x.runs||0)+1;
   // 어린이 때 가출하면 돌봄 실수 2회로 쳐요 (성체 판정에 영향)
   if(s.stage==='child')s.sc.miss=(s.sc.miss||0)+2;
+  addAlbum('run');
   say(`${s.name}가 쪽지를 남기고 집을 나갔어요… "${runV().note}"`,6000);flash();
 }
 function returnHome(byYou,place){
   const now=Date.now();s.away=null;s.runCool=now+RUN_COOL;s.runMin=0;
   s.stress=Math.min(s.stress,50);s.happy=Math.max(s.happy,40);
+  addAlbum(byYou?'found2':'back');
   if(byYou){apply({affection:5});say(`${place}에서 ${s.name}를 찾았어요! "${runV().found}"`,6000);setAnim('pet',2000)}
   else{apply({affection:-10});say(`${s.name}가 혼자 집에 돌아왔어요… "${runV().self}"`,6000);setAnim('call',1500)}
 }
@@ -1176,11 +1263,12 @@ function act(a){
   s.cnt[a]++;lastAct=a;
   // 성격이 새로 생기거나 바뀌면 알려 줘요
   {const np=personality();if(np&&np!==s.perLast){s.perLast=np;setTimeout(()=>say(`${s.name}의 성격이 '${PERS[np]}'이 되었어요! (성격 칸을 누르면 설명을 볼 수 있어요)`,4500),3000)}}
+  logLife(a);
   if(s.stage!=='adult'){s.sc.care[a]++;if(a==='pet'||a==='play')s.sc.bond++;if(a==='exercise'||a==='study')s.sc.train++}
   const drop=rollDrop(a),line=(pr||reactLine(a))+(drop?` (${drop} 획득!)`:'');
   // 아기가 공부로 새 말을 배우면 알려 줘요
   if(a==='study'&&voiceId()==='baby'){const n=s.sc.care.study;if(n===2||n===4)setTimeout(()=>say(vp([VOICE.baby.learn[n===2?0:1]]),3500),2900)}
-  if(a==='sleep'&&isNight()){s.sleepUntil=nextMorning();s.nightSleep=true;s.bedAsk=0;say(`잘 자, ${s.name}… 아침 8시에 일어나요`+(drop?` (${drop} 획득!)`:''),3500);anim='';wx=0}
+  if(a==='sleep'&&isNight()){logLife('bed');s.sleepDay=dayKey(Date.now());s.sleepUntil=nextMorning();s.nightSleep=true;s.bedAsk=0;say(`잘 자, ${s.name}… 아침 8시에 일어나요`+(drop?` (${drop} 획득!)`:'')+kidDreamHint(),4500);anim='';wx=0}
   else if(a==='sleep'){s.sleepUntil=Date.now()+SLEEP_MS;say(line,drop?3500:2800);anim='';wx=0}
   else{say(line,drop?3500:2800);setAnim(a==='feed'?'eat:fish':a,2100)}
   checkEvo();save();render();
@@ -1194,6 +1282,7 @@ function eatItem(id){
   if(!found()||asleep()||busy()||s.away||!(s.items[id]||infItems()))return;
   if(!infItems())s.items[id]--;s.x.items++;apply(it.fx);
   if(s.stage==='child'&&s.sc.items&&id in s.sc.items)s.sc.items[id]++;
+  if(['banana','snack','fish'].includes(id))logLife(id);
   // 먹보형은 특별 음식에도 보너스
   let bon='';if(personality()==='feed'){apply(PTRAIT.feed.bonus);perFx={k:'like',until:Date.now()+2200};bon=` (${PERS.feed} 보너스!)`}
   say(it.say+bon);setAnim('eat:'+it.ic,2100);
@@ -1588,7 +1677,7 @@ function render(){
   $('btns').classList.toggle('busy',busy());
   document.querySelectorAll('[data-a]').forEach(b=>b.disabled=off);
   $('bItem').disabled=off;
-  const eb=$('evb');if(found()&&s.away){eb.hidden=false;eb.textContent=`? ${s.name} 찾으러 가기`}else if(found()&&s.event){eb.hidden=false;eb.textContent='! '+EV[s.event.id].t}else eb.hidden=true;
+  const eb=$('evb');if(found()&&s.away){eb.hidden=false;eb.textContent=`? ${s.name} 찾으러 가기`}else if(found()&&s.lifePend&&!s.lifePend.ok){eb.hidden=false;eb.textContent='✦ 변화의 조짐'}else if(found()&&s.event){eb.hidden=false;eb.textContent='! '+EV[s.event.id].t}else eb.hidden=true;
 }
 
 // ── 아이템 · 도감 ──
@@ -1608,12 +1697,21 @@ function formArt(f){
 function drawDex(){
   const kids=FORMS.filter(f=>f.child),adults=FORMS.filter(f=>f.adult),seenA=adults.filter(f=>s.seen.includes(f.id)).length;
   $('dexSum').textContent=`지금 모습: ${fullName()} · 성체 발견 ${seenA} / ${adults.length}. 진열된 모습을 누르면 설명을 볼 수 있어요.`;
-  const tro=f=>{const seen=s.seen.includes(f.id),cur=f.id===s.form;return`<button class="trophy${seen?'':' no'}${cur?' cur':''}" data-fm="${f.id}" aria-label="${seen?f.n:'미발견'}"><span class="art">${formArt(f)}</span><span class="nm">${seen?f.n:'???'}</span></button>`};
+  const tro=f=>{const seen=s.seen.includes(f.id),cur=f.id===s.form,how=(s.seenHow||{})[f.id];return`<button class="trophy${seen?'':' no'}${cur?' cur':''}" data-fm="${f.id}" aria-label="${seen?f.n+(how==='dream'?' (꿈에서 본 모습)':''):'미발견'}"><span class="art">${formArt(f)}${seen&&f.id!==s.form?`<span class="how${how==='dream'?' dream':''}">${how==='dream'?'꿈':'사진'}</span>`:''}</span><span class="nm">${seen?f.n:'???'}</span></button>`};
   const shelf=(label,list)=>`<p class="shelflabel">${label}</p><div class="shelf">${list.map(tro).join('')}</div>`;
-  $('dex').innerHTML=`<div class="shelfbox"><div class="drape"></div>${shelf('아깽이',[FORM.baby])}${shelf('어린이',kids)}${shelf('성체',adults.slice(0,3))}${shelf('',adults.slice(3))}</div><p id="dexInfo" class="small">붓다춘은 청학동만, 야구춘은 장난꾸러기만 될 수 있어요. 대학생은 누구나 될 수 있어요.</p>`;
+  $('dex').innerHTML=`<div class="shelfbox"><div class="drape"></div>${shelf('아깽이',[FORM.baby])}${shelf('어린이',kids)}${shelf('성체',adults.slice(0,3))}${shelf('',adults.slice(3))}</div><p id="dexInfo" class="small">'사진'은 ${s.name}가 직접 지나온 모습, '꿈'은 꿈속에서 만난 모습이에요. 성체가 된 뒤에도 일주일을 어떻게 지내느냐에 따라 다른 모습으로 바뀔 수 있어요.</p>${albumHTML()}`;
+}
+// 이 아이의 기록
+const ALBUM_T={found:f=>'골목 종이상자에서 아깽이를 만났어요',child:f=>`${ro(FORM[f].n)} 자랐어요`,adult:f=>`성체 ${jo(FORM[f].n,'이','가')} 되었어요`,change:f=>`${ro(FORM[f].n)} 변했어요`,dream:f=>`꿈속에서 ${jo(FORM[f].n,'이','가')} 되어 봤어요`,run:f=>'쪽지를 남기고 가출했어요',found2:f=>'골목에서 찾아 데려왔어요',back:f=>'혼자 집에 돌아왔어요',keep:f=>'지금 모습 그대로 지내기로 했어요'};
+function albumHTML(){
+  if(!found())return'';
+  const days=Math.floor((Date.now()-s.foundAt)/DAY)+1,md=t=>{const d=new Date(t);return`${d.getMonth()+1}월 ${d.getDate()}일`};
+  const list=(s.album||[]).slice().reverse().filter(a=>ALBUM_T[a.k]).map(a=>`<li><time>${md(a.t)}</time><span>${ALBUM_T[a.k](a.f||s.form)}</span></li>`).join('');
+  return`<div class="memo"><h3>${s.name}와 함께한 지 ${days}일째</h3><ol>${list||'<li>아직 기록이 없어요</li>'}</ol></div>`;
 }
 $('dex').addEventListener('click',e=>{const b=e.target.closest('[data-fm]');if(!b)return;const f=FORM[b.dataset.fm],seen=s.seen.includes(f.id);
-  $('dexInfo').innerHTML=`<b>${seen?f.n:'??? (아직 만나지 못했어요)'}</b> · ${f.id==='baby'?'시작 모습':f.child?'어린이':'성체'}<br>${f.d}`});
+  const how=(s.seenHow||{})[f.id];
+  $('dexInfo').innerHTML=`<b>${seen?f.n:'??? (아직 만나지 못했어요)'}</b> · ${f.id==='baby'?'시작 모습':f.child?'어린이':'성체'}${seen?how==='dream'?' · 💭 꿈에서 본 모습':f.id===s.form?' · 지금 모습':' · 📷 지나온 모습':''}<br>${f.d}${f.child&&!seen&&s.stage==='adult'?'<br><small>성체가 된 뒤, 이 모습답게 하루를 보내면 꿈에서 만날 수 있을지도 몰라요</small>':''}`});
 function openD(id){closeAll();$(id).classList.add('on');const b=$(id).querySelector('[data-close]');b&&b.focus()}
 function closeAll(){document.querySelectorAll('.dim').forEach(d=>d.classList.remove('on'))}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeAll);
@@ -1868,7 +1966,14 @@ function openEvent(){
   $('evC').innerHTML=e.ch.map((c,i)=>`<button class="pbtn" data-ch="${i}">${c[0]}<small>${fxText(c[1])}${c[2]?' · 보상: '+RW[c[2]]:''}</small></button>`).join('');
   openD('dEvent');
 }
-$('evb').onclick=()=>s.away?openHunt():openEvent();
+$('evb').onclick=()=>s.away?openHunt():s.lifePend&&!s.lifePend.ok?openLife():openEvent();
+function openLife(){
+  const p=s.lifePend;if(!p)return;
+  $('lifeBody').innerHTML=`<p>최근 일주일 동안 지낸 모습을 보니, <b>${s.name}</b>가 <b>${ro(FORM[p.to].n)}</b> 변할 것 같아요.</p><p class="small">${FORM[p.to].d}</p><p>변하게 두면 <b>${new Date(p.at).getMonth()+1}월 ${new Date(p.at).getDate()}일 아침 10시</b>에 바뀌어요. 그때도 생활이 그대로여야 해요.<br>유지하면 앞으로 7일 동안은 지금 모습 그대로예요.</p>`;
+  openD('dLife');
+}
+$('lifeGo').onclick=()=>{if(s.lifePend){s.lifePend.ok=1;say('좋아요, 어떤 모습이 될지 기다려 봐요',3000)}closeAll();save();render()};
+$('lifeKeep').onclick=()=>{if(s.lifePend){s.lifePend=null;s.formSince=Date.now();s.lifeAt=next10(Date.now()+LIFE_LOCK);addAlbum('keep');say(`${s.name}는 지금 모습 그대로 지내기로 했어요`,3500)}closeAll();save();render()};
 $('huntCv').addEventListener('pointerdown',huntTap);
 $('huntX').onclick=()=>{closeHunt();say('찾기를 멈췄어요… 5분 뒤에 다시 찾아봐요',3000)};
 $('evC').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(b)resolveEvent(+b.dataset.ch)});
@@ -1887,6 +1992,9 @@ $('dev').addEventListener('click',e=>{const b=e.target.closest('[data-dv]');if(!
   else if(a==='judge'&&s.judgeAt){s.judgeAt=Date.now()+MIN;say('판정을 1분 뒤로 당겼어요',2500)}
   else if(a==='evo'&&found()&&s.stage!=='adult'){s.sleepUntil=0;s.nightSleep=false;s.judgeAt=Date.now()-1;checkEvo()}
   else if(a==='form')devSetForm($('dvForm').value);
+  else if(a==='life'){if(s.stage==='adult'){s.formSince=Math.min(s.formSince||Date.now(),Date.now()-LIFE_LOCK);s.lifeAt=0;s.lifePend=null;checkLife();if(!s.lifePend)say(`지금 생활로는 바뀌지 않아요 (예상: ${lifeOf()?FORM[lifeOf()].n:'그대로'})`,3000)}}
+  else if(a==='lifego'){if(s.lifePend){s.lifePend.at=Date.now();checkLife()}}
+  else if(a==='kdream'){const c=Object.keys(KID_DREAM).filter(f=>!s.seen.includes(f));if(s.stage==='adult'&&c.length){const key=dayKey(Date.now());s.life[key]=s.life[key]||LIFE0();Object.assign(s.life[key],{miss:0,study:9,exercise:9,play:9,bed:1});s.sleepDay=key;const r=Math.random;Math.random=()=>0;kidDreamWake();Math.random=r}else say('성체이고 못 본 어린이 모습이 있어야 해요',2500)}
   else if(a==='runaway'){if(found()&&!s.away){s.sleepUntil=0;s.nightSleep=false;startRunaway()}}
   else if(a==='runback'){if(s.away)returnHome(false)}
   else if(a==='runcool'){s.runCool=0;say('바로 다시 가출할 수 있어요',2000)}
