@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612120800">
+<meta name="kt-version" content="202612120836">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -33,6 +33,7 @@ body{margin:0;background:var(--bg);background-image:linear-gradient(45deg,rgba(0
 .day svg{width:24px;height:24px;display:block}
 .lcd{position:relative;aspect-ratio:10/9;overflow:hidden;background:#000;margin:6px 3px 3px}
 .lcd>canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;object-fit:cover;z-index:1}.lcd>canvas[hidden]{display:none}
+.lcd #dreamIn{position:absolute;inset:0;z-index:7;cursor:pointer}#dreamIn[hidden]{display:none}#diCv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}#diBlack{position:absolute;inset:0;background:#0b0820;opacity:0;pointer-events:none}
 .lcd.mini-on .tag,.lcd.mini-on .evb{visibility:hidden}#mini{position:absolute;inset:0;z-index:5;touch-action:none;user-select:none;-webkit-user-select:none}#mini[hidden]{display:none}#miniSv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}#miniHud{position:absolute;left:6px;right:70px;top:6px;display:flex;gap:6px;justify-content:space-between;pointer-events:none}#miniHud span{background:#fffaf0;color:#2b2320;padding:2px 8px;font-size:14px;box-shadow:0 0 0 2px #2b2320;display:flex;align-items:center;gap:6px}#miniX{position:absolute;right:6px;top:6px;font:14px "DotGothic16",monospace;min-height:30px;padding:0 10px;border:0;background:#f2c14b;color:#2b2320;box-shadow:0 0 0 2px #2b2320;cursor:pointer}
 .pick{display:grid;gap:8px}.pick .pbtn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 12px;min-height:56px}.pick small{font-size:13px;opacity:.8;margin-top:2px}
 #hunt{position:absolute;inset:0;z-index:6;touch-action:manipulation}#hunt[hidden]{display:none}#huntCv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;cursor:pointer}#huntHud{position:absolute;left:6px;right:6px;top:6px;display:flex;justify-content:space-between;pointer-events:none}#huntHud span{background:#fffaf0;color:#2b2320;padding:2px 8px;font-size:14px;box-shadow:0 0 0 2px #2b2320}#huntMsg{position:absolute;left:10%;right:10%;bottom:46px;text-align:center;color:#fffaf0;font-size:15px;text-shadow:0 2px 0 #2b2320,2px 0 0 #2b2320,-2px 0 0 #2b2320,0 -2px 0 #2b2320;pointer-events:none;word-break:keep-all}#huntX{position:absolute;right:6px;bottom:6px;font:14px "DotGothic16",monospace;min-height:34px;padding:0 10px;border:0;background:#f2c14b;color:#2b2320;box-shadow:0 0 0 2px #2b2320;cursor:pointer}
@@ -156,6 +157,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
     <div class="hd"><span id="hdIcon"></span><h1 id="title">콩떡이 키우기</h1><div class="day"><span id="day">DAY 1</span><span id="dayIcon"></span></div></div>
     <div class="lcd pb" id="lcd">
       <canvas id="intro" width="200" height="200" hidden aria-label="골목에 놓인 종이상자"></canvas>
+      <div id="dreamIn" hidden><canvas id="diCv" width="200" height="180" aria-label="꿈속으로 들어가는 중"></canvas><div id="diBlack"></div></div>
       <div id="mini" hidden><svg id="miniSv" viewBox="0 0 200 180" shape-rendering="crispEdges" aria-label="미니게임"></svg><div id="miniHud"></div><button id="miniX">그만</button></div>
       <div id="hunt" hidden><canvas id="huntCv" width="200" height="180" aria-label="골목에서 콩떡이 찾기"></canvas><div id="huntHud"></div><div id="huntMsg"></div><button id="huntX">그만 찾기</button></div>
       <svg id="scene" viewBox="0 0 200 180" shape-rendering="crispEdges" aria-label="콩떡이의 방"><g id="lRoom"></g><g id="lShadow"></g><g id="lMove"><g id="lChar" style="transform-box:fill-box;transform-origin:50% 100%"></g><g id="lFx"></g></g></svg>
@@ -1060,7 +1062,9 @@ function kidDreamWake(){
 // ── 꿈속 하루: 꿈을 꾼 다음 날, 꿈속으로 들어가 그 어린이 모습으로 밤 10시까지 지내요 ──
 // 서로 다른 돌봄을 4가지 이상 해 주면 앨범에 '사진'으로 남아요. 이날은 생활 기록 · 진화 · 변신 판정에서 빠져요.
 const KD_NEED=4,KD_CARE=['feed','exercise','play','pet','wash','study'];
-const DREAM_IMG='data:image/png;base64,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';
+// 꿈 배경 층 (뒤 → 앞). 꿈으로 들어갈 때 연출에만 써요
+const DREAM_L={sky:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAAC0CAYAAADRuGMkAAACpklEQVR4Xu3cP2oXQRiAYXcLQSGK8R8oiCDpBQ+gjQewsbK2yglsvIOlrRfwSGJnJAkaULBRmJTjbvHWz9NM8SPNMB8vszBZHt558fcK8F+rfYFtBgQMCDQKAgoCjYKAgkCjIKAg0CgIKAg0CgIKAo2CgIJAoyCgINAoCCgINOv1q/fGX1rtg3Mwz8H668/JGA6rfXAO5jlYjh689l9NYINLOrikQ6MgoCDQKAgoCDQKAgoCjYKAgkCjIKAg0CgIKAg0CgIKAo2CwF5Bbly7fItttQ/OwTwH68/fJ2M4rPbBOZjnYHn25NibdNjgDgK+YkGjIKAg0CgIKAg0CgIKAo2CgIJAoyCgINAoCCgINAoCewU5PLg9frbaB+dgnoP17OJ0DIfVPjgH8xwsL5++96IQNriDgK9Y0CgIKAg0CgIKAo2CgIJAoyCgINAoCCgINAoCCgKNgsBeQe7fvHxJZ7UPzsE8B+u3H6djOKz2wTmY52B58/yDF4WwwR0EfMWCRkFAQaBREFAQaBQEFAQaBQEFgUZBQEGgURBQEGgUBPYK8ujw1vjZah+cg3kO1q9n52M4rPbBOZjnYHn36pMXhbDBHQR8xYJGQUBBoFEQUBBoFAQUBBoFAQWBRkFAQaBRENgryOO7B+Nnq31wDuY5WL98vxjDYbUPzsE8B8vHt5+9B4EN7iDgKxY0CgIKAo2CgIJAoyCgINAoCCgINAoCCgKNgoCCQKMgoCDQKAgoCDQKAgoCjYKAgkCjIKAg0CgIKAg0CgIKAo2CgIJAoyCgINAoCCgINAoCCgKNgoCCQKMgoCDQKAgoCDQKAgoCjYKAgkCjIKAg0CgIKAg0CgIKAo2CgIJAoyCgINAoCCgINAoCCgKNgoCCQKMgoCDQKAgoCDQKAjv+AZe9lS3a2cm2AAAAAElFTkSuQmCC',stars:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAAC0CAYAAADRuGMkAAABwklEQVR4Xu3dQXICIRAAQP//knwhP8ghH8gvcvJKyksqFcVdgYVZ6D5apbUqOwzDiJcLAAAAAAAF0vUjFTwNYvn6THcD+dFjcDgDjzAMxvZq06aU7mcrBrjdHLcv003CLu9v38stmNwcMFhtytGL1AaA8VZM11mANAvoRxUIMuwjwIYjZ5DS1z6yrGrxCVBLJAUAAAAgFv058M+Rm20AXZR2G0QjINOcXjiGOUtkPst1AgAAPKNbe2FKigAAAIygGAEAUEXfGlOwT0UzoiIAAAA0YBeX3VRjIMPpHPDA3xMbo8wgUa6jhdyG20zvEQAAYCT/REAYBiOwLr87AKZmTwcydGBMJGqka7XQHtV4GfVz5QUiHWwQ6QAAAOhiVIlvBq3KrADAFKQG1FoyNbchNr8lBzYAAABAM35jDgAAAADwS9NhuWjNfNGu5/Sc4/Qarf8LMoOwh3ECGTKNhcjTy5hBgOcsQqED0zEAAADAJBR6AAAAGtMYeC4WxhscyAZMRdQfwEwCAOwjVQMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKDcD281WukvCfJdAAAAAElFTkSuQmCC',moon:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAAC0CAYAAADRuGMkAAAB/0lEQVR4Xu3cMVLCQBQGYLCykTN4AkvPYOkdPIEt1tB6Au9g6RksPYFnwMYOZ4tldtaEUDwm2fB9M4yiGDIh//wvgbhYAAAAAAAAAAAAAAAAAPRYP33sbRwo5FAIB1SEAwbGqbI5dl/rfb7ZcFysujnKYKTvL3bDQB2O/e790BqthePKy0mkFI7t28Myf03h+Pn+jHwKaFNXc7TcHsmyzZeCqSqbI69j2SCru21T+5wRizDleBW20JEJCCHKcGxef0OWOQVN1R3TNrfxKtEghOgbr25u7w/Lb+0Ur4AQpjy1G7bQCdAghOgar+ZAQAiRG2S5etQgUOs7Bqm1dhwyq7QzrmNjVqtvFhqxCHFqgyQttYiAEKI8i/XyfP1vmeXp3pZCYsQi1LExK6k/2Tv1z2ZpEMKUY1bf2ayuJpnyyKVBCNV1PUjXEwxdI5KaJQdnzJYREMJFhSQZMxyJgHAWp4ak67gkGzsccFb1FYbpfrrCcOjW9XdnXVEYS9/Onn+ewpLWbehxMFtDO//Q7+FiDIXBvycFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIDm/AFsCoIK0FsiIAAAAABJRU5ErkJggg==',clouds:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAAC0CAYAAADRuGMkAAACp0lEQVR4Xu3bMW/TQBgG4IDYWWGtkPgTrCywMrOUEQmJiZ/AhITECAszK11YWdlBQozACL+g6AJHDmNbSX13Se6eR6qitLKdtHl932d/Xa0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAI3P/zsvzI3vJe3Nlb0emqjQUT5+dhmP/DcnrsweXqr4YOCQhHF8/nk9+WVHo1lg4Ppz9+C8sQjLO0tqw8KH/U06tvn35OflOr59cXf/syeNXyq2Byw1/Prq2bTiCYXisJhua9IaMNOKzK0cqhCQ275r4DSVWI9IVI5orq6bEcivVc+mlxGrURcKxJFitUmI1ZEkohuHIsa8WWEEaEMqrRw/vrT5/+r5+N7kf796+1W3jrgdpRBqSGzevrUOS6/Htu/fdXv4VkEaEgIQzfQk9B+TgepDwhzYblF/4kEchSOnzoFS4jt1BBMQg3XK/TyqbKd1hCP496YydhLbdlmpCMLYZpHNnd3dLfmdLtm3N3nqQsRtbQbi86GYVh+IgSqzhNff0+VhYoJbqK0hcvsO8zy43o0JQ4siDRp5aqqwgS4boIsN07EPxFWSu19jVVLnV8zAdZRUdNZmaMN2ltErF7Ybbh3LNlRdKqFJiXTQQY8ZCopGnlKIrSJAzHFNqHIM+FQtIOhuUe7p0bH9hmlWZRW5Fm/QYklxTpXP7ef7iTbcTp5RTJSA19DxxSjnFSqxchlOnUFPRq1hxwnRulHps7Dr93rb7MCJPCUVLrChtnufHsFeT/w+yyz7gaOW40pRjHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADQuV8RfALt8peQvQAAAABJRU5ErkJggg==',potato:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAAC0CAYAAADRuGMkAAAB/ElEQVR4Xu3aoU7DQBzA4UJ4DAS4JSRIBIpHQCF4BRxBIRATKMJj8BwoBJKEZA4E7wG5bhea7lay0HW72/eZJggo6/36362rKgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgSztZnvUaXZ7efrf//NPLvdexUHuF/l//lgoheLi7nv/d42oumkA4+XPnSwhxJENY0s34USSZE8hMc2J0xfHx9jV3yQ+P9xcugxBJZKLkRyBVlZwYqRCW1Q7HRMnPVgcSp0Z7YvQRR5SKpGt/Es/JtNkMWxdIWIBh8bX3GX1GsUgzltQ0iee2GUuDYLf0lyEsunhXjlGsI44gFWFz72NqbJ5iP+ZNvVWpF+C4qidIOF6dXwx+RYaYVPSn2AkSIkjdkZs/e5981q/kuo5dexE2Q7ET5C/TUKZPxY9GB3UkQx2fJ6/eTmViawP5vXsPG4k48uITk9lzkLPRycqvnDjyI5CZuKlfRSghDPuNPAmkJYTSZySmRt4EktDHNDE1yiCQDqmvvKemS4yhyUO/MghkSaloxAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACwwA+E5CEvlcRW+wAAAABJRU5ErkJggg==',back:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAAC0CAYAAADRuGMkAAADdklEQVR4Xu3cPW7UQBgG4GyUAyBRIiEhbsMhaOAIVByAiooaGlrKSIiSlgtQgZAQlAhuEDQLRhPv2Dv+PN7smudpoqyyY8/PN69nE+XsDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAY/XwwcurY7031uMY19lFf3hLN/ns+aP0YztF8vrt480pTk/q46ne+1rc5DqbMv/XCiS98W8x7Bh4/SQWWn8ySgWvYA7n0OtszvxvE6BrYKg4vn/+dXbn/q3iCD598mr7+jEusH39yi3Rjyk7VcTS7be2bz5ar7N916uZ/4t+NaebLCm9noomK6qjSpOxXao0ES36MWenqrF0+0voivjQ66zV/G++fbz6d7YYKo4xebKkXbifJDexy9VORm5OP1rsVGPj1KL9Qxg6V6R1kT+dtFxnpXFrOf/bM0jkhjvde7M0uXaYP/QBPx+cKf2K9CNtBnN2qnzRDp2L5rSfb1ZLb1Q154op89E3ND+lceuKccr1Su2n8dt8uPzZ7CPcoXNKSSlt5ooWR19tPyI7Y23bydz2u3NVkhZN/n3S4ty4L926x9kpi3WfmjGcc72u/TReTQsk6d985OAV2e1aFUdnSj8ik3Ho9oc2qZpCGZqPyKNMK934ldZXZD6GNsmd34PMVbq5mgN+zeNG/jMDB9Ymg5PU9CNNUnQyDtF+XoRTPpio+TCgS6VOdByi8ustce1uvJonyBQ1UdnpPx6UPpJeYqDWrPTBxNhZomTtY36jBRJ5nBmy9olaUv7MPbTxlDaz/2HMj6JAapSe2Wmn/zjGHydTICxvzplqrc7X2jGm+x8emaZSIDBCgYACgRgJAhIEYs6/fvmxfaevxsE62K2D87v3bm+Lw1fjYB3s1sE2QRSH4rAOynUgQRSH4hgJCQkiQT1BjGySEkSCSBAJYhFIylhSShDFo3gkiEUgQWIJsnnz4lOz/2oCa+NvscDfYkGMBAEJAjESBCQIxEgQkCAQI0FAgkCMBAEJAjESBCQIxEgQkCAQI0FAgkCMBAEJAjESBCQIxEgQkCAQI0FAgkCMBAEJAjESBCQIxFQnyOW797ErDNDePMZvntrx+w3Ix58gwgXJAgAAAABJRU5ErkJggg==',front:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAAC0CAYAAADRuGMkAAADOklEQVR4Xu3bQXLTMBQAUKfTHUsOBnu4AxwF7gB7uANnYFizhhVlHUbJqDiqZSvfSpO0780w7bS1LFn/68uiHQYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHi63r35su01up5twandljeYCuAPn14Nw/AwST5+fr2Z62DPtuAc7gM8B/M+Gdq8f/t194NlovRsC85p0xLMf38Pw4uX9W7mRMnmkqy1raXq1Esa/2Pdi+uz2W63B+8XKYBbzSVNsqatlHS9A7e25SsTfKoq8jgubcG6T5BjgrlUJkqvtnolSUuVLNW2j3MubXIjHnMMp16weozldk0wZz3aKNtKSZcPB6KVpCUxalu+/9vE/eFE7T1rLHqYcU5lkE6NIfr8a5bmZXqLPj0P2ckOhO5+bbeX+i+ZGvjcQxl/r3TMOEvjfqTPjzE3hh4i7adrWseRf7a1r7X+tNwzzdGcsi8tbU7NZesze3DMe0nS6l5blZPl7+1FKly+Jm8fx/eqHULMV6P5FbBVj5UytXHMGMbVdE0lLe9Zm5eprx/OQ7J/npEDoaXdQZK3Z5uUsa2Tcy5LhwE1kcSoWfOeNb629l61tF9e2pZMmXqPKpOj5RlN9T/Sn6zlnq3zEGmznMupQ5qUROnrV50gc0fGayZhaXIibZdBVsoTUhNZKbNxouQEWTOG1F6kP5F7nmIuspaF9yoS5ClpmZQ5xwTZ1EqZAvuYNkprKumlmpqTvPhKkDOYm5CaXkG9pp3xytujnWsgQZ6RlJjPJbB7uenVEJdPchxPgsAMCQISBGJUEFBBIEYFARUEYlQQUEEgRgUBFQRibn7+uNtd6aPnIA4e5sHub9K/f/uz+1tgHz0HcXCYB4OkkBSSol4cVBCV085hZpFUQVQQFUQFEQQqZaxSqiCSR/KoIIJABVFBBEEwCFznFEsQSJ7Qad0m7cFj/wkPT59fVgS/rAgxKgioIBCjgoAKAjEqCKggEKOCgAoCMSoIqCAQ8w+g5Elt0OyIZQAAAABJRU5ErkJggg==',spark:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAAC0CAYAAADRuGMkAAAA2ElEQVR4Xu3XsQ3AIAwEQPafjCEyABPQOqKghAIhOZHuFqB6/1MKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAjvZE5LwMHzfCEb2GkMCCcABMLiJs5oJNDRsaBOBvXG6w/eGMBgEA8lkk4E8LZzQIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD3vdHqSxHaOLqGAAAAAElFTkSuQmCC'};
+const DREAM_ORDER=['stars','moon','clouds','potato','back','front','spark'];
 const kdIn=()=>!!(s.kd&&s.kd.st==='in');
 function kidDreamOffer(f){
   s.kd={f,st:'offer',day:dayKey(Date.now())};
@@ -1072,12 +1076,50 @@ function openKid(){
   openD('dKid');
 }
 function enterDream(){
-  if(!s.kd||s.kd.st!=='offer'||asleep()||s.away||isNight())return;
+  if(!s.kd||s.kd.st!=='offer'||asleep()||s.away||isNight()||DI)return;
+  closeAll();dreamIntro(enterDreamNow);
+}
+// 꿈 입장 연출: 빈 밤하늘 → 뒤쪽 개체부터 좌우 번갈아 미끄러져 제자리로 → 완성 → 어두워졌다가 → 방(꿈속)으로 밝아져요
+let DI=null;
+const DI_STEP=450,DI_SLIDE=650,DI_HOLD=800,DI_OUT=600,DI_IN=700;
+function dreamIntro(done){
+  const imgs0={};let left=Object.keys(DREAM_L).length;
+  const start=()=>{
+    DI={t0:performance.now(),imgs:imgs0,done,raf:0,phase:'build',fired:false};
+    $('dreamIn').hidden=false;$('diBlack').style.opacity=0;$('lcd').classList.add('mini-on');
+    DI.raf=requestAnimationFrame(diLoop);
+  };
+  for(const k in DREAM_L){const im=new Image();im.onload=im.onerror=()=>{if(--left===0)start()};im.src=DREAM_L[k];imgs0[k]=im}
+}
+function diLoop(t){
+  if(!DI)return;const el=t-DI.t0,x=$('diCv').getContext('2d');x.imageSmoothingEnabled=false;
+  const buildEnd=(DREAM_ORDER.length-1)*DI_STEP+DI_SLIDE,outAt=buildEnd+DI_HOLD;
+  x.clearRect(0,0,200,180);x.drawImage(DI.imgs.sky,0,0);
+  DREAM_ORDER.forEach((k,i)=>{
+    const a=el-i*DI_STEP;if(a<=0)return;
+    const p=Math.min(1,a/DI_SLIDE),e=1-Math.pow(1-p,3),dir=i%2?1:-1;   // 짝수 번째는 왼쪽, 홀수 번째는 오른쪽에서
+    x.drawImage(DI.imgs[k],Math.round(dir*(1-e)*210),0);
+  });
+  const blk=$('diBlack');
+  if(el<outAt)blk.style.opacity=0;
+  else if(el<outAt+DI_OUT)blk.style.opacity=((el-outAt)/DI_OUT).toFixed(3);
+  else{
+    if(!DI.fired){DI.fired=true;blk.style.opacity=1;$('diCv').style.visibility='hidden';DI.done()}
+    const q=(el-outAt-DI_OUT)/DI_IN;blk.style.opacity=Math.max(0,1-q).toFixed(3);
+    if(q>=1){diClose();return}
+  }
+  DI.raf=requestAnimationFrame(diLoop);
+}
+function diClose(){if(!DI)return;cancelAnimationFrame(DI.raf);DI=null;$('dreamIn').hidden=true;$('diCv').style.visibility='';$('diBlack').style.opacity=0;$('lcd').classList.remove('mini-on')}
+// 누르면 바로 완성 단계로 건너뛰어요
+function diSkip(){if(!DI||DI.fired)return;const buildEnd=(DREAM_ORDER.length-1)*DI_STEP+DI_SLIDE;const el=performance.now()-DI.t0;if(el<buildEnd+DI_HOLD)DI.t0=performance.now()-(buildEnd+DI_HOLD)}
+function enterDreamNow(){
+  if(!s.kd||s.kd.st!=='offer')return;
   if(hopping)stopHops();hopX=0;wx=0;anim='';s.event=null;
   Object.assign(s.kd,{st:'in',prevForm:s.form,prevStage:s.stage,cares:[],at:Date.now()});
   s.dreamDays=s.dreamDays||[];if(!s.dreamDays.includes(s.kd.day))s.dreamDays.push(s.kd.day);s.dreamDays=s.dreamDays.slice(-12);
   s.form=s.kd.f;s.stage='child';
-  closeAll();flash();setAnim('evo',2200);say(`꿈속으로 들어왔어요! "${KID_DREAM[s.kd.f].line}"`,5000);save();render();
+  setAnim('evo',2200);say(`꿈속으로 들어왔어요! "${KID_DREAM[s.kd.f].line}"`,5000);save();render();
 }
 function endDream(){
   const k=s.kd;if(!k)return;s.kd=null;
@@ -1643,7 +1685,6 @@ function bgPix(v){
 }
 function panRoom(){
   const r=$('lRoom');if(!r)return;
-  if(kdIn()){r.style.transform='';return}
   let b=found()&&imgs.bg?BGC[bgZ+'|'+imgs.bg.src.length+'|'+imgs.bg.src.slice(-40)]:null;
   if(found()&&!imgs.bg)b={w:RW};
   if(!b||b==='busy'||b.w<=200){r.style.transform='';return}
@@ -1664,8 +1705,6 @@ function render(){
     if(b)setL('lRoom',`<image href="${b.src}" x="0" y="${-by}" width="${b.w}" height="${b.h}" style="image-rendering:pixelated"/>${roomLight(night,b.w,-20,220)}`);
     else setL('lRoom','');
   }else setL('lRoom',greenRoom(night));
-  // 꿈속 하루: 방 대신 꿈속 배경
-  if(kdIn())setL('lRoom',`<image href="${DREAM_IMG}" x="0" y="0" width="200" height="180" style="image-rendering:pixelated"/>`);
   // 잘 때는 콩떡이도 러그 한가운데로
   if(found()&&night&&(hopX||hopping)){stopHops();hopX=0;$('lMove').style.transform='';$('lShadow').style.transform=''}
   panRoom();
@@ -2211,6 +2250,7 @@ function openEvent(){
 }
 $('evb').onclick=()=>s.away?openHunt():s.kd&&s.kd.st==='offer'?openKid():s.lifePend&&!s.lifePend.ok?openLife():openEvent();
 $('kidGo').onclick=enterDream;
+$('dreamIn').addEventListener('click',diSkip);
 $('kidNo').onclick=()=>{if(s.kd&&s.kd.st==='offer'){s.kd=null;say('그냥 일어났어요. 그 꿈은 언젠가 또 꿀지도 몰라요',3500)}closeAll();save();render()};
 function openLife(){
   const p=s.lifePend;if(!p)return;
