@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612112038">
+<meta name="kt-version" content="202612112227">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -1616,8 +1616,12 @@ function render(){
     let ch,shd='';curSprite=im&&im.n>1?im:null;
     if(im){
       const flt=m==='sick'&&pk.key!=='m_sick'?'saturate(.4)':m==='sleep'&&pk.key!=='m_sleep'?'brightness(.75)':'none';
-      const W=Math.round(88*k/.65),H=Math.round(84*k/.65);charBox={half:W/2,top:154-H};
-      shd=`<rect x="${100-W*.4}" y="152" width="${W*.8}" height="4" fill="rgba(0,0,0,.18)"/>`;ch=spriteSVG(im,100-W/2,154-H,W,H,flt);
+      // 투명 여백을 뺀 실제 캐릭터 부분을 단계별 기본 그림과 같은 높이로 (아깽이 68 · 어린이 100 · 성체 144)
+      const bb=imgBox(im);let W,H,y;
+      if(bb){H=IMG_H[st[0]]||100;W=H*bb.w/bb.h;if(W>190){W=190;H=W*bb.h/bb.w}W=Math.round(W);H=Math.round(H);y=155-H}
+      else{W=Math.round(88*k/.65);H=Math.round(84*k/.65);y=154-H}
+      charBox={half:W/2,top:y};
+      shd=`<rect x="${100-W*.4}" y="152" width="${W*.8}" height="4" fill="rgba(0,0,0,.18)"/>`;ch=spriteSVG(im,100-W/2,y,W,H,flt,bb);
       // 이동한 방향을 바라봐요 (멈춘 뒤에도 그 방향 유지)
       const face=dir*(im.flip?-1:1);
       if(face<0)ch=`<g transform="translate(200 0) scale(-1 1)">${ch}</g>`;
@@ -1932,9 +1936,23 @@ $('edF').onchange=e=>edSet(v=>{v.fps=+e.target.value});
 $('edFlip').onchange=e=>edSet(v=>{v.flip=e.target.checked});
 $('edClose').onclick=()=>{edKey='';drawSlots()};
 $('clrImg').onclick=async()=>{imgs={};edKey='';mergeDefs();await saveImgs();$('imgMsg').textContent='이미지를 모두 지웠어요.';drawSlots();render()};
-function spriteSVG(v,x,y,W,H,filter){
+// 직접 넣은 그림의 실제 캐릭터 영역 (모든 프레임을 합친 투명하지 않은 부분). 처음 한 번 재고 기억해요
+const IMG_H={baby:68,child:100,adult:144},BOXC=new Map();
+function imgBox(v){
+  if(BOXC.has(v.src))return BOXC.get(v.src);
+  BOXC.set(v.src,null);
+  loadImage(v.src).then(im=>{
+    const c=document.createElement('canvas');c.width=v.w;c.height=v.h;const x=c.getContext('2d');x.drawImage(im,0,0,v.w,v.h);
+    const d=x.getImageData(0,0,v.w,v.h).data,fw=v.w/v.n;let x0=1e9,y0=1e9,x1=-1,y1=-1;
+    for(let yy=0;yy<v.h;yy++)for(let xx=0;xx<v.w;xx++)if(d[(yy*v.w+xx)*4+3]>110){const fx=xx%fw;if(fx<x0)x0=fx;if(fx>x1)x1=fx;if(yy<y0)y0=yy;if(yy>y1)y1=yy}
+    if(x1>=0){BOXC.set(v.src,{x:Math.floor(x0),y:y0,w:Math.ceil(x1+1-Math.floor(x0)),h:y1+1-y0});render()}
+  }).catch(()=>{});
+  return null;
+}
+function spriteSVG(v,x,y,W,H,filter,bb){
   const fw=v.w/v.n,f=v.n<2?0:Math.floor(Date.now()/(1000/v.fps))%v.n;
-  return`<svg x="${x}" y="${y}" width="${W}" height="${H}" viewBox="${f*fw} 0 ${fw} ${v.h}" preserveAspectRatio="xMidYMax meet" style="filter:${filter}"><image href="${v.src}" width="${v.w}" height="${v.h}" style="image-rendering:pixelated"/></svg>`;
+  const vb=bb?`${f*fw+bb.x} ${bb.y} ${bb.w} ${bb.h}`:`${f*fw} 0 ${fw} ${v.h}`;
+  return`<svg x="${x}" y="${y}" width="${W}" height="${H}" viewBox="${vb}" preserveAspectRatio="xMidYMax meet" style="filter:${filter}"><image href="${v.src}" width="${v.w}" height="${v.h}" style="image-rendering:pixelated"/></svg>`;
 }
 function spriteLoop(){if(curSprite&&!document.hidden)render();setTimeout(spriteLoop,curSprite?1000/curSprite.fps:300)}
 
