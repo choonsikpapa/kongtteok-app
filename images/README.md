@@ -41,39 +41,11 @@
 
 | 파일 이름 | 칸 |
 |---|---|
-| `g_baby.png` | 아기 |
+| `g_baby.png` | 아깽이 |
 | `g_child.png` | 어린이 |
 | `g_adult.png` | 성체 |
 
 **진화 형태 (성장 단계 대신 쓰여요)**
-
-| 파일 이름 | 칸 |
-|---|---|
-| `f_cheonghak.png` | 청학동 |
-| `f_gibon.png` | 기본 |
-| `f_jangnan.png` | 장난꾸러기 |
-| `f_glutton.png` | 먹보 |
-| `f_fit.png` | 헬스 |
-| `f_smart.png` | 똑똑 |
-| `f_sleepy.png` | 잠꾸러기 |
-| `f_insa.png` | 인싸 |
-| `f_neat.png` | 깔끔 |
-| `f_wild.png` | 야생 |
-| `f_artist.png` | 예술가 |
-| `f_grumpy.png` | 까칠 |
-| `f_gourmet.png` | 미식가 |
-| `f_chatter.png` | 수다쟁이 |
-| `f_explorer.png` | 탐험가 |
-| `f_chef.png` | 요리사 |
-| `f_dreamer.png` | 꿈나라 |
-| `f_spoiled.png` | 응석쟁이 |
-| `f_zen.png` | 명상가 |
-| `f_idol.png` | 아이돌 |
-| `f_athlete.png` | 운동선수 |
-| `f_doctor.png` | 박사 |
-| `f_perfect.png` | 완벽 |
-
-**진화 형태**
 
 | 파일 이름 | 칸 |
 |---|---|
