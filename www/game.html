@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612112238">
+<meta name="kt-version" content="202612112248">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -33,6 +33,8 @@ body{margin:0;background:var(--bg);background-image:linear-gradient(45deg,rgba(0
 .day svg{width:24px;height:24px;display:block}
 .lcd{position:relative;aspect-ratio:10/9;overflow:hidden;background:#000;margin:6px 3px 3px}
 .lcd>canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;object-fit:cover;z-index:1}.lcd>canvas[hidden]{display:none}
+.lcd.mini-on .tag,.lcd.mini-on .evb{visibility:hidden}#mini{position:absolute;inset:0;z-index:5;touch-action:none;user-select:none;-webkit-user-select:none}#mini[hidden]{display:none}#miniSv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}#miniHud{position:absolute;left:6px;right:70px;top:6px;display:flex;gap:6px;justify-content:space-between;pointer-events:none}#miniHud span{background:#fffaf0;color:#2b2320;padding:2px 8px;font-size:14px;box-shadow:0 0 0 2px #2b2320;display:flex;align-items:center;gap:6px}#miniHud .bar{display:inline-block;width:70px;height:10px;background:#e8dcc4;box-shadow:0 0 0 2px #2b2320}#miniHud .bar b{display:block;height:100%;background:#f29a9a}#miniX{position:absolute;right:6px;top:6px;font:14px "DotGothic16",monospace;min-height:30px;padding:0 10px;border:0;background:#f2c14b;color:#2b2320;box-shadow:0 0 0 2px #2b2320;cursor:pointer}
+.pick{display:grid;gap:8px}.pick .pbtn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 12px;min-height:56px}.pick small{font-size:13px;opacity:.8;margin-top:2px}
 #hunt{position:absolute;inset:0;z-index:6;touch-action:manipulation}#hunt[hidden]{display:none}#huntCv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;cursor:pointer}#huntHud{position:absolute;left:6px;right:6px;top:6px;display:flex;justify-content:space-between;pointer-events:none}#huntHud span{background:#fffaf0;color:#2b2320;padding:2px 8px;font-size:14px;box-shadow:0 0 0 2px #2b2320}#huntMsg{position:absolute;left:10%;right:10%;bottom:46px;text-align:center;color:#fffaf0;font-size:15px;text-shadow:0 2px 0 #2b2320,2px 0 0 #2b2320,-2px 0 0 #2b2320,0 -2px 0 #2b2320;pointer-events:none;word-break:keep-all}#huntX{position:absolute;right:6px;bottom:6px;font:14px "DotGothic16",monospace;min-height:34px;padding:0 10px;border:0;background:#f2c14b;color:#2b2320;box-shadow:0 0 0 2px #2b2320;cursor:pointer}
 .lcd>svg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .tag{position:absolute;top:8px;z-index:2;font-size:13px;padding:2px 8px;background:#fffaf0;color:#2b2320;box-shadow:0 -2px 0 0 #2b2320,0 2px 0 0 #2b2320,-2px 0 0 0 #2b2320,2px 0 0 0 #2b2320;white-space:nowrap}
@@ -153,6 +155,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
     <div class="hd"><span id="hdIcon"></span><h1 id="title">콩떡이 키우기</h1><div class="day"><span id="day">DAY 1</span><span id="dayIcon"></span></div></div>
     <div class="lcd pb" id="lcd">
       <canvas id="intro" width="200" height="200" hidden aria-label="골목에 놓인 종이상자"></canvas>
+      <div id="mini" hidden><svg id="miniSv" viewBox="0 0 200 180" aria-label="미니게임"></svg><div id="miniHud"></div><button id="miniX">그만</button></div>
       <div id="hunt" hidden><canvas id="huntCv" width="200" height="180" aria-label="골목에서 콩떡이 찾기"></canvas><div id="huntHud"></div><div id="huntMsg"></div><button id="huntX">그만 찾기</button></div>
       <svg id="scene" viewBox="0 0 200 180" shape-rendering="crispEdges" aria-label="콩떡이의 방"><g id="lRoom"></g><g id="lShadow"></g><g id="lMove"><g id="lChar" style="transform-box:fill-box;transform-origin:50% 100%"></g><g id="lFx"></g></g></svg>
       <div class="tag" id="tagL"></div><div class="tag" id="tagR"></div>
@@ -200,6 +203,16 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
   <p id="evD"></p>
   <div id="evC" class="evc"></div>
   <p class="small">이벤트는 플레이 중이나 다시 들어왔을 때 하루 최대 4번 생기고, 3시간 안에 확인하지 않으면 지나가요.</p>
+</div></div>
+
+<div class="dim" id="dPlay"><div class="sheet">
+  <div class="top"><h2>어떻게 놀아 줄까요?</h2><button class="pbtn" data-close>닫기</button></div>
+  <div id="playPick" class="pick">
+    <button class="pbtn" data-pg="plain"><b>그냥 놀기</b><small>털뭉치를 흔들어 줘요</small></button>
+    <button class="pbtn" data-pg="snatch"><b>낚아채기</b><small>눈이 반짝하는 순간 눌러요 · 5번 중 3번 잡으면 성공</small></button>
+    <button class="pbtn" data-pg="tease"><b>달래기</b><small>털뭉치를 끌어서 애태워요 · 신남을 채운 뒤 잡혀 주기</small></button>
+  </div>
+  <p class="small">게임에 성공하면 행복과 애정이 더 올라요. 어떤 걸 골라도 놀이 1회로 세요.</p>
 </div></div>
 
 <div class="dim" id="dLife"><div class="sheet">
@@ -1721,7 +1734,158 @@ function closeAll(){document.querySelectorAll('.dim').forEach(d=>d.classList.rem
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeAll);
 document.querySelectorAll('.dim').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)closeAll()}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
-$('btns').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a)});
+$('btns').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='play'){if(found()&&!asleep()&&!busy()&&!s.away)openD('dPlay');return}
+  if(a==='wash'){startRub();return}
+  act(a)});
+// ── 놀이 미니게임 (낚아채기 · 달래기) · 문질러 씻기 ──
+// 방 화면 위에 투명한 층(#mini)을 올리고, 털뭉치와 거품만 그 위에 그려요. 콩떡이는 방의 콩떡이가 그대로 반응해요.
+let G=null;
+const miniSv=()=>$('miniSv');
+function miniPt(e){const r=miniSv().getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*200,y:(e.clientY-r.top)/r.height*180}}
+const chC=()=>({x:100+hopX,top:charBox.top,half:charBox.half,head:charBox.top+Math.min(26,(155-charBox.top)*.3)});
+function chPose(t){const c=$('lChar');c.style.transformOrigin='50% 100%';c.style.transform=t||''}
+// 털뭉치 도트 그림 (손잡이 아래 끝이 30,61 · 털뭉치 가운데가 33,17)
+const teaserImg=o=>pixR(vTeaser(30,15,o),0,0,60,75);
+function teaserAt(x,y,rot=0,o=0){return`<g transform="translate(${(x-33).toFixed(1)} ${(y-17).toFixed(1)}) rotate(${rot} 30 61)">${teaserImg(o)}</g>`}
+function miniOpen(type,hud){
+  if(!found()||asleep()||busy()||s.away)return false;
+  if(hopping){stopHops();$('lMove').style.transform=`translate(${hopX}px,0px)`;$('lShadow').style.transform=`translate(${hopX}px,0px)`}
+  wx=0;anim='mini';animEnd=Date.now()+10*MIN;clearTimeout(animT);render();
+  G={type,t0:performance.now(),last:performance.now(),raf:0,end:0};
+  $('mini').hidden=false;$('lcd').classList.add('mini-on');$('miniHud').innerHTML=hud||'';miniSv().innerHTML='';
+  return true;
+}
+function miniClose(){
+  if(!G)return;cancelAnimationFrame(G.raf);G=null;$('mini').hidden=true;$('lcd').classList.remove('mini-on');miniSv().innerHTML='';chPose('');
+  anim='';animEnd=0;render();
+}
+// 놀이로 마무리: 평소 놀이 효과 + 성공하면 보너스
+function miniPlayEnd(win,line){
+  miniClose();act('play');
+  if(win){apply({happy:8,affection:2});s.x.playWin=(s.x.playWin||0)+1}
+  say(line+(win?' (행복 +8 · 애정 +2 보너스!)':''),3500);save();render();
+}
+// ── 1. 낚아채기: 털뭉치를 흔들다 콩떡이 눈이 반짝하는 순간 누르면 덥석! 5번 중 3번 ──
+const SN_WIN=[560,500,450,420,400];
+function startSnatch(){
+  if(!miniOpen('snatch'))return;
+  Object.assign(G,{round:0,hits:0,phase:'sway',ph0:performance.now(),swayMs:1200+Math.random()*1600,msg:''});
+  say('털뭉치를 살랑살랑… 콩떡이 눈이 반짝하는 순간 화면을 눌러요!',3000);snHud();
+  G.raf=requestAnimationFrame(snLoop);
+}
+function snHud(){if(G)$('miniHud').innerHTML=`<span>낚아채기 ${G.round+1>5?5:G.round+1}/5 · 잡은 횟수 ${'●'.repeat(G.hits)}${'○'.repeat(Math.max(0,3-G.hits))}</span>`}
+function snNext(t,res){
+  G.phase='res';G.ph0=t;G.res=res;
+  if(res==='hit'){G.hits++;chPose(`translate(${G.tx>chC().x?10:-10}px,-14px) scale(.96,1.06)`);say(`덥석! 잡았다! (${G.hits})`,1100)}
+  else if(res==='early'){chPose('');say('헛손질! 아직 반짝이지 않았어요',1200)}
+  else{chPose('');say('휙! 털뭉치가 도망갔어요',1100)}
+  snHud();
+}
+function snLoop(t){
+  if(!G||G.type!=='snatch')return;
+  const c=chC(),el=t-G.ph0;let tx,ty,rot,o=Math.floor(t/160)%2,extra='';
+  if(G.phase==='sway'){
+    tx=c.x+Math.sin(t/260)*44;ty=c.head-26+Math.cos(t/190)*6;rot=Math.sin(t/260)*14;
+    chPose(`translateX(${Math.sin(t/260)*3}px)`);
+    if(el>=G.swayMs){G.phase='cue';G.ph0=t;G.cx0=tx}
+  }else if(G.phase==='cue'){
+    tx=G.cx0;ty=c.head-14;rot=0;
+    chPose('scale(1.07,.9)');
+    extra=`<path d="M${c.x+c.half-6} ${c.top-12}l2.5 5.5 5.5 2.5-5.5 2.5-2.5 5.5-2.5-5.5-5.5-2.5 5.5-2.5z" fill="#fff3a0" stroke="#4a3a33" stroke-width="1.6"/>`;
+    if(el>=SN_WIN[Math.min(G.round,4)])snNext(t,'miss');
+  }else{
+    const flee=G.res!=='hit';tx=(G.cx0||c.x)+(flee?el*.12:0);ty=c.head-(flee?14+el*.05:4);rot=flee?el*.2:Math.sin(t/40)*10;
+    if(el>900){
+      G.round++;chPose('');
+      if(G.round>=5){const w=G.hits>=3;miniPlayEnd(w,w?`털뭉치 사냥 성공! 5번 중 ${G.hits}번 잡았어요`:`아쉬워요… 5번 중 ${G.hits}번 잡았어요`);return}
+      G.phase='sway';G.ph0=t;G.swayMs=1000+Math.random()*1800;snHud();
+    }
+  }
+  G.tx=tx;miniSv().innerHTML=teaserAt(tx,ty,rot,o)+extra;
+  G.raf=requestAnimationFrame(snLoop);
+}
+function snTap(){
+  if(!G||G.type!=='snatch')return;const t=performance.now();
+  if(G.phase==='cue')snNext(t,'hit');else if(G.phase==='sway'){G.cx0=G.tx;snNext(t,'early')}
+}
+// ── 2. 달래기: 털뭉치를 끌어서 애태워요. 신남이 꽉 차면 잡혀 주기. 너무 일찍 잡히거나 오래 멀리 두면 삐쳐요 ──
+const TEASE_SPD={jangnan:1.5,cheonghak:.8,buddha:.5,yagu:1.3,chungu:1,bath:1,daehak:.9,baby:1.2};
+function startTease(){
+  if(!miniOpen('tease'))return;
+  const c=chC();Object.assign(G,{tx:c.x+60,ty:c.head-30,px:c.x+60,py:c.head-30,gauge:0,sulk:0,close:0,full:false,spd:TEASE_SPD[voiceId()]||(s.stage==='baby'?1.2:1)});
+  say(voiceId()==='buddha'?'"허허, 쫓지 않겠노라…" 털뭉치를 끌어서 살살 애태워 봐요':'털뭉치를 끌어서 콩떡이 코앞에서 살랑살랑! 잡히기 직전에 빼요',3500);
+  G.raf=requestAnimationFrame(tzLoop);
+}
+function tzLoop(t){
+  if(!G||G.type!=='tease')return;
+  const dt=Math.min(60,t-G.last);G.last=t;const c=chC(),el=t-G.t0;
+  const hx=c.x,hy=c.head,d=Math.hypot(G.tx-hx,G.ty-hy),mv=Math.hypot(G.tx-G.px,G.ty-G.py);G.px=G.tx;G.py=G.ty;
+  if(d<24){G.close+=dt}else G.close=0;
+  if(G.close>450){
+    if(G.full){miniPlayEnd(true,'덥석! 실컷 애태운 털뭉치를 드디어 잡았어요');return}
+    G.gauge=Math.max(0,G.gauge-35);G.close=0;G.tx+=G.tx>hx?40:-40;G.ty-=20;say('앗, 너무 빨리 잡혀 줬어요! 조금 더 애태워 봐요',1600);
+  }
+  if(!G.full){
+    if(d>=24&&d<64){G.gauge+=dt*(mv>.25?1:.25)*G.spd*100/6000;G.sulk=Math.max(0,G.sulk-dt*2)}
+    else if(d>=64){G.sulk+=dt;G.gauge=Math.max(0,G.gauge-dt*.004)}
+    if(G.gauge>=100){G.gauge=100;G.full=true;say('신남 최고! 이제 털뭉치를 콩떡이에게 가져가 잡혀 줘요',2500)}
+  }
+  if(G.sulk>4500){miniPlayEnd(false,'흥… 안 놀아 줘서 삐졌어요');return}
+  if(el>25000){miniPlayEnd(false,'지쳐서 그만 놀래… 다음엔 꼭 잡게 해 줘');return}
+  // 콩떡이 반응: 털뭉치 쪽으로 몸을 기울이고, 신날수록 웅크려요
+  const lean=Math.max(-8,Math.min(8,(G.tx-hx)*.08)),cr=G.gauge>60||G.full?.06:0;
+  chPose(`translateX(${lean}px) scale(${1+cr},${1-cr})`);
+  $('miniHud').innerHTML=`<span>신남 <i class="bar"><b style="width:${G.gauge}%"></b></i></span><span>${G.sulk>2500?'삐치기 직전!':G.sulk>1200?'심심해…':Math.ceil((25000-el)/1000)+'초'}</span>`;
+  const o=Math.floor(t/140)%2;
+  miniSv().innerHTML=teaserAt(G.tx,G.ty,(G.tx-hx)*-.15,o)+(G.full?`<path d="M${c.x-c.half+2} ${c.top-6}l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2z" fill="#fff3a0" stroke="#4a3a33" stroke-width="1.4"/>`:'');
+  G.raf=requestAnimationFrame(tzLoop);
+}
+// ── 3. 문질러 씻기: 콩떡이 몸 위를 문지르면 거품이 생기고, 충분히 비비면 씻기 완료 ──
+const RUB_NEED=8,RUB_LEN=60;
+function startRub(){
+  if(!miniOpen('rub'))return;
+  Object.assign(G,{len:0,n:0,bub:[],prev:null,down:false});
+  say('콩떡이 몸을 문질문질! 거품을 내서 씻겨 주세요',3000);rubHud();
+  G.raf=requestAnimationFrame(rubLoop);
+}
+function rubHud(){if(G)$('miniHud').innerHTML=`<span>뽀득뽀득 ${G.n}/${RUB_NEED}</span>`}
+function rubMove(p){
+  const c=chC(),on=Math.abs(p.x-c.x)<=c.half+4&&p.y>=c.top-4&&p.y<=158;
+  if(G.prev&&on){
+    const dl=Math.hypot(p.x-G.prev.x,p.y-G.prev.y);G.len+=dl;G.acc=(G.acc||0)+dl;
+    if(G.acc>=5){G.acc=0;G.bub.push({x:p.x+(Math.random()-.5)*6,y:p.y+(Math.random()-.5)*6,r:2.5+Math.random()*4,t:performance.now()});if(G.bub.length>70)G.bub.shift()}
+    const n=Math.min(RUB_NEED,Math.floor(G.len/RUB_LEN));
+    if(n!==G.n){G.n=n;rubHud();chPose(`translateX(${n%2?2:-2}px)`);if(n>=RUB_NEED){G.doneAt=performance.now();say('뽀득뽀득 깨끗해졌어요!',1500)}}
+  }
+  G.prev=on?p:null;
+}
+function rubLoop(t){
+  if(!G||G.type!=='rub')return;
+  if(G.doneAt&&t-G.doneAt>700){miniClose();act('wash');return}
+  const pop=G.doneAt?(t-G.doneAt)/700:0;
+  miniSv().innerHTML=G.bub.map(b=>{const age=(t-b.t)/1000,r=b.r*(1+Math.min(.3,age*.1))*(1+pop*.6);if(pop>=1)return'';return`<circle cx="${b.x.toFixed(1)}" cy="${(b.y-age*1.5).toFixed(1)}" r="${r.toFixed(1)}" fill="rgba(255,255,255,${(.85-pop*.8).toFixed(2)})" stroke="rgba(150,190,230,${(.9-pop*.8).toFixed(2)})" stroke-width="1"/><circle cx="${(b.x-r*.35).toFixed(1)}" cy="${(b.y-age*1.5-r*.35).toFixed(1)}" r="${(r*.25).toFixed(1)}" fill="#fff"/>`}).join('');
+  G.raf=requestAnimationFrame(rubLoop);
+}
+// 입력
+$('mini').addEventListener('pointerdown',e=>{
+  if(!G||e.target.closest('#miniX'))return;e.preventDefault();
+  try{$('mini').setPointerCapture(e.pointerId)}catch(_){}
+  const p=miniPt(e);
+  if(G.type==='snatch')snTap();
+  else if(G.type==='tease'){G.drag=true;G.tx=p.x;G.ty=p.y}
+  else if(G.type==='rub'){G.down=true;G.prev=null;rubMove(p)}
+});
+$('mini').addEventListener('pointermove',e=>{
+  if(!G)return;const p=miniPt(e);
+  if(G.type==='tease'&&(G.drag||e.pointerType==='mouse')){G.tx=Math.max(4,Math.min(196,p.x));G.ty=Math.max(4,Math.min(160,p.y))}
+  else if(G.type==='rub'&&G.down)rubMove(p);
+});
+['pointerup','pointercancel'].forEach(k=>$('mini').addEventListener(k,()=>{if(!G)return;G.drag=false;G.down=false;G.prev=null}));
+$('miniX').onclick=()=>{if(!G)return;const ty=G.type;miniClose();say(ty==='rub'?'씻기를 그만뒀어요':'놀이를 그만뒀어요',2000)};
+// 놀이 고르기
+$('playPick').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;closeAll();const g=b.dataset.pg;if(g==='plain')act('play');else if(g==='snatch')startSnatch();else startTease()});
+
 $('bItem').onclick=()=>{drawItems();openD('dItem')};
 $('bDex').onclick=()=>{drawDex();openD('dDex')};
 $('perBox').onclick=()=>{
