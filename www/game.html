@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612111107">
+<meta name="kt-version" content="202612111112">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -562,6 +562,28 @@ const PIDLE={
   cheonghak:{feed:'소자, 고구마가 자꾸 생각나옵니다',exercise:'몸을 움직이니 글도 잘 읽히옵니다',play:'부모님, 잠시 놀아도 되겠사옵니까?',pet:'부모님 곁이 제일 따뜻하옵니다',wash:'몸가짐을 단정히 하였사옵니다',study:'소자, 오늘은 사자소학을 떼겠사옵니다',sleep:'서두르지 않는 것도 도리이옵니다'},
   jangnan:{feed:'간식 어디 숨겼어? 다 알아~',exercise:'달리기 한 판 하자! 내가 이기지만~',play:'히히, 오늘은 무슨 장난 칠까?',pet:'…쓰다듬어 줘도 돼. 딱 한 번만!',wash:'흙장난해도 씻으면 되지롱',study:'사실 나 책 좀 읽는다? 비밀이야',sleep:'하암… 오늘은 좀 뒹굴래'}
 };
+// 성체 말투별 성격 반응 (좋아하는 행동 · 싫어하는 행동 · 가만히 있을 때)
+Object.assign(PLIKE,{
+  daehak:['이거 할 때가 제일 행복해… 과제 잊었다!','역시 이게 내 힐링이지!'],
+  buddha:['이것이 바로 마음의 평안이니라','허허, 이리 기쁠 수가 있구나'],
+  chungu:['이거 고구마만큼 좋아!','최고야! 군고구마 먹을 때 기분이야!'],
+  yagu:['나이스 플레이! 이게 최고지!','이거 하면 홈런 칠 맛 난다!'],
+  bath:['아~ 이거지, 온몸이 노곤노곤해','목욕 다음으로 좋아!']
+});
+Object.assign(PDIS,{
+  daehak:{feed:'배고파서 운동은 무리야… 학식부터',exercise:'공부는 수업 시간에 충분히 했어…',play:'씻는 건 내일 할래… 진짜로',wash:'아, 방금 빤 옷인데…',study:'운동? 과제할 체력도 없는데…',sleep:'운동은 다음 학기부터…'},
+  buddha:{feed:'공양 전이라 몸이 움직이지 않는구나…',exercise:'앉아만 있으니 몸이 굳는구나…',play:'씻는 것은 조금 미뤄도 되지 않겠느냐…',wash:'가사가 더러워지는구나… 허허',study:'몸을 쓰는 수행은 서툴구나…',sleep:'고요히 쉬고 싶구나… 움직임은 다음에 하겠노라'},
+  chungu:{feed:'배고파서 못 뛰어… 고구마부터!',exercise:'책보다 고구마 캐러 가고 싶어…',play:'씻으면 고구마 냄새 빠지잖아…',wash:'흙 묻으면 고구마처럼 보이잖아…',study:'뛰는 것보다 고구마 공부가 좋은데…',sleep:'구운 고구마처럼 늘어져 있고 싶어…'},
+  yagu:{feed:'배고파서 1루까지도 못 뛰겠다…',exercise:'이론 공부는 감독님이 하는 거야!',play:'경기 끝나고 씻을게!',wash:'유니폼 흙 묻는 게 멋인데…',study:'오늘은 벤치에서 전력 분석할래…',sleep:'오늘은 휴식일이야… 연습은 내일!'},
+  bath:{feed:'배고파서 운동은 못 하겠어… 목욕탕 계란 줘',exercise:'공부보다 땀 빼는 게 좋은데…',play:'씻는 건 좋은데 오늘은 좀 귀찮아…',wash:'방금 씻었는데 또 더러워지잖아!',study:'뛰면 땀 나서 또 씻어야 하잖아…',sleep:'뜨끈하게 누워 있고 싶어…'}
+});
+Object.assign(PIDLE,{
+  daehak:{feed:'야식 시킬까… 고구마로',exercise:'헬스장 등록만 해 뒀어',play:'동아리방 가서 놀까?',pet:'너랑 있으면 시험 걱정이 사라져',wash:'시험 기간에도 씻는 건 챙겨',study:'도서관 자리 또 맡아 놨어',sleep:'공강 시간엔 낮잠이 최고야'},
+  buddha:{feed:'공양 시간이 기다려지는구나',exercise:'포행을 다녀오고 싶구나',play:'놀이에도 깨달음이 있느니라',pet:'그대 곁이 곧 극락이니라',wash:'몸을 씻듯 마음도 씻어야 하느니라',study:'경전 한 구절을 더 읽고 싶구나',sleep:'쉬는 것 또한 수행이니라'},
+  chungu:{feed:'고구마 몇 개 남았지? 세어 봐야지',exercise:'고구마 밭까지 달리기 시합할래?',play:'고구마 굴리기 놀이 하자!',pet:'쓰다듬어 주면 고구마처럼 달달해져',wash:'씻고 나면 고구마처럼 반짝반짝!',study:'고구마 품종 공부하는 중이야',sleep:'고구마 이불 덮고 자고 싶다'},
+  yagu:{feed:'경기 전엔 든든하게 먹어야지',exercise:'스윙 연습 백 번 더!',play:'캐치볼 할 사람?',pet:'팬 서비스는 언제든 환영이야',wash:'경기 끝나면 꼭 씻어',study:'상대 투수 영상 분석 중',sleep:'휴식도 훈련의 일부야'},
+  bath:{feed:'목욕하고 먹을 간식 생각 중',exercise:'운동하고 씻는 맛이 최고야',play:'물놀이 하자!',pet:'뽀송할 때 안아 줘',wash:'오늘의 입욕제 골랐어!',study:'온천 지도 공부하는 중',sleep:'반신욕 하고 푹 자고 싶다'}
+});
 let perFx={k:'',until:0};
 // 행동 뒤 성격 보너스·디메리트를 적용하고, 그에 맞는 반응을 돌려줘요 (없으면 '')
 function persReact(a){
