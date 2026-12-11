@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612120054">
+<meta name="kt-version" content="202612120101">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -1630,11 +1630,21 @@ function render(){
     if(im){
       const flt=m==='sick'&&pk.key!=='m_sick'?'saturate(.4)':m==='sleep'&&pk.key!=='m_sleep'?'brightness(.75)':'none';
       // 투명 여백을 뺀 실제 캐릭터 부분을 단계별 기본 그림과 같은 높이로 (모든 단계 85로 통일)
-      const bb=imgBox(im);let W,H,y;
-      if(bb){H=IMG_H[st[0]]||100;W=H*bb.w/bb.h;if(W>190){W=190;H=W*bb.h/bb.w}W=Math.round(W);H=Math.round(H);y=155-H}
-      else{W=Math.round(88*k/.65);H=Math.round(84*k/.65);y=154-H}
-      charBox={half:W/2,top:y};
-      shd=`<rect x="${100-W*.4}" y="152" width="${W*.8}" height="4" fill="rgba(0,0,0,.18)"/>`;ch=spriteSVG(im,100-W/2,y,W,H,flt,bb);
+      // 지금 모습의 기준 그림 하나로 크기를 정하고, 그 그림에서 만든 동작(먹기·뛰기 등)은 같은 크기·같은 발 위치로 그려요
+      const TH=IMG_H[st[0]]||85,ref=refImg(),rb=ref&&imgBox(ref),fw=im.w/im.n;
+      let lay=null;
+      if(rb&&ref.w/ref.n===fw&&ref.h===im.h){
+        let sc=TH/rb.h;if(rb.w*sc>190)sc=190/rb.w;
+        lay={x:100-(rb.x+rb.w/2)*sc,y:155-(rb.y+rb.h)*sc,W:fw*sc,H:im.h*sc,bw:rb.w*sc,bh:rb.h*sc,bb:null};
+      }else{
+        const bb=imgBox(im);
+        if(bb){let H=TH,W=H*bb.w/bb.h;if(W>190){W=190;H=W*bb.h/bb.w}lay={x:100-W/2,y:155-H,W,H,bw:W,bh:H,bb}}
+      }
+      // 크기를 재는 동안에는 바로 전 크기를 그대로 써요 (깜빡임 방지)
+      if(lay)lastLay=lay;else lay=lastLay||{x:100-42,y:155-85,W:85,H:85,bw:85,bh:85,bb:null};
+      charBox={half:lay.bw/2,top:155-lay.bh};
+      shd=`<rect x="${Math.round(100-lay.bw*.4)}" y="152" width="${Math.round(lay.bw*.8)}" height="4" fill="rgba(0,0,0,.18)"/>`;
+      ch=spriteSVG(im,+lay.x.toFixed(2),+lay.y.toFixed(2),+lay.W.toFixed(2),+lay.H.toFixed(2),flt,lay.bb);
       // 이동한 방향을 바라봐요 (멈춘 뒤에도 그 방향 유지)
       const face=dir*(im.flip?-1:1);
       if(face<0)ch=`<g transform="translate(200 0) scale(-1 1)">${ch}</g>`;
@@ -2089,7 +2099,9 @@ $('edFlip').onchange=e=>edSet(v=>{v.flip=e.target.checked});
 $('edClose').onclick=()=>{edKey='';drawSlots()};
 $('clrImg').onclick=async()=>{imgs={};edKey='';mergeDefs();await saveImgs();$('imgMsg').textContent='이미지를 모두 지웠어요.';drawSlots();render()};
 // 직접 넣은 그림의 실제 캐릭터 영역 (모든 프레임을 합친 투명하지 않은 부분). 처음 한 번 재고 기억해요
-const IMG_H={baby:85,child:85,adult:85},BOXC=new Map();
+const IMG_H={baby:85,child:85,adult:85},BOXC=new Map();let lastLay=null;
+// 지금 모습의 기준 그림: 진화 형태 그림 → 성장 단계 그림 → 기본 그림
+function refImg(){const st=stage()[0];return(s.form!=='baby'&&imgs['f_'+s.form])||imgs['g_'+st]||imgs.base||null}
 function imgBox(v){
   if(BOXC.has(v.src))return BOXC.get(v.src);
   BOXC.set(v.src,null);
