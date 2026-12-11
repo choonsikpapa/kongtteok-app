@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612111152">
+<meta name="kt-version" content="202612111215">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -832,7 +832,7 @@ function drawDev(now){
     `이번 단계: 교감 ${s.sc.bond} · 훈련 ${s.sc.train} · 실수 ${s.sc.miss||0} · 방치(분) ${Object.entries(s.nm||{}).filter(e=>e[1]>0).map(([k,v])=>k+':'+Math.round(v)).join(' ')||'-'} · 돌봄 ${Object.entries(s.sc.care).map(([k,v])=>k+':'+v).join(' ')}`,
     `성체 예상: ${s.stage==='child'?FORM[adultOf()].n:'-'} · 특별고구마 호박${(s.sc.items||{}).banana||0}/꿀${(s.sc.items||{}).snack||0}/후라이${(s.sc.items||{}).fish||0} · 씻기 ${s.sc.care.wash} · 운동 ${s.sc.care.exercise} · 공부 ${s.sc.care.study} · 스트레스 방치 ${s.sc.stressEp||0}`,
     `누적 돌봄 ${Object.entries(s.cnt).map(([k,v])=>k+':'+v).join(' ')} · 특별음식 ${s.x.items} · 이벤트 ${s.x.events}`,
-    `가출: ${s.away?Math.floor((Date.now()-s.away.at)/MIN)+'분째 · 찾기 '+s.away.tries+'회':'집에 있음'} · 위험 ${Math.round(s.runMin||0)}/${RUN_MIN}분${runBad()?' (진행 중)':''} · 재가출 ${s.runCool>Date.now()?dur(s.runCool-Date.now())+' 뒤':'가능'} · 누적 ${s.x.runs||0}회`,
+    `가출: ${s.away?Math.floor((Date.now()-s.away.at)/MIN)+'분째 · 찾기 '+s.away.tries+'회':'집에 있음'} · 위험 ${dur((s.runMin||0)*MIN)}/48시간${runBad()?' (진행 중)':''} · 재가출 ${s.runCool>Date.now()?dur(s.runCool-Date.now())+' 뒤':'가능'} · 누적 ${s.x.runs||0}회`,
     `발견 ${s.seen.join(', ')}`].join('\n');
   if(!d.dataset.built){d.dataset.built='1';d.innerHTML=devUI()}
   const pre=d.querySelector('.dvtxt');if(pre.textContent!==txt)pre.textContent=txt;
@@ -896,7 +896,7 @@ let missNew=0;
 let lastPlayAt=Date.now();
 function step(mins){
   if(mins<=0||s.away)return;
-  mins=Math.min(mins,24*60);
+  const rawMins=mins;mins=Math.min(mins,24*60);
   // 밤잠 중에는 배고픔·청결·행복·스트레스가 아주 천천히 변해요
   const nk=s.nightSleep&&asleep()?0.15:1,pp=personality();
   // 성격별 타고난 약점
@@ -919,7 +919,7 @@ function step(mins){
       }
     }
   }
-  if(canRun()){s.runMin=runBad()?(s.runMin||0)+mins:Math.max(0,(s.runMin||0)-mins);if(s.runMin>=RUN_MIN)startRunaway()}
+  if(canRun()){s.runMin=runBad()?(s.runMin||0)+rawMins:Math.max(0,(s.runMin||0)-rawMins);if(s.runMin>=RUN_MIN)startRunaway()}
   if(s.hunger>=95||s.stress>=95||s.fatigue>=95){s.badMin+=mins;while(s.badMin>=2){s.health=clamp(s.health-1);s.badMin-=2}}else s.badMin=0;
 }
 function checkEvo(){
@@ -998,9 +998,9 @@ function tick(){
 }
 
 // ── 가출 ──
-// 어린이·성체가 '스트레스 80 이상 + 행복 30 이하' 상태로 30분을 보내면 쪽지를 남기고 집을 나가요.
-// 애정이 50 이상이면 참아 줘요. 15분째부터 떠날 것 같은 말을 해요. 한 번 돌아오면 12시간 동안은 다시 나가지 않아요.
-const RUN_MIN=30,RUN_WARN=15,RUN_BACK=3*HOUR,RUN_COOL=12*HOUR,RUN_GAP=5*MIN,RUN_CH=[.3,.5,.8,1];
+// 어린이·성체가 '스트레스 80 이상 + 행복 30 이하' 상태로 48시간을 보내면 쪽지를 남기고 집을 나가요.
+// 애정이 50 이상이면 참아 줘요. 24시간째부터 떠날 것 같은 말을 해요. 한 번 돌아오면 12시간 동안은 다시 나가지 않아요.
+const RUN_MIN=48*60,RUN_WARN=24*60,RUN_BACK=3*HOUR,RUN_COOL=12*HOUR,RUN_GAP=5*MIN,RUN_CH=[.3,.5,.8,1];
 const runBad=()=>s.stress>=80&&s.happy<=30&&s.affection<50;
 const canRun=()=>found()&&(s.stage==='child'||s.stage==='adult')&&!s.away&&!asleep()&&Date.now()>=(s.runCool||0);
 const RUN_PLACE=['놀이터 미끄럼틀 밑','골목 끝 종이상자 안','편의점 앞 벤치','동네 공원 나무 뒤','아파트 놀이터 그네'];
