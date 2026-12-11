@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612111215">
+<meta name="kt-version" content="202612111228">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -33,6 +33,7 @@ body{margin:0;background:var(--bg);background-image:linear-gradient(45deg,rgba(0
 .day svg{width:24px;height:24px;display:block}
 .lcd{position:relative;aspect-ratio:10/9;overflow:hidden;background:#000;margin:6px 3px 3px}
 .lcd>canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;object-fit:cover;z-index:1}.lcd>canvas[hidden]{display:none}
+#hunt{position:absolute;inset:0;z-index:6;touch-action:manipulation}#hunt[hidden]{display:none}#huntCv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;cursor:pointer}#huntHud{position:absolute;left:6px;right:6px;top:6px;display:flex;justify-content:space-between;pointer-events:none}#huntHud span{background:#fffaf0;color:#2b2320;padding:2px 8px;font-size:14px;box-shadow:0 0 0 2px #2b2320}#huntMsg{position:absolute;left:10%;right:10%;bottom:46px;text-align:center;color:#fffaf0;font-size:15px;text-shadow:0 2px 0 #2b2320,2px 0 0 #2b2320,-2px 0 0 #2b2320,0 -2px 0 #2b2320;pointer-events:none;word-break:keep-all}#huntX{position:absolute;right:6px;bottom:6px;font:14px "DotGothic16",monospace;min-height:34px;padding:0 10px;border:0;background:#f2c14b;color:#2b2320;box-shadow:0 0 0 2px #2b2320;cursor:pointer}
 .lcd>svg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .tag{position:absolute;top:8px;z-index:2;font-size:13px;padding:2px 8px;background:#fffaf0;color:#2b2320;box-shadow:0 -2px 0 0 #2b2320,0 2px 0 0 #2b2320,-2px 0 0 0 #2b2320,2px 0 0 0 #2b2320;white-space:nowrap}
 #tagL{left:10px}#tagR{right:10px}
@@ -150,6 +151,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
     <div class="hd"><span id="hdIcon"></span><h1 id="title">콩떡이 키우기</h1><div class="day"><span id="day">DAY 1</span><span id="dayIcon"></span></div></div>
     <div class="lcd pb" id="lcd">
       <canvas id="intro" width="200" height="200" hidden aria-label="골목에 놓인 종이상자"></canvas>
+      <div id="hunt" hidden><canvas id="huntCv" width="200" height="180" aria-label="골목에서 콩떡이 찾기"></canvas><div id="huntHud"></div><div id="huntMsg"></div><button id="huntX">그만 찾기</button></div>
       <svg id="scene" viewBox="0 0 200 180" shape-rendering="crispEdges" aria-label="콩떡이의 방"><g id="lRoom"></g><g id="lShadow"></g><g id="lMove"><g id="lChar" style="transform-box:fill-box;transform-origin:50% 100%"></g><g id="lFx"></g></g></svg>
       <div class="tag" id="tagL"></div><div class="tag" id="tagR"></div>
       <button class="evb" id="evb" hidden></button>
@@ -1000,11 +1002,9 @@ function tick(){
 // ── 가출 ──
 // 어린이·성체가 '스트레스 80 이상 + 행복 30 이하' 상태로 48시간을 보내면 쪽지를 남기고 집을 나가요.
 // 애정이 50 이상이면 참아 줘요. 24시간째부터 떠날 것 같은 말을 해요. 한 번 돌아오면 12시간 동안은 다시 나가지 않아요.
-const RUN_MIN=48*60,RUN_WARN=24*60,RUN_BACK=3*HOUR,RUN_COOL=12*HOUR,RUN_GAP=5*MIN,RUN_CH=[.3,.5,.8,1];
+const RUN_MIN=48*60,RUN_WARN=24*60,RUN_BACK=3*HOUR,RUN_COOL=12*HOUR,RUN_GAP=5*MIN;
 const runBad=()=>s.stress>=80&&s.happy<=30&&s.affection<50;
 const canRun=()=>found()&&(s.stage==='child'||s.stage==='adult')&&!s.away&&!asleep()&&Date.now()>=(s.runCool||0);
-const RUN_PLACE=['놀이터 미끄럼틀 밑','골목 끝 종이상자 안','편의점 앞 벤치','동네 공원 나무 뒤','아파트 놀이터 그네'];
-const RUN_SPOT={daehak:'학교 도서관',buddha:'뒷산 절 앞마당',chungu:'동네 고구마 밭',yagu:'동네 야구장 더그아웃',bath:'동네 목욕탕',cheonghak:'서당 마루',jangnan:'동네 오락실 앞'};
 const RUN_V={
   def:{warn:['…여기 있기 싫어','나 같은 건 아무도 안 챙겨 줘…','어디론가 떠나고 싶어…'],note:'찾지 마…',found:'…찾으러 와 줬구나. 미안해',self:'…혼자 돌아왔어. 배고파서'},
   cheonghak:{warn:['부모님… 소자는 서운하옵니다','소자, 잠시 집을 떠나 있고 싶사옵니다…'],note:'부모님, 소자를 찾지 마시옵소서',found:'부모님… 소자가 철이 없었사옵니다. 송구하옵니다',self:'소자, 스스로 돌아왔사옵니다… 서운하였사옵니다'},
@@ -1030,14 +1030,137 @@ function returnHome(byYou,place){
   if(byYou){apply({affection:5});say(`${place}에서 ${s.name}를 찾았어요! "${runV().found}"`,6000);setAnim('pet',2000)}
   else{apply({affection:-10});say(`${s.name}가 혼자 집에 돌아왔어요… "${runV().self}"`,6000);setAnim('call',1500)}
 }
-function searchRun(){
-  if(!s.away)return;const now=Date.now();
+// ── 가출한 콩떡이 찾기 미니게임: 처음 만난 골목에서 숨바꼭질 ──
+// 숨는 곳에서 '부스럭' 하고 실루엣이 고개를 내밀어요. 진짜 콩떡이를 3번 누르면 찾아요.
+// 다른 고양이를 누르면 1초 동안 못 눌러요. 20초 안에 못 찾으면 5분 뒤에 다시 도전해요.
+const HUNT_SEC=20,HUNT_NEED=3,HUNT_OY=14;
+// 숨는 곳 (골목 그림 좌표): 위로 고개 내밀기(up) / 기둥 옆으로 빼꼼(left·right)
+const HUNT_SPOT=[
+  {n:'골목 종이상자 안',x:49,edge:134,d:'up'},
+  {n:'골목 담장 너머',x:34,edge:59,d:'up'},
+  {n:'골목 담장 너머',x:128,edge:59,d:'up'},
+  {n:'골목 덤불 속',x:172,edge:118,d:'up'},
+  {n:'골목 전봇대 뒤',x:94,edge:158,d:'right'}
+];
+// 찾으러 간 횟수만큼 쉬워져요: [다른 고양이가 나올 확률, 고개를 내미는 시간(ms)]
+const HUNT_LV=[[.5,750],[.4,900],[.3,1050],[.15,1250]];
+// 다른 고양이 실루엣 (도트 1칸 = 3)
+const HUNT_CATS=[
+  ['.o.......o.','.oo.....oo.','.ooooooooo.','ooooooooooo','ooooooooooo','ooooooooooo','ooooooooooo','.ooooooooo.','..ooooooo..','..ooooooo..','.ooooooooo.'],
+  ['o.........o','oo.......oo','ooo.....ooo','ooooooooooo','ooooooooooo','ooooooooooo','.ooooooooo.','.ooooooooo.','..ooooooo..','..ooooooo..','.ooooooooo.'],
+  ['..o.....o..','.ooo...ooo.','.ooooooooo.','ooooooooooo','ooooooooooo','ooooooooooo','ooooooooooo','ooooooooooo','.ooooooooo.','oooooooooooo','ooooooooooooo']
+];
+const HUNT_INK='#1b1418';
+let H=null;
+const huntCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+function silFromPattern(rows,k=3){
+  const w=Math.max(...rows.map(r=>r.length)),c=huntCanvas(w*k,rows.length*k),x=c.getContext('2d');x.fillStyle=HUNT_INK;
+  rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch==='o')x.fillRect(i*k,j*k,k,k)}));return c;
+}
+// 지금 모습을 검은 실루엣으로 (직접 넣은 그림이면 그 그림 첫 장, 아니면 게임이 그리는 모습)
+async function silOfMe(){
+  let src,fw,fh;
+  const key=s.stage==='baby'?(imgs.g_baby?'g_baby':imgs.base?'base':''):imgs['f_'+s.form]?'f_'+s.form:imgs['g_'+s.stage]?'g_'+s.stage:imgs.base?'base':'';
+  if(key){const v=imgs[key];src=v.src;fw=v.w/v.n;fh=v.h}
+  else{src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" width="200" height="180">${charInner('normal')}</svg>`);fw=200;fh=180}
+  const im=await loadImage(src),t=huntCanvas(Math.round(fw),Math.round(fh)),tx=t.getContext('2d');tx.drawImage(im,0,0,fw,fh,0,0,t.width,t.height);
+  // 투명하지 않은 부분만 잘라내요
+  const d=tx.getImageData(0,0,t.width,t.height).data;let x0=t.width,y0=t.height,x1=-1,y1=-1;
+  for(let y=0;y<t.height;y++)for(let x=0;x<t.width;x++)if(d[(y*t.width+x)*4+3]>110){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0)return silFromPattern(HUNT_CATS[0]);
+  const bw=x1-x0+1,bh=y1-y0+1,TH=34,k=TH/bh,c=huntCanvas(Math.max(1,Math.round(bw*k)),TH),x=c.getContext('2d');
+  x.imageSmoothingEnabled=false;x.drawImage(t,x0,y0,bw,bh,0,0,c.width,c.height);
+  // 반투명 가장자리는 지우고 남은 모양을 까맣게
+  const id=x.getImageData(0,0,c.width,c.height),a=id.data;for(let i=0;i<a.length;i+=4){const on=a[i+3]>110;a[i]=27;a[i+1]=20;a[i+2]=24;a[i+3]=on?255:0}x.putImageData(id,0,0);
+  return c;
+}
+function huntSky(x){
+  const T=tod(),B={morning:['#ffcfb0','#ffdcc0','#ffe9cc','#fff3dc'],day:['#5fb6f2','#86cbf7','#b3e0fb','#dcf2ff'],evening:['#3d3a80','#b0507a','#f0786a','#ffb46a'],night:['#0f1638','#16204a','#1d2a58','#25356a']}[T];
+  const bh=[18,18,16,40];let y=-HUNT_OY;B.forEach((c,i)=>{x.fillStyle=c;x.fillRect(0,y,200,bh[i]);y+=bh[i]});
+  if(T==='night'){x.fillStyle='#fff8d0';[[20,8],[58,18],[104,6],[150,14],[186,24]].forEach(([a,b])=>x.fillRect(a,b,1,1));x.fillRect(160,6,6,6)}
+}
+function huntBg(){
+  const c=huntCanvas(200,180),x=c.getContext('2d');x.imageSmoothingEnabled=false;huntSky(x);
+  const g=huntCanvas(200,200),gx=g.getContext('2d');gx.imageSmoothingEnabled=false;gx.drawImage(AL.fg,0,0);gx.drawImage(AL.box,24,128);
+  const T=tod();gx.globalCompositeOperation='source-atop';
+  if(T==='evening'){gx.globalAlpha=.22;gx.fillStyle='#ff9a5a';gx.fillRect(0,0,200,200)}
+  if(T==='night'){gx.globalAlpha=.5;gx.fillStyle='#1d2550';gx.fillRect(0,0,200,200)}
+  x.drawImage(g,0,-HUNT_OY);return c;
+}
+async function openHunt(){
+  if(!s.away||H)return;const now=Date.now();
   if(now<s.away.next){say(`숨이 차요… ${Math.ceil((s.away.next-now)/MIN)}분 뒤에 다시 찾아봐요`,2500);return}
-  s.away.tries++;s.away.next=now+RUN_GAP;
-  const spot=RUN_SPOT[s.form],pool=spot?[spot,...RUN_PLACE]:RUN_PLACE;
-  if(Math.random()<RUN_CH[Math.min(s.away.tries,RUN_CH.length)-1]){returnHome(true,spot&&Math.random()<.6?spot:pick(RUN_PLACE))}
-  else{say(`${pick(pool)}에도 없었어요… 조금 있다 다른 데를 찾아봐요`,3500)}
-  save();render();
+  if(!alleyImgs()){await new Promise(r=>setTimeout(r,300));if(!alleyImgs())return}
+  s.away.tries++;s.away.next=now+RUN_GAP;save();
+  let me;try{me=await silOfMe()}catch(e){me=silFromPattern(HUNT_CATS[0])}
+  const lv=HUNT_LV[Math.min(s.away.tries,HUNT_LV.length)-1];
+  H={t0:performance.now(),hits:0,lock:0,cur:null,next:performance.now()+700,lv,me,cats:HUNT_CATS.map(r=>silFromPattern(r)),bg:huntBg(),night:tod()==='night',light:{x:100,y:110},last:-1,raf:0,msgT:0};
+  $('hunt').hidden=false;huntMsg(H.night?'손전등을 비추며 골목을 살펴봐요… (화면을 눌러 비추기)':'처음 만났던 골목이에요. 부스럭거리는 곳을 잘 보세요!',2500);
+  huntHud();H.raf=requestAnimationFrame(huntLoop);
+}
+function huntMsg(t,ms=1600){if(!H)return;$('huntMsg').textContent=t;H.msgT=performance.now()+ms}
+function huntHud(){if(!H)return;const left=Math.max(0,Math.ceil(HUNT_SEC-(performance.now()-H.t0)/1000));$('huntHud').innerHTML=`<span>찾은 횟수 ${'●'.repeat(H.hits)}${'○'.repeat(HUNT_NEED-H.hits)}</span><span>${left}초</span>`}
+function closeHunt(){if(!H)return;cancelAnimationFrame(H.raf);H=null;$('hunt').hidden=true}
+function huntSpawn(t){
+  let i;do{i=Math.floor(Math.random()*HUNT_SPOT.length)}while(i===H.last&&HUNT_SPOT.length>1);H.last=i;
+  const real=Math.random()>=H.lv[0];
+  H.cur={sp:HUNT_SPOT[i],real,img:real?H.me:pick(H.cats),t0:t,rust:450,up:160,stay:H.lv[1]*(.85+Math.random()*.3),box:null};
+}
+function huntLoop(t){
+  if(!H)return;H.raf=0;
+  if(!s.away){closeHunt();return}
+  const el=(t-H.t0)/1000;
+  if(el>=HUNT_SEC){closeHunt();say('이번엔 못 찾았어요… 5분 뒤에 다시 찾아봐요',3500);save();render();return}
+  if(!H.cur&&t>=H.next)huntSpawn(t);
+  const cv=$('huntCv'),x=cv.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(H.bg,0,0);
+  const c=H.cur;
+  if(c){
+    const a=t-c.t0,sp=c.sp,img=c.img,w=img.width,h=img.height;
+    const T=[c.rust,c.rust+c.up,c.rust+c.up+c.stay,c.rust+c.up*2+c.stay];
+    let p=a<T[0]?0:a<T[1]?(a-T[0])/c.up:a<T[2]?1:a<T[3]?1-(a-T[2])/c.up:-1;
+    if(p<0){H.cur=null;H.next=t+300+Math.random()*500}
+    else{
+      // 부스럭: 숨는 곳 둘레에 작은 흔들림 표시
+      if(a<T[1]){const fl=Math.floor(a/90)%2,ox=sp.d==='up'?sp.x:sp.d==='left'?sp.x-4:sp.x+4,oy=(sp.d==='up'?sp.edge:sp.edge-20)-HUNT_OY;x.fillStyle=H.night?'#fff3a0':'#4a3a2a';
+        [[-10,-4],[8,-6],[-4,-9]].forEach(([dx,dy],j)=>{if((j+fl)%2)x.fillRect(ox+dx,oy+dy,2,3)})}
+      if(p>0){
+        x.save();x.beginPath();
+        let dx,dy;
+        if(sp.d==='up'){const vis=h*.72*p;dx=Math.round(sp.x-w/2);dy=Math.round(sp.edge-vis)-HUNT_OY;x.rect(0,0,200,sp.edge-HUNT_OY);c.box=[dx,dy,w,Math.max(0,sp.edge-HUNT_OY-dy)]}
+        else if(sp.d==='left'){const vis=w*.6*p;dx=Math.round(sp.x-vis);dy=sp.edge-h-HUNT_OY;x.rect(0,0,sp.x,200);c.box=[dx,dy,Math.round(vis),h]}
+        else{const vis=w*.6*p;dx=Math.round(sp.x+vis-w);dy=sp.edge-h-HUNT_OY;x.rect(sp.x,0,200,200);c.box=[sp.x,dy,Math.round(vis),h]}
+        x.clip();
+        const flip=sp.d==='right';if(flip){x.translate(dx*2+w,0);x.scale(-1,1)}
+        x.drawImage(img,dx,dy);x.restore();
+      }else c.box=null;
+    }
+  }
+  // 밤: 손전등 빛 안에서만 잘 보여요 (부스럭 표시는 어둠 속에서도 보여요)
+  if(H.night){
+    const d=H.dark||(H.dark=huntCanvas(200,180)),dx=d.getContext('2d');dx.globalCompositeOperation='source-over';dx.clearRect(0,0,200,180);dx.fillStyle='rgba(6,8,22,.86)';dx.fillRect(0,0,200,180);
+    dx.globalCompositeOperation='destination-out';const R=34,L=H.light;dx.beginPath();dx.arc(L.x,L.y,R,0,Math.PI*2);dx.fill();dx.globalAlpha=.5;dx.beginPath();dx.arc(L.x,L.y,R+6,0,Math.PI*2);dx.fill();dx.globalAlpha=1;
+    x.drawImage(d,0,0);
+    if(c&&t-c.t0<c.rust+c.up){const sp=c.sp,fl=Math.floor((t-c.t0)/90)%2;x.fillStyle='#fff3a0';const ox=sp.d==='up'?sp.x:sp.d==='left'?sp.x-4:sp.x+4,oy=(sp.d==='up'?sp.edge:sp.edge-20)-HUNT_OY;[[-10,-4],[8,-6],[-4,-9]].forEach(([ex,ey],j)=>{if((j+fl)%2)x.fillRect(ox+ex,oy+ey,2,3)})}
+  }
+  if(H.lock>t){x.fillStyle='rgba(255,255,255,.18)';x.fillRect(0,0,200,180)}
+  if(H.msgT&&t>H.msgT){H.msgT=0;$('huntMsg').textContent=''}
+  huntHud();
+  H.raf=requestAnimationFrame(huntLoop);
+}
+function huntTap(e){
+  if(!H)return;const cv=$('huntCv'),r=cv.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*200,py=(e.clientY-r.top)/r.height*180,t=performance.now();
+  if(H.night)H.light={x:px,y:py};
+  if(H.lock>t)return;
+  const c=H.cur;if(!c||!c.box)return;
+  const [bx,by,bw,bh]=c.box,pad=6;
+  if(px<bx-pad||px>bx+bw+pad||py<by-pad||py>by+bh+pad)return;
+  if(H.night&&Math.hypot(px-H.light.x,py-H.light.y)>40)return;
+  H.cur=null;H.next=t+500+Math.random()*400;
+  if(c.real){
+    H.hits++;
+    if(H.hits>=HUNT_NEED){const place=c.sp.n;closeHunt();returnHome(true,place);save();render();return}
+    huntMsg(`앗, 도망갔다! (${H.hits}/${HUNT_NEED})`);
+  }else{H.lock=t+1000;huntMsg('냐옹! 다른 고양이였어요',1200)}
 }
 
 // ── 행동 ──
@@ -1745,7 +1868,9 @@ function openEvent(){
   $('evC').innerHTML=e.ch.map((c,i)=>`<button class="pbtn" data-ch="${i}">${c[0]}<small>${fxText(c[1])}${c[2]?' · 보상: '+RW[c[2]]:''}</small></button>`).join('');
   openD('dEvent');
 }
-$('evb').onclick=()=>s.away?searchRun():openEvent();
+$('evb').onclick=()=>s.away?openHunt():openEvent();
+$('huntCv').addEventListener('pointerdown',huntTap);
+$('huntX').onclick=()=>{closeHunt();say('찾기를 멈췄어요… 5분 뒤에 다시 찾아봐요',3000)};
 $('evC').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(b)resolveEvent(+b.dataset.ch)});
 $('bgZ').innerHTML=BGZ_OPTS.map(([z,n])=>`<option value="${z}">${n}</option>`).join('');
 $('bgZ').onchange=e=>{bgZ=+e.target.value;try{localStorage.setItem('kt-bgz',bgZ)}catch(x){}render()};
