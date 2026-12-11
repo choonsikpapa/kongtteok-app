@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612111105">
+<meta name="kt-version" content="202612111107">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -44,7 +44,7 @@ body{margin:0;background:var(--bg);background-image:linear-gradient(45deg,rgba(0
 .info div{background:var(--brown);color:var(--panel);padding:6px 8px;text-align:center;font-size:14px;line-height:1.3;box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),inset 0 3px 0 0 #d39a5e,inset 0 -3px 0 0 var(--frame2)}
 .info small{display:block;color:var(--hi);font-size:13px}
 .stagebar{background:var(--frame2);color:var(--panel);padding:7px 12px;margin:3px;font-size:14px;line-height:1.4;box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),inset 0 3px 0 0 #a76a35}.stagebar b{font-weight:400;color:var(--frame)}.stagebar small{color:#f2d0b0;font-size:13px}
-.dev{background:#3d2210;color:#fbe7c4;font:13px/1.5 monospace;padding:10px 12px;margin:3px;word-break:break-all}.dev[hidden]{display:none}.dev .dvtxt{white-space:pre-wrap}.dev .dvh{margin-top:12px;color:#f2c14b;border-top:1px dashed #8a6a48;padding-top:8px}.dev .dvr{display:flex;flex-wrap:wrap;align-items:center}.dev .dvs{display:grid;grid-template-columns:5em 2.6em auto auto;align-items:center;column-gap:4px;justify-content:start}.dev .dvs b{text-align:right;font-weight:400;padding-right:4px}.dev .dvs button{margin:3px 3px 0 0;min-width:52px}.dev select{font:13px monospace;min-height:36px;margin:6px 6px 0 0;max-width:100%}.dev button:disabled{opacity:.45;cursor:default}.dev button{font:13px monospace;margin:6px 6px 0 0;min-height:36px;padding:0 10px;border:0;background:#f6efd9;color:#2b2320;cursor:pointer}
+.dev{background:#3d2210;color:#fbe7c4;font:13px/1.5 monospace;padding:10px 12px;margin:3px;word-break:break-all}.dev[hidden]{display:none}.dev .dvtxt{white-space:pre-wrap}.dev .dvh{margin-top:12px;color:#f2c14b;border-top:1px dashed #8a6a48;padding-top:8px}.dev .dvr{display:flex;flex-wrap:wrap;align-items:center}.dev .dvs{display:grid;grid-template-columns:5em 2.6em auto auto;align-items:center;column-gap:4px;justify-content:start}.dev .dvs b{text-align:right;font-weight:400;padding-right:4px}.dev .dvs button{margin:3px 3px 0 0;min-width:52px}.dev select{font:13px monospace;min-height:36px;margin:6px 6px 0 0;max-width:100%}.dev button.on{background:#f2c14b}.dev button:disabled{opacity:.45;cursor:default}.dev button{font:13px monospace;margin:6px 6px 0 0;min-height:36px;padding:0 10px;border:0;background:#f6efd9;color:#2b2320;cursor:pointer}
 .stats{background:var(--frame2);padding:10px 12px;display:grid;gap:7px;margin:3px;box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),inset 0 3px 0 0 #a76a35}
 .stats h3{margin:2px 0 0;font:400 13px "DotGothic16",monospace;color:var(--frame)}
 .st{display:grid;grid-template-columns:24px 4.8em minmax(0,1fr) 2.2em;align-items:center;gap:8px;color:var(--panel);font-size:15px}
@@ -795,7 +795,9 @@ function personality(){
   let best=null,mx=0;for(const k in s.cnt)if(s.cnt[k]>mx){mx=s.cnt[k];best=k}
   return mx>=5?best:null;
 }
-let DEV=false;try{DEV=localStorage.getItem('kt-dev')==='1'}catch(e){}
+let DEV=false,INF=false;try{DEV=localStorage.getItem('kt-dev')==='1';INF=localStorage.getItem('kt-inf')==='1'}catch(e){}
+// 개발자 모드에서 아이템 무한 사용을 켜면 먹여도 개수가 줄지 않아요
+const infItems=()=>DEV&&INF;
 function drawDev(now){
   const d=$('dev');d.hidden=!DEV;if(!DEV)return;
   const t=x=>x?new Date(x).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}):'-';
@@ -810,6 +812,7 @@ function drawDev(now){
   if(!d.dataset.built){d.dataset.built='1';d.innerHTML=devUI()}
   const pre=d.querySelector('.dvtxt');if(pre.textContent!==txt)pre.textContent=txt;
   d.querySelectorAll('[data-sv]').forEach(el=>{const v=Math.round(s[el.dataset.sv]);if(el.textContent!==String(v))el.textContent=v});
+  const inf=d.querySelector('[data-dv="inf"]'),il=INF?'무한 사용: 켜짐':'무한 사용: 꺼짐';if(inf.textContent!==il){inf.textContent=il;inf.classList.toggle('on',INF)}
   const ev=d.querySelector('[data-dv="evo"]');if(ev)ev.disabled=!found()||s.stage==='adult';
   if(devArm&&Date.now()>devArm.until){devArm=null;d.querySelectorAll('[data-dv^="reset"]').forEach(b=>b.textContent=b.dataset.t)}
 }
@@ -822,6 +825,7 @@ function devUI(){
 <div class="dvh">시간</div><div class="dvr"><button data-dv="t-10">◀ 10분 전으로</button><button data-dv="t+10">10분 뒤로 ▶</button><button data-dv="t+60">1시간 뒤로 ▶▶</button></div>
 <div class="dvh">진화</div><div class="dvr"><button data-dv="evo">지금 진화 (조건대로)</button><button data-dv="judge">판정 1분 뒤로</button></div>
 <div class="dvr"><select id="dvForm">${FORMS.map(opt).join('')}</select><button data-dv="form">이 모습으로 바꾸기</button></div>
+<div class="dvh">아이템</div><div class="dvr"><button data-dv="inf"></button><button data-dv="items99">전부 99개로</button></div>
 <div class="dvh">능력치</div><div class="dvs">${DEV_STATS.map(k=>`<span>${STAT[k]}</span><b data-sv="${k}"></b><button data-dv="s-${k}">−10</button><button data-dv="s+${k}">+10</button>`).join('')}</div>
 <div class="dvr"><button data-dv="best">전부 최상으로</button><button data-dv="worst">전부 최악으로</button><button data-dv="mid">전부 50으로</button></div>
 <div class="dvh">다시 시작</div><div class="dvr"><button data-dv="reset-box" data-t="상자부터 다시">상자부터 다시</button><button data-dv="reset-baby" data-t="아깽이부터 다시">아깽이부터 다시</button></div>
@@ -989,8 +993,8 @@ function setAnim(a,ms){anim=a;animEnd=Date.now()+ms;clearTimeout(animT);animT=se
 const busy=()=>!!anim&&anim!=='call'&&anim!=='tap'&&Date.now()<animEnd;
 function eatItem(id){
   const it=ITEMS.find(i=>i.id===id);
-  if(!found()||asleep()||busy()||!s.items[id])return;
-  s.items[id]--;s.x.items++;apply(it.fx);
+  if(!found()||asleep()||busy()||!(s.items[id]||infItems()))return;
+  if(!infItems())s.items[id]--;s.x.items++;apply(it.fx);
   if(s.stage==='child'&&s.sc.items&&id in s.sc.items)s.sc.items[id]++;
   // 먹보형은 특별 음식에도 보너스
   let bon='';if(personality()==='feed'){apply(PTRAIT.feed.bonus);perFx={k:'like',until:Date.now()+2200};bon=` (${PERS.feed} 보너스!)`}
@@ -1385,7 +1389,7 @@ function render(){
 
 // ── 아이템 · 도감 ──
 function drawItems(){
-  $('items').innerHTML=ITEMS.map(it=>{const q=s.items[it.id];return`<div class="card${q?'':' lock'}">${icon(it.ic)}<div><b>${it.n}</b> <span class="q">× ${q}</span><div class="q">${fxText(it.fx)}</div><div class="q">얻는 법: ${HOWGET[it.id]}</div></div><button class="pbtn" data-eat="${it.id}" ${q&&found()&&!asleep()&&!busy()?'':'disabled'}>먹이기</button></div>`}).join('');
+  $('items').innerHTML=ITEMS.map(it=>{const q=infItems()?Infinity:s.items[it.id];return`<div class="card${q?'':' lock'}">${icon(it.ic)}<div><b>${it.n}</b> <span class="q">× ${q===Infinity?'∞':q}</span><div class="q">${fxText(it.fx)}</div><div class="q">얻는 법: ${HOWGET[it.id]}</div></div><button class="pbtn" data-eat="${it.id}" ${q&&found()&&!asleep()&&!busy()?'':'disabled'}>먹이기</button></div>`}).join('');
 }
 // 진화 도감: 진열장. 만난 모습은 그대로, 못 만난 모습은 검은 실루엣
 function formArt(f){
@@ -1669,6 +1673,8 @@ $('dev').addEventListener('click',e=>{const b=e.target.closest('[data-dv]');if(!
   else if(a==='judge'&&s.judgeAt){s.judgeAt=Date.now()+MIN;say('판정을 1분 뒤로 당겼어요',2500)}
   else if(a==='evo'&&found()&&s.stage!=='adult'){s.sleepUntil=0;s.nightSleep=false;s.judgeAt=Date.now()-1;checkEvo()}
   else if(a==='form')devSetForm($('dvForm').value);
+  else if(a==='inf'){INF=!INF;try{localStorage.setItem('kt-inf',INF?'1':'0')}catch(e){}say(INF?'아이템을 무한으로 쓸 수 있어요':'아이템 무한 사용을 껐어요',2000)}
+  else if(a==='items99'){ITEMS.forEach(i=>s.items[i.id]=99);say('아이템을 전부 99개로 채웠어요',2000)}
   else if(a.startsWith('s+')||a.startsWith('s-')){const k=a.slice(2);s[k]=clamp(s[k]+(a[1]==='+'?10:-10))}
   else if(a==='best'||a==='worst'||a==='mid'){const good={hunger:0,happy:100,stress:0,fatigue:0,clean:100,health:100,affection:100,intel:100};DEV_STATS.forEach(k=>s[k]=a==='mid'?50:a==='best'?good[k]:100-good[k])}
   else if(a.startsWith('reset')){
