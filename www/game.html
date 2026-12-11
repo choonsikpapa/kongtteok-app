@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612120001">
+<meta name="kt-version" content="202612120054">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -36,6 +36,7 @@ body{margin:0;background:var(--bg);background-image:linear-gradient(45deg,rgba(0
 .lcd.mini-on .tag,.lcd.mini-on .evb{visibility:hidden}#mini{position:absolute;inset:0;z-index:5;touch-action:none;user-select:none;-webkit-user-select:none}#mini[hidden]{display:none}#miniSv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}#miniHud{position:absolute;left:6px;right:70px;top:6px;display:flex;gap:6px;justify-content:space-between;pointer-events:none}#miniHud span{background:#fffaf0;color:#2b2320;padding:2px 8px;font-size:14px;box-shadow:0 0 0 2px #2b2320;display:flex;align-items:center;gap:6px}#miniX{position:absolute;right:6px;top:6px;font:14px "DotGothic16",monospace;min-height:30px;padding:0 10px;border:0;background:#f2c14b;color:#2b2320;box-shadow:0 0 0 2px #2b2320;cursor:pointer}
 .pick{display:grid;gap:8px}.pick .pbtn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 12px;min-height:56px}.pick small{font-size:13px;opacity:.8;margin-top:2px}
 #hunt{position:absolute;inset:0;z-index:6;touch-action:manipulation}#hunt[hidden]{display:none}#huntCv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;cursor:pointer}#huntHud{position:absolute;left:6px;right:6px;top:6px;display:flex;justify-content:space-between;pointer-events:none}#huntHud span{background:#fffaf0;color:#2b2320;padding:2px 8px;font-size:14px;box-shadow:0 0 0 2px #2b2320}#huntMsg{position:absolute;left:10%;right:10%;bottom:46px;text-align:center;color:#fffaf0;font-size:15px;text-shadow:0 2px 0 #2b2320,2px 0 0 #2b2320,-2px 0 0 #2b2320,0 -2px 0 #2b2320;pointer-events:none;word-break:keep-all}#huntX{position:absolute;right:6px;bottom:6px;font:14px "DotGothic16",monospace;min-height:34px;padding:0 10px;border:0;background:#f2c14b;color:#2b2320;box-shadow:0 0 0 2px #2b2320;cursor:pointer}
+#scene{touch-action:none}
 .lcd>svg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .tag{position:absolute;top:8px;z-index:2;font-size:13px;padding:2px 8px;background:#fffaf0;color:#2b2320;box-shadow:0 -2px 0 0 #2b2320,0 2px 0 0 #2b2320,-2px 0 0 0 #2b2320,2px 0 0 0 #2b2320;white-space:nowrap}
 #tagL{left:10px}#tagR{right:10px}
@@ -1735,7 +1736,6 @@ document.querySelectorAll('.dim').forEach(d=>d.addEventListener('click',e=>{if(e
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 $('btns').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='play'){if(found()&&!asleep()&&!busy()&&!s.away)openD('dPlay');return}
-  if(a==='wash'){startRub();return}
   act(a)});
 // ── 놀이 미니게임 (낚아채기) · 문질러 씻기 ──
 // 방 화면 위에 투명한 층(#mini)을 올리고, 털뭉치와 거품만 그 위에 그려요. 콩떡이는 방의 콩떡이가 그대로 반응해요.
@@ -1808,56 +1808,56 @@ function snTap(){
   if(!G||G.type!=='snatch')return;const t=performance.now();
   if(G.phase==='cue')snNext(t,'hit');else if(G.phase==='sway'){G.cx0=G.tx;snNext(t,'early')}
 }
-// ── 2. 문질러 씻기: 콩떡이 몸 위를 문지르면 거품이 생기고, 충분히 비비면 씻기 완료 ──
-const RUB_NEED=8,RUB_LEN=60;
-// 도트 거품: 반지름별로 1칸 네모를 쌓아 만든 동그라미 (테두리 · 하이라이트 · 그림자)
-const BUBC=new Map();
-function pxBubble(r,cx,cy){
-  let m=BUBC.get(r);
-  if(!m){
-    const inC=(x,y)=>x*x+y*y<=(r+.35)*(r+.35),rows=[];
-    for(let y=-r;y<=r;y++){let row='';for(let x=-r;x<=r;x++){
-      let ch='.';
-      if(inC(x,y)){const edge=!inC(x-1,y)||!inC(x+1,y)||!inC(x,y-1)||!inC(x,y+1);
-        ch=edge?'o':(x<=-r*.3&&y<=-r*.3&&x>=-r*.75&&y>=-r*.75)||(r<=3&&x===-1&&y===-1)?'w':(x+y>=r*.7)?'s':'f'}
-      row+=ch}rows.push(row)}
-    const P={o:'#6f9cc4',w:'#ffffff',s:'#cfe3f2',f:'#eef6fc'};let o='';
-    rows.forEach((row,j)=>{let i=0;while(i<row.length){const ch=row[i];if(ch==='.'){i++;continue}let w=1;while(i+w<row.length&&row[i+w]===ch)w++;o+=`<rect x="${i-r}" y="${j-r}" width="${w}" height="1" fill="${P[ch]}"/>`;i+=w}});
-    m=o;BUBC.set(r,m);
-  }
+// ── 2. 쓰담쓰담: 콩떡이를 누른 채 문지르면 하트가 퐁퐁, 충분히 쓰다듬으면 쓰다듬기 1회 ──
+const PET_NEED=6,PET_LEN=45,PET_IDLE=5000;
+// 도트 하트 (o 테두리 · p 분홍 · h 하이라이트)
+const HEARTS=[
+  ['.o.o.','opopo','opppo','.opo.','..o..'],
+  ['.oo.oo.','ohpoppo','opppppo','opppppo','.opppo.','..opo..','...o...'],
+  ['.ooo.ooo.','ohhpopppo','ohppppppo','opppppppo','.opppppo.','..opppo..','...opo...','....o....']
+];
+const HEARTC=new Map();
+function pxHeart(k,cx,cy){
+  let m=HEARTC.get(k);
+  if(!m){const rows=HEARTS[k],P={o:'#8a3048',p:'#f27a9a',h:'#ffd0dc'},w=rows[0].length,h=rows.length;let o='';
+    rows.forEach((row,j)=>{let i=0;while(i<row.length){const ch=row[i];if(ch==='.'){i++;continue}let n=1;while(i+n<row.length&&row[i+n]===ch)n++;o+=`<rect x="${i-(w>>1)}" y="${j-(h>>1)}" width="${n}" height="1" fill="${P[ch]}"/>`;i+=n}});
+    m=o;HEARTC.set(k,m)}
   return`<g transform="translate(${cx} ${cy})">${m}</g>`;
 }
-// 터질 때: 거품 자리에 작은 반짝 도트 네 조각
-function pxPop(r,cx,cy){const d=r+1,c='#ffffff',e='#6f9cc4';return[[0,-d],[d,0],[0,d],[-d,0]].map(([x,y])=>`<rect x="${cx+x}" y="${cy+y}" width="1" height="1" fill="${c}"/><rect x="${cx+x+(x?Math.sign(x):0)}" y="${cy+y+(y?Math.sign(y):0)}" width="1" height="1" fill="${e}"/>`).join('')}
-function startRub(){
-  if(!miniOpen('rub'))return;
-  Object.assign(G,{len:0,n:0,bub:[],prev:null,down:false});
-  say('콩떡이 몸을 문질문질! 거품을 내서 씻겨 주세요',3000);rubHud();
-  G.raf=requestAnimationFrame(rubLoop);
+// 다 쓰다듬으면: 하트 자리에 작은 반짝 도트 네 조각
+function pxPop(r,cx,cy){const d=r+1,c='#ffffff',e='#f27a9a';return[[0,-d],[d,0],[0,d],[-d,0]].map(([x,y])=>`<rect x="${cx+x}" y="${cy+y}" width="1" height="1" fill="${c}"/><rect x="${cx+x+(x?Math.sign(x):0)}" y="${cy+y+(y?Math.sign(y):0)}" width="1" height="1" fill="${e}"/>`).join('')}
+function startPet(p){
+  if(!miniOpen('pet'))return false;
+  Object.assign(G,{len:0,n:0,bub:[],prev:p||null,down:!!p,moved:performance.now()});
+  say('쓰담쓰담~ 콩떡이를 누른 채 살살 문질러 주세요',2500);petHud();
+  G.raf=requestAnimationFrame(petLoop);return true;
 }
-function rubHud(){if(G)$('miniHud').innerHTML=`<span>뽀득뽀득 ${G.n}/${RUB_NEED}</span>`}
-function rubMove(p){
+function petHud(){if(G)$('miniHud').innerHTML=`<span>쓰담쓰담 ${'♥'.repeat(G.n)}${'♡'.repeat(PET_NEED-G.n)}</span>`}
+function petMove(p){
   const c=chC(),on=Math.abs(p.x-c.x)<=c.half+4&&p.y>=c.top-4&&p.y<=158;
   if(G.prev&&on){
-    const dl=Math.hypot(p.x-G.prev.x,p.y-G.prev.y);G.len+=dl;G.acc=(G.acc||0)+dl;
-    if(G.acc>=5){G.acc=0;G.bub.push({x:p.x+(Math.random()-.5)*6,y:p.y+(Math.random()-.5)*6,r:2.5+Math.random()*4,t:performance.now()});if(G.bub.length>70)G.bub.shift()}
-    const n=Math.min(RUB_NEED,Math.floor(G.len/RUB_LEN));
-    if(n!==G.n){G.n=n;rubHud();chPose(`translateX(${n%2?2:-2}px)`);if(n>=RUB_NEED){G.doneAt=performance.now();say('뽀득뽀득 깨끗해졌어요!',1500)}}
+    const dl=Math.hypot(p.x-G.prev.x,p.y-G.prev.y);G.len+=dl;G.acc=(G.acc||0)+dl;if(dl>.5)G.moved=performance.now();
+    if(G.acc>=9){G.acc=0;G.bub.push({x:p.x+(Math.random()-.5)*8,y:p.y-4+(Math.random()-.5)*6,k:Math.random()<.45?0:Math.random()<.7?1:2,t:performance.now()});if(G.bub.length>40)G.bub.shift()}
+    const n=Math.min(PET_NEED,Math.floor(G.len/PET_LEN));
+    if(n!==G.n){G.n=n;petHud();chPose(`translateX(${n%2?2:-2}px) scale(1.03,.97)`);if(n>=PET_NEED){G.doneAt=performance.now()}}
   }
   G.prev=on?p:null;
 }
-function rubLoop(t){
-  if(!G||G.type!=='rub')return;
-  if(G.doneAt&&t-G.doneAt>700){miniClose();act('wash');return}
+function petLoop(t){
+  if(!G||G.type!=='pet')return;
+  if(G.doneAt&&t-G.doneAt>700){miniClose();act('pet');return}
+  // 한동안 안 문지르면 조용히 끝나요
+  if(!G.doneAt&&!G.down&&t-G.moved>PET_IDLE){miniClose();return}
   const pop=G.doneAt?(t-G.doneAt)/700:0;
+  // 하트는 위로 둥실 떠오르다 1.6초 뒤 사라져요
+  G.bub=G.bub.filter(b=>t-b.t<1600||pop>0);
   miniSv().innerHTML=G.bub.map(b=>{
-    const age=(t-b.t)/1000,cx=Math.round(b.x),cy=Math.round(b.y-age*1.5),r=Math.min(7,Math.round(b.r+Math.min(1,age*.3)));
-    // 다 씻으면: 한 칸 부풀었다가 → 반짝 터지고 → 사라져요
-    if(pop<.45)return pxBubble(r+(pop>0?1:0),cx,cy);
-    if(pop<.8)return pxPop(r,cx,cy);
+    const age=(t-b.t)/1000,cx=Math.round(b.x+Math.sin(age*5+b.x)*2),cy=Math.round(b.y-age*14);
+    if(pop<.45)return pxHeart(b.k,cx,cy);
+    if(pop<.8)return pxPop(b.k+2,cx,cy);
     return'';
   }).join('');
-  G.raf=requestAnimationFrame(rubLoop);
+  G.raf=requestAnimationFrame(petLoop);
 }
 // 입력
 $('mini').addEventListener('pointerdown',e=>{
@@ -1865,14 +1865,12 @@ $('mini').addEventListener('pointerdown',e=>{
   try{$('mini').setPointerCapture(e.pointerId)}catch(_){}
   const p=miniPt(e);
   if(G.type==='snatch')snTap();
-  else if(G.type==='rub'){G.down=true;G.prev=null;rubMove(p)}
+  else if(G.type==='pet'){G.down=true;G.prev=null;petMove(p)}
 });
-$('mini').addEventListener('pointermove',e=>{
-  if(!G)return;const p=miniPt(e);
-  if(G.type==='rub'&&G.down)rubMove(p);
-});
-['pointerup','pointercancel'].forEach(k=>$('mini').addEventListener(k,()=>{if(!G)return;G.down=false;G.prev=null}));
-$('miniX').onclick=()=>{if(!G)return;const ty=G.type;miniClose();say(ty==='rub'?'씻기를 그만뒀어요':'놀이를 그만뒀어요',2000)};
+// 캐릭터를 누른 손가락이 그대로 움직여도 받도록 창 전체에서 들어요
+window.addEventListener('pointermove',e=>{if(G&&G.type==='pet'&&G.down)petMove(miniPt(e))});
+['pointerup','pointercancel'].forEach(k=>window.addEventListener(k,()=>{if(!G)return;G.down=false;G.prev=null}));
+$('miniX').onclick=()=>{if(!G)return;const ty=G.type;miniClose();say(ty==='pet'?'쓰다듬기를 그만뒀어요':'놀이를 그만뒀어요',2000)};
 // 놀이 고르기
 $('playPick').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;closeAll();const g=b.dataset.pg;if(g==='plain')act('play');else if(g==='snatch')startSnatch()});
 
@@ -2198,7 +2196,14 @@ $('scene').addEventListener('click',e=>{
   if(!hit)return;
   if(asleep()){say('쉿… 자고 있어요',1800);return}
   if(busy())return;
-  s.x.taps++;act('pet');
+});
+// 캐릭터를 누르면 쓰담쓰담 시작 (누른 채 문지르기)
+$('scene').addEventListener('pointerdown',e=>{
+  if(!found()||s.away||asleep()||busy()||G)return;
+  const sv=$('scene'),r=sv.getBoundingClientRect(),k=Math.min(r.width/200,r.height/180);
+  const vx=(e.clientX-r.left-(r.width-200*k)/2)/k,vy=(e.clientY-r.top-(r.height-180*k)/2)/k;
+  const cx=100+hopX;if(!(Math.abs(vx-cx)<=charBox.half+6&&vy>=charBox.top-6&&vy<=160))return;
+  e.preventDefault();s.x.taps++;startPet({x:vx,y:vy});
 });
 }
 </script>
