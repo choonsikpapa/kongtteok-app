@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612112345">
+<meta name="kt-version" content="202612120001">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -155,7 +155,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
     <div class="hd"><span id="hdIcon"></span><h1 id="title">콩떡이 키우기</h1><div class="day"><span id="day">DAY 1</span><span id="dayIcon"></span></div></div>
     <div class="lcd pb" id="lcd">
       <canvas id="intro" width="200" height="200" hidden aria-label="골목에 놓인 종이상자"></canvas>
-      <div id="mini" hidden><svg id="miniSv" viewBox="0 0 200 180" aria-label="미니게임"></svg><div id="miniHud"></div><button id="miniX">그만</button></div>
+      <div id="mini" hidden><svg id="miniSv" viewBox="0 0 200 180" shape-rendering="crispEdges" aria-label="미니게임"></svg><div id="miniHud"></div><button id="miniX">그만</button></div>
       <div id="hunt" hidden><canvas id="huntCv" width="200" height="180" aria-label="골목에서 콩떡이 찾기"></canvas><div id="huntHud"></div><div id="huntMsg"></div><button id="huntX">그만 찾기</button></div>
       <svg id="scene" viewBox="0 0 200 180" shape-rendering="crispEdges" aria-label="콩떡이의 방"><g id="lRoom"></g><g id="lShadow"></g><g id="lMove"><g id="lChar" style="transform-box:fill-box;transform-origin:50% 100%"></g><g id="lFx"></g></g></svg>
       <div class="tag" id="tagL"></div><div class="tag" id="tagR"></div>
@@ -1810,6 +1810,25 @@ function snTap(){
 }
 // ── 2. 문질러 씻기: 콩떡이 몸 위를 문지르면 거품이 생기고, 충분히 비비면 씻기 완료 ──
 const RUB_NEED=8,RUB_LEN=60;
+// 도트 거품: 반지름별로 1칸 네모를 쌓아 만든 동그라미 (테두리 · 하이라이트 · 그림자)
+const BUBC=new Map();
+function pxBubble(r,cx,cy){
+  let m=BUBC.get(r);
+  if(!m){
+    const inC=(x,y)=>x*x+y*y<=(r+.35)*(r+.35),rows=[];
+    for(let y=-r;y<=r;y++){let row='';for(let x=-r;x<=r;x++){
+      let ch='.';
+      if(inC(x,y)){const edge=!inC(x-1,y)||!inC(x+1,y)||!inC(x,y-1)||!inC(x,y+1);
+        ch=edge?'o':(x<=-r*.3&&y<=-r*.3&&x>=-r*.75&&y>=-r*.75)||(r<=3&&x===-1&&y===-1)?'w':(x+y>=r*.7)?'s':'f'}
+      row+=ch}rows.push(row)}
+    const P={o:'#6f9cc4',w:'#ffffff',s:'#cfe3f2',f:'#eef6fc'};let o='';
+    rows.forEach((row,j)=>{let i=0;while(i<row.length){const ch=row[i];if(ch==='.'){i++;continue}let w=1;while(i+w<row.length&&row[i+w]===ch)w++;o+=`<rect x="${i-r}" y="${j-r}" width="${w}" height="1" fill="${P[ch]}"/>`;i+=w}});
+    m=o;BUBC.set(r,m);
+  }
+  return`<g transform="translate(${cx} ${cy})">${m}</g>`;
+}
+// 터질 때: 거품 자리에 작은 반짝 도트 네 조각
+function pxPop(r,cx,cy){const d=r+1,c='#ffffff',e='#6f9cc4';return[[0,-d],[d,0],[0,d],[-d,0]].map(([x,y])=>`<rect x="${cx+x}" y="${cy+y}" width="1" height="1" fill="${c}"/><rect x="${cx+x+(x?Math.sign(x):0)}" y="${cy+y+(y?Math.sign(y):0)}" width="1" height="1" fill="${e}"/>`).join('')}
 function startRub(){
   if(!miniOpen('rub'))return;
   Object.assign(G,{len:0,n:0,bub:[],prev:null,down:false});
@@ -1831,7 +1850,13 @@ function rubLoop(t){
   if(!G||G.type!=='rub')return;
   if(G.doneAt&&t-G.doneAt>700){miniClose();act('wash');return}
   const pop=G.doneAt?(t-G.doneAt)/700:0;
-  miniSv().innerHTML=G.bub.map(b=>{const age=(t-b.t)/1000,r=b.r*(1+Math.min(.3,age*.1))*(1+pop*.6);if(pop>=1)return'';return`<circle cx="${b.x.toFixed(1)}" cy="${(b.y-age*1.5).toFixed(1)}" r="${r.toFixed(1)}" fill="rgba(255,255,255,${(.85-pop*.8).toFixed(2)})" stroke="rgba(150,190,230,${(.9-pop*.8).toFixed(2)})" stroke-width="1"/><circle cx="${(b.x-r*.35).toFixed(1)}" cy="${(b.y-age*1.5-r*.35).toFixed(1)}" r="${(r*.25).toFixed(1)}" fill="#fff"/>`}).join('');
+  miniSv().innerHTML=G.bub.map(b=>{
+    const age=(t-b.t)/1000,cx=Math.round(b.x),cy=Math.round(b.y-age*1.5),r=Math.min(7,Math.round(b.r+Math.min(1,age*.3)));
+    // 다 씻으면: 한 칸 부풀었다가 → 반짝 터지고 → 사라져요
+    if(pop<.45)return pxBubble(r+(pop>0?1:0),cx,cy);
+    if(pop<.8)return pxPop(r,cx,cy);
+    return'';
+  }).join('');
   G.raf=requestAnimationFrame(rubLoop);
 }
 // 입력
