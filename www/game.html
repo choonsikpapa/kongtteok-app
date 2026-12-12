@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612121334">
+<meta name="kt-version" content="202612121530">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -95,7 +95,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,.slot label:focu
 .trophy.no .art{filter:brightness(0) opacity(.85)}
 .trophy .nm{margin-top:3px;padding:1px 6px;background:#2b1a0e;box-shadow:0 0 0 2px #b07a42;white-space:nowrap}.shelf:has(.trophy:nth-child(4)) .trophy{flex:1 1 0;min-width:0}.shelf:has(.trophy:nth-child(4)) .trophy .nm{font-size:12px;padding:1px 3px;letter-spacing:-.5px}
 .trophy.cur .nm{background:#b07a42;color:#2b1a0e}
-.trophy .art{position:relative}.trophy .how{position:absolute;top:-2px;right:-4px;font-size:11px;padding:0 4px;background:#fff6dd;color:#2b1a0e;box-shadow:0 0 0 2px #2b1a0e}.trophy .how.dream{background:#d9ccff}
+.trophy .art{position:relative}.trophy .how{position:absolute;top:-2px;right:-4px;font-size:11px;padding:0 4px;background:#fff6dd;color:#2b1a0e;box-shadow:0 0 0 2px #2b1a0e}.trophy .how.dream{background:#d9ccff}.trophy .how.past{background:#e6d6b8}
 .memo{margin-top:12px;background:#fff6dd;box-shadow:0 0 0 3px #2b2320;padding:10px 12px}.memo h3{margin:0 0 6px;font-size:16px}.memo ol{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto}.memo li{display:flex;gap:10px;padding:5px 0;border-top:1px dashed #c9b48e;line-height:1.4}.memo li:first-child{border-top:0}.memo time{flex:0 0 auto;color:#8a6a48;min-width:4.6em}
 .shelflabel{color:#f2c14b;font:13px "DotGothic16",monospace;text-align:center;margin:0 0 2px}
 #dexInfo{min-height:48px}
@@ -405,7 +405,7 @@ const FORMS=[
   {id:'pope',n:'교황춘',d:'어떤 어린이든 어린이 기간 내내 스트레스를 40 이하로 지켰을 때 (붓다춘과 반반) · 성체라면 일주일 동안 스트레스를 40 이하로 지켰을 때',c:[],adult:1},
   {id:'horang',n:'호랑춘',d:'청학동이 애정을 듬뿍 받고 자랐을 때 (청학동만 될 수 있어요)',c:[],adult:1},
   {id:'genius',n:'지니어스춘',d:'어떤 어린이든 공부를 아주아주 많이 했을 때 · 성체라면 일주일 동안 공부를 아주 많이 했을 때',c:[],adult:1},
-  {id:'yagu',n:'야구춘',d:'장난꾸러기가 운동을 아주아주 많이 했을 때 · 성체라면 일주일 동안 운동을 아주 많이 했을 때',c:[],adult:1},
+  {id:'yagu',n:'야구춘',d:'장난꾸러기가 운동을 아주아주 많이 했을 때 · 성체라면 장난꾸러기 출신만, 일주일 동안 운동을 아주 많이 했을 때',c:[],adult:1},
   {id:'bath',n:'배쓰춘',d:'어떤 어린이든 씻기를 아주아주 많이 했을 때 · 성체라면 일주일 동안 씻기를 아주 많이 했을 때',c:[],adult:1},
   {id:'daehak',n:'대학생',d:'그 밖의 모든 어린이가 자라면 · 성체라면 일주일 동안 공부와 운동을 고루 했을 때',c:[],adult:1}
 ];
@@ -707,6 +707,12 @@ let idleMsg='',idleT=0;
 // 숨긴 능력치의 단서 대사
 function healthLine(){return s.health>=80?pick(['몸이 가뿐해!','오늘은 뭐든 할 수 있을 것 같아']):s.health>=50?pick(['컨디션 괜찮아','적당히 기운 있어']):pick(['요즘 몸이 좀 무거워…','기운이 조금 없네…'])}
 function intelLine(){return s.intel>=60?pick(['오늘 배운 거 알려 줄까?','구름은 작은 물방울로 되어 있대!','책 한 권 다 읽었어!']):s.intel>=25?pick(['그림책 읽는 거 재밌어','하나, 둘, 셋… 세어 볼래!','새로운 단어를 알았어']):pick(['이게 뭐야?','숫자는 어려워…','글자가 꼬불꼬불해'])}
+// 출신의 흔적: 성체가 되어도 어린이 때 버릇이 가끔 튀어나와요
+const ORIGIN_TRACE={
+  cheonghak:['아, 아니… 그렇사옵니다. 앗, 옛날 말투가!','소자… 아, 내가 방금 소자라고 했어?','부모님… 아니, 습관이 아직 남았나 봐','문안 인사 올리… 아, 안녕!'],
+  jangnan:['히히, 메롱! …앗, 나도 모르게','어릴 때처럼 몰래 장난치고 싶다','숨겨 둔 간식 어디 갔지? 히히','반창고 붙이고 뛰어놀던 때가 그립다'],
+  gibon:['그냥… 오늘도 좋다. 옛날부터 그랬어','느긋한 게 제일이야, 어릴 때부터','그냥 그렇다고… 헤헤','별일 없는 하루가 좋아']
+};
 function idleLine(now){
   const c=condition(),V=VOICE[voiceId()];
   if(COND_LINES[c])return V?vp(V.cond[c]):COND_LINES[c][stageIdx()];
@@ -714,6 +720,7 @@ function idleLine(now){
     const vid=voiceId(),pool=[vp(V.idle),vp(V.idle),vp(V.health[s.health>=50?0:1]),vp(V.aff[affIdx()])];
     if(vid!=='baby')pool.push(vp(V.intel[s.intel>=60?0:s.intel>=25?1:2]),V.time[todIdx()]);
     {const pp=personality();if(pp&&PIDLE[vid])pool.push(vp(PIDLE[vid][pp]),vp(PIDLE[vid][pp]))}
+    if(s.stage==='adult'&&!kdIn()&&ORIGIN_TRACE[s.origin]&&s.form!=='horang')pool.push(pick(ORIGIN_TRACE[s.origin]));
     let n;do n=pick(pool);while(n===idleMsg&&pool.length>1);
     idleMsg=legendMaybe()||n;idleT=now+7000;return idleMsg;
   }
@@ -822,7 +829,7 @@ const clamp=v=>Math.max(0,Math.min(100,v));
 const fresh=()=>({v:2,name:'콩떡이',boxStart:Date.now(),foundAt:null,hunger:30,happy:70,stress:20,fatigue:20,clean:80,health:80,affection:20,intel:10,
   cnt:{feed:0,exercise:0,play:0,pet:0,wash:0,study:0,sleep:0},items:Object.fromEntries(ITEMS.map(i=>[i.id,i.start])),
   form:'baby',seen:['baby'],lastStage:'baby',lastAff:0,stage:'',stageStart:0,judgeAt:0,sc:{bond:0,train:0,miss:0,stressEp:0,items:{banana:0,snack:0,fish:0},care:{feed:0,exercise:0,play:0,pet:0,wash:0,study:0,sleep:0}},nm:{},sleepUntil:0,badMin:0,last:Date.now(),
-  x:{items:0,taps:0,events:0,runs:0},away:null,runMin:0,runCool:0,event:null,evDay:'',evN:0,lastEv:'',giftDay:'',rainAt:0,perLast:'',dreamDay:'',life:{},formSince:0,lifeAt:0,lifePend:null,seenHow:{},album:[],sleepDay:'',kd:null,dreamDays:[],homeSeen:false});
+  x:{items:0,taps:0,events:0,runs:0},away:null,runMin:0,runCool:0,event:null,evDay:'',evN:0,lastEv:'',giftDay:'',rainAt:0,perLast:'',dreamDay:'',life:{},formSince:0,lifeAt:0,lifePend:null,seenHow:{},album:[],sleepDay:'',kd:null,dreamDays:[],homeSeen:false,origin:''});
 function sanitize(r){
   const f=fresh();if(!r||typeof r!=='object')return f;
   const o=Object.assign(f,{});
@@ -876,6 +883,11 @@ function sanitize(r){
   if(o.stage==='adult'&&!o.formSince)o.formSince=o.stageStart||Date.now();
   // 집에 오는 연출은 처음 상자를 열 때 한 번만 (이미 키우던 기록은 본 것으로)
   o.homeSeen=r.homeSeen===true||o.foundAt!==null;
+  // 출신 (어린이 때 모습). 예전 기록은 지금 모습 · 앨범 기록 · 거쳐 온 어린이 모습으로 찾아요
+  const KIDS=['cheonghak','gibon','jangnan'];
+  if(KIDS.includes(r.origin))o.origin=r.origin;
+  else if(o.stage==='child'&&KIDS.includes(o.form))o.origin=o.form;
+  else if(o.stage==='adult'){const a=o.album.find(x=>x.k==='child'&&KIDS.includes(x.f));const real=KIDS.filter(f=>o.seen.includes(f)&&o.seenHow[f]!=='dream');o.origin=a?a.f:real.length===1?real[0]:''}
   return o;
 }
 function load(){
@@ -889,7 +901,22 @@ function load(){
   }catch(e){}
   return fresh();
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}albumSync()}
+// ── 평생 앨범: 다시 시작해도 남아요 (지금까지 만난 모습 · 지난 콩떡이들) ──
+const AKEY='kongtteok-album';
+function albumG(){try{const g=JSON.parse(localStorage.getItem(AKEY));if(g&&Array.isArray(g.seen))return{seen:g.seen.filter(f=>FORM[f]),how:g.how||{},lives:Array.isArray(g.lives)?g.lives.slice(-30):[]}}catch(e){}return{seen:[],how:{},lives:[]}}
+let AG=null;
+function albumSync(){
+  if(!s||!found())return;AG=AG||albumG();let ch=false;
+  s.seen.forEach(f=>{if(!AG.seen.includes(f)){AG.seen.push(f);ch=true}const h=(s.seenHow||{})[f];if(h&&AG.how[f]!=='real'&&AG.how[f]!==h){AG.how[f]=h;ch=true}});
+  if(ch)try{localStorage.setItem(AKEY,JSON.stringify(AG))}catch(e){}
+}
+// 다시 시작할 때: 지금 콩떡이를 '지난 콩떡이'로 앨범에 남겨요
+function albumFarewell(){
+  if(!found())return;albumSync();AG=AG||albumG();
+  AG.lives.push({name:s.name,origin:s.origin||'',form:s.form,days:Math.floor((Date.now()-s.foundAt)/DAY)+1,at:s.foundAt});AG.lives=AG.lives.slice(-30);
+  try{localStorage.setItem(AKEY,JSON.stringify(AG))}catch(e){}
+}
 
 let charBox={half:30,top:90};
 let s=load(),anim='',animEnd=0,msgT=0,fr=0,wx=0,lastCall=0,lastAct='';
@@ -993,7 +1020,7 @@ function devShift(m){
 function devSetForm(id){
   const f=FORM[id],now=Date.now();if(!f)return;
   if(!found()){s.boxStart=now-BOX_MS;tick()}
-  s.form=id;s.stage=id==='baby'?'baby':f.child?'child':'adult';s.stageStart=now;
+  s.form=id;s.stage=id==='baby'?'baby':f.child?'child':'adult';s.stageStart=now;if(f.child)s.origin=id;
   s.judgeAt=s.stage==='baby'?now+BABY_JUDGE:s.stage==='child'?judgeTime(now+CHILD_MIN+Math.random()*CHILD_SPAN):0;
   s.sc={bond:0,train:0,miss:0,stressEp:0,stressMax:s.stress,items:{banana:0,snack:0,fish:0},care:{feed:0,exercise:0,play:0,pet:0,wash:0,study:0,sleep:0}};s.nm={};
   if(!s.seen.includes(id))s.seen.push(id);
@@ -1052,7 +1079,7 @@ function checkEvo(){
     const c=s.sc.care,mi=s.sc.miss||0;
     const to=mi>=2||c.exercise-c.study>=3?'jangnan':mi===0&&s.sc.bond>=6&&c.study>=c.exercise?'cheonghak':'gibon';
     const prev=fullName();
-    s.form=to;s.stage='child';s.stageStart=now;s.judgeAt=judgeTime(now+CHILD_MIN+Math.random()*CHILD_SPAN);
+    s.form=to;s.origin=to;s.stage='child';s.stageStart=now;s.judgeAt=judgeTime(now+CHILD_MIN+Math.random()*CHILD_SPAN);
     s.sc={bond:0,train:0,miss:0,stressEp:0,stressMax:s.stress,items:{banana:0,snack:0,fish:0},care:{feed:0,exercise:0,play:0,pet:0,wash:0,study:0,sleep:0}};s.nm={};
     if(!s.seen.includes(to))s.seen.push(to);s.seenHow[to]='real';addAlbum('child',to);
     say(`${prev}가 ${fullName()}로 진화했어요!`,5000);flash();setAnim('evo',2600);
@@ -1097,7 +1124,7 @@ function lifeOf(L=lifeSum()){
   if(L.banana>0&&L.snack>0&&L.fish>0&&L.banana+L.snack+L.fish>=7)return'chungu';  // 특별 고구마 3종 포함 7개
   {const T=lifeStress();if(T.n>=5&&T.max<=40)return'calm';}                        // 일주일 동안 스트레스 40 이하 → 붓다춘·교황춘 (기록이 5일 이상 있을 때)
   if(L.study>=30)return'genius';                                                    // 공부 30회
-  if(L.exercise>=30)return'yagu';                                                   // 운동 30회
+  if(L.exercise>=30&&s.origin==='jangnan')return'yagu';                            // 운동 30회 (장난꾸러기 출신만)                                                   // 운동 30회
   if(L.wash>=30)return'bath';                                                       // 씻기 30회
   if(L.study>=20&&L.exercise>=10)return'daehak';                                    // 공부 20 + 운동 10
   return null;
@@ -1968,11 +1995,13 @@ function formArt(f){
   return`<svg viewBox="36 18 128 150" shape-rendering="crispEdges">${g}</svg>`;
 }
 function drawDex(){
-  const kids=FORMS.filter(f=>f.child),adults=FORMS.filter(f=>f.adult),seenA=adults.filter(f=>s.seen.includes(f.id)).length;
-  $('dexSum').textContent=`지금 모습: ${fullName()} · 성체 발견 ${seenA} / ${adults.length}. 진열된 모습을 누르면 설명을 볼 수 있어요.`;
-  const tro=f=>{const seen=s.seen.includes(f.id),cur=f.id===s.form,how=(s.seenHow||{})[f.id];return`<button class="trophy${seen?'':' no'}${cur?' cur':''}" data-fm="${f.id}" aria-label="${seen?f.n+(how==='dream'?' (꿈에서 본 모습)':''):'미발견'}"><span class="art">${formArt(f)}${seen&&f.id!==s.form?`<span class="how${how==='dream'?' dream':''}">${how==='dream'?'꿈':'사진'}</span>`:''}</span><span class="nm">${seen?f.n:'???'}</span></button>`};
+  AG=AG||albumG();const seenAny=id=>s.seen.includes(id)||AG.seen.includes(id);
+  const kids=FORMS.filter(f=>f.child),adults=FORMS.filter(f=>f.adult),seenA=adults.filter(f=>seenAny(f.id)).length;
+  $('dexSum').textContent=`지금 모습: ${fullName()}${s.origin&&FORM[s.origin]?` (${FORM[s.origin].n} 출신)`:''} · 성체 발견 ${seenA} / ${adults.length}. 진열된 모습을 누르면 설명을 볼 수 있어요.`;
+  // 이번 콩떡이가 만난 모습은 '사진'·'꿈', 지난 콩떡이들만 만난 모습은 '추억'
+  const tro=f=>{const mine=s.seen.includes(f.id),seen=seenAny(f.id),cur=f.id===s.form,how=mine?(s.seenHow||{})[f.id]:'past';const tag=how==='dream'?'꿈':how==='past'?'추억':'사진';return`<button class="trophy${seen?'':' no'}${cur?' cur':''}" data-fm="${f.id}" aria-label="${seen?f.n+(how==='dream'?' (꿈에서 본 모습)':how==='past'?' (지난 콩떡이가 만난 모습)':''):'미발견'}"><span class="art">${formArt(f)}${seen&&!cur?`<span class="how${how==='dream'?' dream':how==='past'?' past':''}">${tag}</span>`:''}</span><span class="nm">${seen?f.n:'???'}</span></button>`};
   const shelf=(label,list)=>`<p class="shelflabel">${label}</p><div class="shelf">${list.map(tro).join('')}</div>`;
-  $('dex').innerHTML=`<div class="shelfbox"><div class="drape"></div>${shelf('아깽이',[FORM.baby])}${shelf('어린이',kids)}${shelf('성체',adults.slice(0,4))}${shelf('',adults.slice(4))}</div><p id="dexInfo" class="small">'사진'은 ${s.name}가 직접 지나온 모습, '꿈'은 꿈속에서 만난 모습이에요. 성체가 된 뒤에도 일주일을 어떻게 지내느냐에 따라 다른 모습으로 바뀔 수 있어요.</p>${albumHTML()}`;
+  $('dex').innerHTML=`<div class="shelfbox"><div class="drape"></div>${shelf('아깽이',[FORM.baby])}${shelf('어린이',kids)}${shelf('성체',adults.slice(0,4))}${shelf('',adults.slice(4))}</div><p id="dexInfo" class="small">'사진'은 ${s.name}가 직접 지나온 모습, '꿈'은 꿈속에서 만난 모습, '추억'은 지난 콩떡이들이 남긴 모습이에요. 성체가 된 뒤에도 일주일을 어떻게 지내느냐에 따라 다른 모습으로 바뀔 수 있어요.</p>${albumHTML()}`;
 }
 // 이 아이의 기록
 const ALBUM_T={found:f=>'골목 종이상자에서 아깽이를 만났어요',child:f=>`${ro(FORM[f].n)} 자랐어요`,adult:f=>`성체 ${jo(FORM[f].n,'이','가')} 되었어요`,change:f=>`${ro(FORM[f].n)} 변했어요`,dream:f=>`꿈속에서 ${jo(FORM[f].n,'이','가')} 되어 봤어요`,run:f=>'쪽지를 남기고 가출했어요',found2:f=>'골목에서 찾아 데려왔어요',back:f=>'혼자 집에 돌아왔어요',keep:f=>'지금 모습 그대로 지내기로 했어요',kidday:f=>`꿈속에서 ${FORM[f].n} 시절로 돌아가 하루를 함께 보냈어요`,kidtry:f=>`꿈속에서 ${FORM[f].n} 시절을 잠깐 만났어요`};
@@ -1980,11 +2009,13 @@ function albumHTML(){
   if(!found())return'';
   const days=Math.floor((Date.now()-s.foundAt)/DAY)+1,md=t=>{const d=new Date(t);return`${d.getMonth()+1}월 ${d.getDate()}일`};
   const list=(s.album||[]).slice().reverse().filter(a=>ALBUM_T[a.k]).map(a=>`<li><time>${md(a.t)}</time><span>${ALBUM_T[a.k](a.f||s.form)}</span></li>`).join('');
-  return`<div class="memo"><h3>${s.name}와 함께한 지 ${days}일째</h3><ol>${list||'<li>아직 기록이 없어요</li>'}</ol></div>`;
+  AG=AG||albumG();
+  const past=AG.lives.slice().reverse().map(l=>`<li><time>${md(l.at)}</time><span>${l.name} · ${l.origin&&FORM[l.origin]?FORM[l.origin].n+' 출신 ':''}${FORM[l.form]?FORM[l.form].n:''} · ${l.days}일 함께했어요</span></li>`).join('');
+  return`<div class="memo"><h3>${s.name}와 함께한 지 ${days}일째${s.origin&&FORM[s.origin]?` · ${FORM[s.origin].n} 출신`:''}</h3><ol>${list||'<li>아직 기록이 없어요</li>'}</ol></div>${past?`<div class="memo"><h3>지난 콩떡이들</h3><ol>${past}</ol></div>`:''}`;
 }
-$('dex').addEventListener('click',e=>{const b=e.target.closest('[data-fm]');if(!b)return;const f=FORM[b.dataset.fm],seen=s.seen.includes(f.id);
-  const how=(s.seenHow||{})[f.id];
-  $('dexInfo').innerHTML=`<b>${seen?f.n:'??? (아직 만나지 못했어요)'}</b> · ${f.id==='baby'?'시작 모습':f.child?'어린이':'성체'}${seen?how==='dream'?' · 💭 꿈에서 본 모습':f.id===s.form?' · 지금 모습':' · 📷 지나온 모습':''}<br>${f.d}${f.child&&!seen&&s.stage==='adult'?'<br><small>성체가 된 뒤, 이 모습답게 하루를 보내면 꿈에서 만날 수 있을지도 몰라요</small>':''}`});
+$('dex').addEventListener('click',e=>{const b=e.target.closest('[data-fm]');if(!b)return;const f=FORM[b.dataset.fm];AG=AG||albumG();const mine=s.seen.includes(f.id),seen=mine||AG.seen.includes(f.id);
+  const how=mine?(s.seenHow||{})[f.id]:'past';
+  $('dexInfo').innerHTML=`<b>${seen?f.n:'??? (아직 만나지 못했어요)'}</b> · ${f.id==='baby'?'시작 모습':f.child?'어린이':'성체'}${seen?how==='dream'?' · 💭 꿈에서 본 모습':how==='past'?' · 🕰 지난 콩떡이가 만난 모습':f.id===s.form?' · 지금 모습':' · 📷 지나온 모습':''}<br>${f.d}${f.child&&!seen&&s.stage==='adult'?'<br><small>성체가 된 뒤, 이 모습답게 하루를 보내면 꿈에서 만날 수 있을지도 몰라요</small>':''}`});
 function openD(id){closeAll();$(id).classList.add('on');const b=$(id).querySelector('[data-close]');b&&b.focus()}
 function closeAll(){document.querySelectorAll('.dim').forEach(d=>d.classList.remove('on'))}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeAll);
@@ -2387,7 +2418,7 @@ $('bImp').onclick=()=>importText($('io').value.trim());
 $('impFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{$('io').value=t;importText(t.trim())});e.target.value=''};
 $('bReset').onclick=()=>$('rsBox').classList.add('on');
 $('rsN').onclick=()=>$('rsBox').classList.remove('on');
-$('rsY').onclick=()=>{const nm=s.name;s=fresh();s.name=nm;save();$('rsBox').classList.remove('on');closeAll();say('새 종이상자가 도착했어요!');tick()};
+$('rsY').onclick=()=>{albumFarewell();const nm=s.name;s=fresh();s.name=nm;save();$('rsBox').classList.remove('on');closeAll();say('새 종이상자가 도착했어요!');tick()};
 
 function openEvent(){
   if(!s.event)return;const e=EV[s.event.id];
@@ -2440,7 +2471,7 @@ $('dev').addEventListener('click',e=>{const b=e.target.closest('[data-dv]');if(!
   else if(a==='best'||a==='worst'||a==='mid'){const good={hunger:0,happy:100,stress:0,fatigue:0,clean:100,health:100,affection:100,intel:100};DEV_STATS.forEach(k=>s[k]=a==='mid'?50:a==='best'?good[k]:100-good[k])}
   else if(a.startsWith('reset')){
     if(!devArm||devArm.a!==a){devArm={a,until:Date.now()+3000};$('dev').querySelectorAll('[data-dv^="reset"]').forEach(x=>x.textContent=x.dataset.t);b.textContent='한 번 더 누르면 시작';return}
-    devArm=null;b.textContent=b.dataset.t;const nm=s.name;s=fresh();s.name=nm;if(a==='reset-baby')s.boxStart=Date.now()-BOX_MS;closeAll();say(a==='reset-baby'?'아깽이부터 다시 시작해요':'새 종이상자가 도착했어요!');tick();
+    devArm=null;b.textContent=b.dataset.t;albumFarewell();const nm=s.name;s=fresh();s.name=nm;if(a==='reset-baby')s.boxStart=Date.now()-BOX_MS;closeAll();say(a==='reset-baby'?'아깽이부터 다시 시작해요':'새 종이상자가 도착했어요!');tick();
   }
   else if(a==='off'){DEV=false;try{localStorage.setItem('kt-dev','0')}catch(e){}}
   save();render()});
