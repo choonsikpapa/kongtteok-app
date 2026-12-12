@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612122331">
+<meta name="kt-version" content="202612122355">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -267,7 +267,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
 
 <div class="dim" id="dSet"><div class="sheet">
   <div class="top"><h2>설정</h2><button class="pbtn" data-close>닫기</button></div>
-  <div id="bgNote" hidden><p class="small">배경 확대 <select id="bgZ"></select> · 직접 넣은 방 배경을 크게 할수록 방이 넓어 보이고, <span class="nm">콩떡이</span>가 움직이면 방이 따라 움직여요.</p></div>
+  <div id="bgNote" hidden><p class="small">배경 확대 <select id="bgZ"></select> · 직접 넣은 방 배경을 크게 할수록 방이 넓어 보이고, <span class="petnm">콩떡이</span>가 움직이면 방이 따라 움직여요.</p></div>
   <h3>이름</h3>
   <div class="namerow"><input type="text" id="nmIn" maxlength="8" aria-label="이름"></div>
   <h3>캐릭터 이미지</h3>
@@ -2309,7 +2309,7 @@ function render(){
   $('stagebar').innerHTML=stageLine(now);
   $('iAff').textContent=found()?affStage():'—';
   const p=personality();$('iPer').textContent=!found()?'—':p?PERS[p]:'알아가는 중';
-  $('title').textContent=s.name+' 키우기';document.title=s.name+' 키우기';$('albT').textContent=s.name+' 앨범';document.querySelectorAll('.nm').forEach(e=>e.textContent=s.name);$('scene').setAttribute('aria-label',s.name+'의 방');$('huntCv').setAttribute('aria-label','골목에서 '+s.name+' 찾기');
+  $('title').textContent=s.name+' 키우기';document.title=s.name+' 키우기';$('albT').textContent=s.name+' 앨범';document.querySelectorAll('.petnm').forEach(e=>e.textContent=s.name);$('scene').setAttribute('aria-label',s.name+'의 방');$('huntCv').setAttribute('aria-label','골목에서 '+s.name+' 찾기');
   $('day').textContent='DAY '+(found()?Math.floor((now-s.foundAt)/DAY)+1:0);
   setL('dayIcon',icon(night?'moon':'sun'));
   const off=!found()||night||busy()||!!s.away;
