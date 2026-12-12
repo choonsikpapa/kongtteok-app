@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612121631">
+<meta name="kt-version" content="202612122040">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -33,6 +33,7 @@ body{margin:0;background:var(--bg);background-image:linear-gradient(45deg,rgba(0
 .day svg{width:24px;height:24px;display:block}
 .lcd{position:relative;aspect-ratio:10/9;overflow:hidden;background:#000;margin:6px 3px 3px}
 .lcd>canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;object-fit:cover;z-index:1}.lcd>canvas[hidden]{display:none}
+#launch{position:fixed;inset:0;z-index:9999;background:#f9d893;touch-action:none}#launch canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
 .lcd #homeIn{position:absolute;inset:0;z-index:8;cursor:pointer}#homeIn[hidden]{display:none}#hiCv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}#hiBlack{position:absolute;inset:0;background:#0b0820;opacity:1;pointer-events:none}
 .lcd #dreamIn{position:absolute;inset:0;z-index:7;cursor:pointer}#dreamIn[hidden]{display:none}#diCv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}#diBlack{position:absolute;inset:0;background:#0b0820;opacity:0;pointer-events:none}
 .lcd.mini-on .tag,.lcd.mini-on .evb{visibility:hidden}#mini{position:absolute;inset:0;z-index:5;touch-action:none;user-select:none;-webkit-user-select:none}#mini[hidden]{display:none}#miniSv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}#miniHud{position:absolute;left:6px;right:70px;top:6px;display:flex;gap:6px;justify-content:space-between;pointer-events:none}#miniHud span{background:#fffaf0;color:#2b2320;padding:2px 8px;font-size:14px;box-shadow:0 0 0 2px #2b2320;display:flex;align-items:center;gap:6px}#miniX{position:absolute;right:6px;top:6px;font:14px "DotGothic16",monospace;min-height:30px;padding:0 10px;border:0;background:#f2c14b;color:#2b2320;box-shadow:0 0 0 2px #2b2320;cursor:pointer}
@@ -2598,6 +2599,36 @@ $('scene').addEventListener('pointerdown',e=>{
   e.preventDefault();s.x.taps++;startPet({x:vx,y:vy});
 });
 }
+
+// ── 앱을 켤 때 연출: 노란 체크 배경 위로 발자국이 콩콩 찍히고 → 밝게 사라지며 게임 시작 (누르면 건너뛰기) ──
+(()=>{
+  try{if(localStorage.getItem('kt-nolaunch')==='1')return}catch(e){}
+  const PAW=["................", "................", ".......ppp......", "......ppppp.....", ".ppp..ppppp.....", "ppppp..ppp......", "ppppp......ppp..", ".ppp......ppppp.", "..........ppppp.", "...pppppp..ppp..", "..pppppppp......", ".pppppppppp.....", ".pppppppppp.....", "..pppppppp......", "...pppppp.......", "................"];
+  const box=document.createElement('div');box.id='launch';
+  const cv=document.createElement('canvas');box.appendChild(cv);document.body.appendChild(box);
+  const W=120,H=Math.max(200,Math.round(120*innerHeight/Math.max(1,innerWidth)));cv.width=W;cv.height=H;
+  const x=cv.getContext('2d');x.imageSmoothingEnabled=false;
+  const PS=document.createElement('canvas');PS.width=PS.height=16;{const t=PS.getContext('2d');t.fillStyle='#db7a6a';PAW.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch==='p')t.fillRect(i,j,1,1)}))}
+  // 아래에서 가운데로 왼발·오른발 번갈아 6걸음
+  const n=6,gap=Math.min(32,(H*.62)/n),STEPS=[...Array(n)].map((_,i)=>[i%2?80:38,Math.round(H-26-i*gap),i%2?12:-13]);
+  const T={bg:350,start:450,step:330,out:450+330*n+400,end:450+330*n+1100};
+  const ease=p=>1-Math.pow(1-p,3);let t0=performance.now(),done=false;
+  function frame(now){
+    if(done)return;const t=now-t0;x.imageSmoothingEnabled=false;
+    for(let y=0;y<H;y+=8)for(let xx=0;xx<W;xx+=8){x.fillStyle=((xx+y)/8)%2?'#f1cc85':'#f9d893';x.fillRect(xx,y,8,8)}
+    if(t<T.bg){x.fillStyle=`rgba(249,216,147,${1-t/T.bg})`;x.fillRect(0,0,W,H)}
+    STEPS.forEach(([sx,sy,r],i)=>{
+      const a=t-(T.start+i*T.step);if(a<0)return;
+      x.save();x.translate(sx,sy);x.rotate(r*Math.PI/180);const k=a<160?3-ease(a/160):2;x.scale(k,k);x.drawImage(PS,-8,-8);x.restore();
+      if(a<220){x.fillStyle=`rgba(255,246,221,${1-a/220})`;[[-16,8],[16,10],[0,16]].forEach(([dx,dy])=>x.fillRect(Math.round(sx+dx*(1+a/220)),sy+dy,2,2))}
+    });
+    if(t>T.out)box.style.opacity=Math.max(0,1-(t-T.out)/(T.end-T.out)).toFixed(3);
+    if(t>=T.end){done=true;box.remove();return}
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  box.addEventListener('pointerdown',()=>{const t=performance.now()-t0;if(t<T.out)t0=performance.now()-T.out});
+})();
 </script>
 <script>
 // ── 안드로이드 앱 전용: 알림 · 뒤로 가기 (웹에서는 아무것도 안 함) ──
