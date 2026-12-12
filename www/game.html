@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612122116">
+<meta name="kt-version" content="202612122132">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -1178,8 +1178,7 @@ function openBye(){
   closeAll();
   if(!found()){say('아직 상자 안에 아무도 없어요',2500);return}
   if(s.away){say(`먼저 ${s.name}${hasBat(s.name)?'을':'를'} 찾아와야 해요`,3000);return}
-  if(kdIn()){say('꿈속에 있는 동안에는 떠나보낼 수 없어요',3000);return}
-  const adult=s.stage==='adult',f=letterForm(s.form),nm=escH(s.name);
+  const real=realSelf(),adult=real.stage==='adult',f=letterForm(real.form),nm=escH(s.name);
   $('byT').textContent=adult?'🏡 마을로 이사':'👪 부모님이 오셨어요';
   $('byBody').innerHTML=(adult
     ?`<p><b>${nm}</b>${hasBat(s.name)?'이':'가'} 마을로 이사를 가고 싶대요.</p>`
@@ -1189,11 +1188,14 @@ function openBye(){
   $('byNo').textContent=adult?'아직 함께 있을래':'조금만 더 함께 있을래';
   openD('dBye');
 }
+// 꿈속이면 꿈에서 깨기 전의 진짜 모습으로 떠나요
+const realSelf=()=>kdIn()?{form:s.kd.prevForm,stage:s.kd.prevStage}:{form:s.form,stage:s.stage};
 function doBye(mail){
-  closeAll();const adult=s.stage==='adult',name=s.name,now=Date.now();
+  closeAll();const adult=realSelf().stage==='adult',name=s.name,now=Date.now();
   byePlay(adult?'move':'parent',name,()=>{
+    if(s.kd){if(s.kd.st==='in'){s.form=s.kd.prevForm;s.stage=s.kd.prevStage}s.kd=null}
     albumFarewell({bye:adult?'move':'parent',left:now,mail:!!mail,got:mail?[]:undefined,next:mail?now+DAY*(.8+Math.random()*.5):undefined});
-    s=fresh();save();render();
+    s=fresh();s.name=name;save();render();
     say('골목에 새 종이상자가 놓여 있어요…',5000);
   });
 }
