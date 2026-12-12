@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612122040">
+<meta name="kt-version" content="202612122059">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -202,7 +202,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
 </div></div>
 
 <div class="dim" id="dDex"><div class="sheet">
-  <div class="top"><h2>콩떡이 앨범</h2><button class="pbtn" data-close>닫기</button></div>
+  <div class="top"><h2 id="albT">콩떡이 앨범</h2><button class="pbtn" data-close>닫기</button></div>
   <p id="dexSum"></p>
   <div id="dex"></div>
 </div></div>
@@ -248,7 +248,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
 
 <div class="dim" id="dSet"><div class="sheet">
   <div class="top"><h2>설정</h2><button class="pbtn" data-close>닫기</button></div>
-  <div id="bgNote" hidden><p class="small">배경 확대 <select id="bgZ"></select> · 직접 넣은 방 배경을 크게 할수록 방이 넓어 보이고, 콩떡이가 움직이면 방이 따라 움직여요.</p></div>
+  <div id="bgNote" hidden><p class="small">배경 확대 <select id="bgZ"></select> · 직접 넣은 방 배경을 크게 할수록 방이 넓어 보이고, <span class="nm">콩떡이</span>가 움직이면 방이 따라 움직여요.</p></div>
   <h3>이름</h3>
   <div class="namerow"><input type="text" id="nmIn" maxlength="8" aria-label="이름"></div>
   <h3>캐릭터 이미지</h3>
@@ -704,7 +704,7 @@ Object.assign(VOICE,{
     act:{feed:['트로피도 배는 고프답니다… 반짝','광택 유지에는 고구마가 최고죠','감사히 먹겠어요, 영광입니다'],exercise:['받침대 위에서 제자리 뛰기!','움직이면 광이 나요, 반짝반짝','동상이라 몸이 좀 무겁네요'],play:['우승 기념 놀이 시작!','이번 판도 내가 일등이야','같이 시상대에 올라가요'],pet:['광내 주는 거죠? 더 반짝여요','지문 묻어도 괜찮아요, 영광이니까','쓰담쓰담 = 광택 +1'],wash:['먼지 한 톨 없는 트로피가 될게요','반짝반짝 광택 완료!','물기는 꼭 닦아 주세요, 녹슬면 안 돼요'],study:['우승 소감을 연습 중이에요','명예의 전당 역사를 공부해요','영광은 노력에서 온대요'],sleep:['진열장 불 꺼 주세요… 쿨쿨','꿈에서도 시상식이에요']},
     sp:{full:['배불러서 받침대가 삐걱거려요'],tired:['오늘은 그만 진열될래요…'],stress:['먼지가 쌓이는 기분이에요…']},
     cond:mkCond(['금이 간 것 같아요… 아야','배고파요… 광이 안 나요','먼지가 잔뜩 쌓인 기분이에요','진열장에 너무 오래 서 있었어요','광택이 흐려졌어요… 닦아 주세요','아무도 안 봐 주면 쓸쓸해요']),
-    idle:['반짝… 나는 너와 함께한 시간의 증표야','모든 콩떡이를 만난 너에게 주는 상이야','움직이면 광이 날아가요… 가만히','오늘도 진열장 맨 위에서 빛나는 중','우승 소감: 다 네 덕분이야!','먼지 좀 닦아 줄래? 반짝반짝하게'],
+    idle:['반짝… 나는 너와 함께한 시간의 증표야','모든 모습을 만난 너에게 주는 상이야','움직이면 광이 날아가요… 가만히','오늘도 진열장 맨 위에서 빛나는 중','우승 소감: 다 네 덕분이야!','먼지 좀 닦아 줄래? 반짝반짝하게'],
     health:[['광택 최고! 오늘도 눈부셔요'],['광이 좀 죽었어요…']],
     intel:[['명예의 전당 역사는 다 외웠어요'],['아직 배울 게 많아요'],['트로피는 공부보단 빛나는 게 일이에요']],
     aff:['처음 뵙겠습니다, 영광입니다','함께라서 더 빛나요','당신이 나의 첫 번째 우승자예요','당신은 내 인생의 금메달이에요'],
@@ -1227,11 +1227,11 @@ const DREAM_ORDER=['stars','moon','clouds','potato','back','front','spark'];
 const kdIn=()=>!!(s.kd&&s.kd.st==='in');
 function kidDreamOffer(f){
   s.kd={f,st:'offer',day:dayKey(Date.now())};
-  setTimeout(()=>{say(`${s.name}가 어젯밤 ${KID_DREAM[f].how} 콩떡이가 된 꿈을 꿨대요… 💭 버튼을 눌러 보세요`,6000);render()},4300);
+  setTimeout(()=>{say(`${s.name}가 어젯밤 ${KID_DREAM[f].how}이 된 꿈을 꿨대요… 💭 버튼을 눌러 보세요`,6000);render()},4300);
 }
 function openKid(){
   if(!s.kd)return;const D=KID_DREAM[s.kd.f];
-  $('kidBody').innerHTML=`<p>어젯밤 ${s.name}가 <b>${D.how} 콩떡이</b>가 된 꿈을 꿨대요.</p><p>꿈속으로 들어가면 <b>오늘 밤 10시까지</b> 그 모습으로 지내요. 서로 다른 돌봄을 <b>${KD_NEED}가지</b> 이상 해 주면 앨범에 사진으로 남아요.</p><p class="small">진짜로 어린이로 돌아가는 건 아니에요. 밤 10시에 원래 ${FORM[s.form].n}(으)로 돌아오고, 이날은 진화 · 변신 판정과 생활 기록에 영향이 없어요.</p>`;
+  $('kidBody').innerHTML=`<p>어젯밤 ${s.name}가 <b>${D.how}</b>이 된 꿈을 꿨대요.</p><p>꿈속으로 들어가면 <b>오늘 밤 10시까지</b> 그 모습으로 지내요. 서로 다른 돌봄을 <b>${KD_NEED}가지</b> 이상 해 주면 앨범에 사진으로 남아요.</p><p class="small">진짜로 어린이로 돌아가는 건 아니에요. 밤 10시에 원래 ${FORM[s.form].n}(으)로 돌아오고, 이날은 진화 · 변신 판정과 생활 기록에 영향이 없어요.</p>`;
   openD('dKid');
 }
 function enterDream(){
@@ -2031,7 +2031,7 @@ function render(){
   $('stagebar').innerHTML=stageLine(now);
   $('iAff').textContent=found()?affStage():'—';
   const p=personality();$('iPer').textContent=!found()?'—':p?PERS[p]:'알아가는 중';
-  $('title').textContent=s.name+' 키우기';
+  $('title').textContent=s.name+' 키우기';document.title=s.name+' 키우기';$('albT').textContent=s.name+' 앨범';document.querySelectorAll('.nm').forEach(e=>e.textContent=s.name);$('scene').setAttribute('aria-label',s.name+'의 방');$('huntCv').setAttribute('aria-label','골목에서 '+s.name+' 찾기');
   $('day').textContent='DAY '+(found()?Math.floor((now-s.foundAt)/DAY)+1:0);
   setL('dayIcon',icon(night?'moon':'sun'));
   const off=!found()||night||busy()||!!s.away;
@@ -2062,15 +2062,15 @@ function drawDex(){
   $('dexSum').textContent=`지금 모습: ${fullName()}${s.origin&&FORM[s.origin]?` (${FORM[s.origin].n} 출신)`:''} · 성체 발견 ${seenA} / ${adults.length}. 진열된 모습을 누르면 설명을 볼 수 있어요.`;
   // 이번 콩떡이가 만난 모습은 '사진'·'꿈', 지난 콩떡이들만 만난 모습은 '추억'
   const tro=f=>{if(f.id==='trophy'&&!tUnlocked)return`<button class="trophy no${tReady?' glow':''}" data-fm="trophy" aria-label="${tReady?'빛나는 실루엣 · 눌러 보세요':'미발견'}"><span class="art">${formArt(f)}</span><span class="nm">${tReady?'눌러 보세요!':'???'}</span></button>`;
-    const mine=s.seen.includes(f.id),seen=seenAny(f.id)||(f.id==='trophy'&&tUnlocked),cur=f.id===s.form,how=mine?(s.seenHow||{})[f.id]:'past';const tag=how==='dream'?'꿈':how==='past'?'추억':'사진';return`<button class="trophy${seen?'':' no'}${cur?' cur':''}" data-fm="${f.id}" aria-label="${seen?f.n+(how==='dream'?' (꿈에서 본 모습)':how==='past'?' (지난 콩떡이가 만난 모습)':''):'미발견'}"><span class="art">${formArt(f)}${seen&&!cur?`<span class="how${how==='dream'?' dream':how==='past'?' past':''}">${tag}</span>`:''}</span><span class="nm">${seen?f.n:'???'}</span></button>`};
+    const mine=s.seen.includes(f.id),seen=seenAny(f.id)||(f.id==='trophy'&&tUnlocked),cur=f.id===s.form,how=mine?(s.seenHow||{})[f.id]:'past';const tag=how==='dream'?'꿈':how==='past'?'추억':'사진';return`<button class="trophy${seen?'':' no'}${cur?' cur':''}" data-fm="${f.id}" aria-label="${seen?f.n+(how==='dream'?' (꿈에서 본 모습)':how==='past'?' (지난 아이가 만난 모습)':''):'미발견'}"><span class="art">${formArt(f)}${seen&&!cur?`<span class="how${how==='dream'?' dream':how==='past'?' past':''}">${tag}</span>`:''}</span><span class="nm">${seen?f.n:'???'}</span></button>`};
   const shelf=(label,list)=>`<p class="shelflabel">${label}</p><div class="shelf">${list.map(tro).join('')}</div>`;
-  $('dex').innerHTML=`<div class="shelfbox"><div class="drape"></div>${shelf('아깽이',[FORM.baby])}${shelf('어린이',kids)}${shelf('성체',adults.slice(0,3))}${shelf('',adults.slice(3,6))}${shelf('',adults.slice(6))}${shelf('명예의 전당',[FORM.trophy])}</div><p id="dexInfo" class="small">'사진'은 ${s.name}가 직접 지나온 모습, '꿈'은 꿈속에서 만난 모습, '추억'은 지난 콩떡이들이 남긴 모습이에요. 성체가 된 뒤에도 일주일을 어떻게 지내느냐에 따라 다른 모습으로 바뀔 수 있어요.</p>${albumHTML()}`;
+  $('dex').innerHTML=`<div class="shelfbox"><div class="drape"></div>${shelf('아깽이',[FORM.baby])}${shelf('어린이',kids)}${shelf('성체',adults.slice(0,3))}${shelf('',adults.slice(3,6))}${shelf('',adults.slice(6))}${shelf('명예의 전당',[FORM.trophy])}</div><p id="dexInfo" class="small">'사진'은 ${s.name}가 직접 지나온 모습, '꿈'은 꿈속에서 만난 모습, '추억'은 지난 아이들이 남긴 모습이에요. 성체가 된 뒤에도 일주일을 어떻게 지내느냐에 따라 다른 모습으로 바뀔 수 있어요.</p>${albumHTML()}`;
 }
 // ── 트로피춘: 앨범의 모든 콩떡이(트로피춘 제외)를 만나면 명예의 전당 실루엣이 빛나요 ──
 function albumCount(){AG=AG||albumG();const all=FORMS.filter(f=>!f.special),n=all.filter(f=>s.seen.includes(f.id)||AG.seen.includes(f.id)).length;return[n,all.length]}
 function albumComplete(){const [n,t]=albumCount();return n>=t}
 function trophyBlock(){
-  if(!found())return'아직 콩떡이를 만나기 전이에요';
+  if(!found())return'아직 아이를 만나기 전이에요';
   if(s.form==='trophy')return'이미 트로피춘이에요!';
   if(s.stage!=='adult')return'성체가 되면 트로피춘으로 진화할 수 있어요. 성체가 된 뒤 앨범에서 트로피춘을 다시 눌러 주세요';
   if(asleep())return'지금은 자고 있어요. 깨어 있을 때 앨범에서 다시 눌러 주세요';
@@ -2080,7 +2080,7 @@ function trophyBlock(){
 }
 function openTrophy(first){
   const why=trophyBlock();
-  $('trBody').innerHTML=`${first?'<p class="big">🏆 명예의 전당이 열렸어요!</p><p>앨범의 모든 콩떡이를 만난 당신에게 영광의 <b>트로피춘</b>이 해금됐어요.</p>':'<p>영광의 <b>트로피춘</b>으로 진화할 수 있어요.</p>'}${why?`<p class="small">${why}</p>`:`<p>지금 바로 <b>${fullName()}</b>를 트로피춘으로 진화시킬까요?</p><p class="small">트로피춘이 되면 생활에 따라 다른 모습으로 바뀌지 않아요.</p>`}`;
+  $('trBody').innerHTML=`${first?'<p class="big">🏆 명예의 전당이 열렸어요!</p><p>앨범의 모든 모습을 만난 당신에게 영광의 <b>트로피춘</b>이 해금됐어요.</p>':'<p>영광의 <b>트로피춘</b>으로 진화할 수 있어요.</p>'}${why?`<p class="small">${why}</p>`:`<p>지금 바로 <b>${fullName()}</b>를 트로피춘으로 진화시킬까요?</p><p class="small">트로피춘이 되면 생활에 따라 다른 모습으로 바뀌지 않아요.</p>`}`;
   $('trGo').hidden=!!why;$('trLater').textContent=why?'확인':'나중에';
   openD('dTrophy');
 }
@@ -2100,16 +2100,16 @@ function albumHTML(){
   const list=(s.album||[]).slice().reverse().filter(a=>ALBUM_T[a.k]).map(a=>`<li><time>${md(a.t)}</time><span>${ALBUM_T[a.k](a.f||s.form)}</span></li>`).join('');
   AG=AG||albumG();
   const past=AG.lives.slice().reverse().map(l=>`<li><time>${md(l.at)}</time><span>${l.name} · ${l.origin&&FORM[l.origin]?FORM[l.origin].n+' 출신 ':''}${FORM[l.form]?FORM[l.form].n:''} · ${l.days}일 함께했어요</span></li>`).join('');
-  return`<div class="memo"><h3>${s.name}와 함께한 지 ${days}일째${s.origin&&FORM[s.origin]?` · ${FORM[s.origin].n} 출신`:''}</h3><ol>${list||'<li>아직 기록이 없어요</li>'}</ol></div>${past?`<div class="memo"><h3>지난 콩떡이들</h3><ol>${past}</ol></div>`:''}`;
+  return`<div class="memo"><h3>${s.name}와 함께한 지 ${days}일째${s.origin&&FORM[s.origin]?` · ${FORM[s.origin].n} 출신`:''}</h3><ol>${list||'<li>아직 기록이 없어요</li>'}</ol></div>${past?`<div class="memo"><h3>지난 아이들</h3><ol>${past}</ol></div>`:''}`;
 }
 $('dex').addEventListener('click',e=>{const b=e.target.closest('[data-fm]');if(!b)return;const f=FORM[b.dataset.fm];AG=AG||albumG();
   if(f.id==='trophy'){
     if(!AG.trophy&&!s.seen.includes('trophy')&&albumComplete()){AG.trophy=true;try{localStorage.setItem(AKEY,JSON.stringify(AG))}catch(_){}drawDex();openTrophy(true);return}
     if(AG.trophy||s.seen.includes('trophy')){if(s.form!=='trophy'){openTrophy(false);return}}
-    else{const [n,t]=albumCount();$('dexInfo').innerHTML=`<b>??? (아직 열리지 않았어요)</b> · 명예의 전당<br>앨범의 모든 콩떡이를 만나면 이 자리가 빛나요. (${n} / ${t})`;return}
+    else{const [n,t]=albumCount();$('dexInfo').innerHTML=`<b>??? (아직 열리지 않았어요)</b> · 명예의 전당<br>앨범의 모든 모습을 만나면 이 자리가 빛나요. (${n} / ${t})`;return}
   }const mine=s.seen.includes(f.id),seen=mine||AG.seen.includes(f.id);
   const how=mine?(s.seenHow||{})[f.id]:'past';
-  $('dexInfo').innerHTML=`<b>${seen?f.n:'??? (아직 만나지 못했어요)'}</b> · ${f.id==='baby'?'시작 모습':f.child?'어린이':'성체'}${seen?how==='dream'?' · 💭 꿈에서 본 모습':how==='past'?' · 🕰 지난 콩떡이가 만난 모습':f.id===s.form?' · 지금 모습':' · 📷 지나온 모습':''}<br>${f.d}${f.child&&!seen&&s.stage==='adult'?'<br><small>성체가 된 뒤, 이 모습답게 하루를 보내면 꿈에서 만날 수 있을지도 몰라요</small>':''}`});
+  $('dexInfo').innerHTML=`<b>${seen?f.n:'??? (아직 만나지 못했어요)'}</b> · ${f.id==='baby'?'시작 모습':f.child?'어린이':'성체'}${seen?how==='dream'?' · 💭 꿈에서 본 모습':how==='past'?' · 🕰 지난 아이가 만난 모습':f.id===s.form?' · 지금 모습':' · 📷 지나온 모습':''}<br>${f.d}${f.child&&!seen&&s.stage==='adult'?'<br><small>성체가 된 뒤, 이 모습답게 하루를 보내면 꿈에서 만날 수 있을지도 몰라요</small>':''}`});
 function openD(id){closeAll();$(id).classList.add('on');const b=$(id).querySelector('[data-close]');b&&b.focus()}
 function closeAll(){document.querySelectorAll('.dim').forEach(d=>d.classList.remove('on'))}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeAll);
@@ -2151,7 +2151,7 @@ const SN_WIN=[560,500,450,420,400];
 function startSnatch(){
   if(!miniOpen('snatch'))return;
   Object.assign(G,{round:0,hits:0,phase:'sway',ph0:performance.now(),swayMs:1200+Math.random()*1600,msg:''});
-  say('털뭉치를 살랑살랑… 콩떡이 눈이 반짝하는 순간 화면을 눌러요!',3000);snHud();
+  say(`털뭉치를 살랑살랑… ${s.name} 눈이 반짝하는 순간 화면을 눌러요!`,3000);snHud();
   G.raf=requestAnimationFrame(snLoop);
 }
 function snHud(){if(G)$('miniHud').innerHTML=`<span>낚아채기 ${G.round+1>5?5:G.round+1}/5 · 잡은 횟수 ${'●'.repeat(G.hits)}${'○'.repeat(Math.max(0,3-G.hits))}</span>`}
@@ -2210,7 +2210,7 @@ function pxPop(r,cx,cy){const d=r+1,c='#ffffff',e='#f27a9a';return[[0,-d],[d,0],
 function startPet(p){
   if(!miniOpen('pet'))return false;
   Object.assign(G,{len:0,n:0,bub:[],prev:p||null,down:!!p,moved:performance.now()});
-  say('쓰담쓰담~ 콩떡이를 누른 채 살살 문질러 주세요',2500);petHud();
+  say(`쓰담쓰담~ ${s.name}를 누른 채 살살 문질러 주세요`,2500);petHud();
   G.raf=requestAnimationFrame(petLoop);return true;
 }
 function petHud(){if(G)$('miniHud').innerHTML=`<span>쓰담쓰담 ${'♥'.repeat(G.n)}${'♡'.repeat(PET_NEED-G.n)}</span>`}
@@ -2516,7 +2516,7 @@ $('rsY').onclick=()=>{albumFarewell();const nm=s.name;s=fresh();s.name=nm;save()
 
 function openEvent(){
   if(!s.event)return;const e=EV[s.event.id];
-  $('evT').textContent=e.t;$('evD').textContent=e.d;
+  $('evT').textContent=e.t;$('evD').textContent=e.d.replace(/콩떡이/g,s.name);
   const RW={rand:'음식 1개',rare:'고구마 모양 고구마 디저트나 고구마 후라이 1개',snack2:'꿀고구마 2개',carrot:'간식 1개'};
   $('evC').innerHTML=e.ch.map((c,i)=>`<button class="pbtn" data-ch="${i}">${c[0]}<small>${fxText(c[1])}${c[2]?' · 보상: '+RW[c[2]]:''}</small></button>`).join('');
   openD('dEvent');
