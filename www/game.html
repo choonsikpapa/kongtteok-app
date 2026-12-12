@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612122059">
+<meta name="kt-version" content="202612122116">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -138,6 +138,14 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
 .row2{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:14px;margin-top:8px}
 .confirm{display:none;background:#ffe3dc;padding:10px;margin-top:10px;font-size:14px}
 .confirm.on{display:block}
+.wipeimg{display:block;margin-top:8px}
+#hiCap{position:absolute;left:0;right:0;bottom:12%;text-align:center;color:#fff6dd;font-size:17px;line-height:1.5;padding:0 14px;text-shadow:0 2px 0 #2b2320,2px 0 0 #2b2320,-2px 0 0 #2b2320,0 -2px 0 #2b2320;opacity:0;pointer-events:none}
+.paper{background:#fffaf0 repeating-linear-gradient(#fffaf0 0 27px,#eadcc0 27px 28px);box-shadow:0 0 0 3px #2b2320,4px 4px 0 3px rgba(43,35,32,.25);padding:12px 14px;margin:10px 0 14px;line-height:28px;font-size:15px}
+.paper p{margin:0 0 4px}.paper .pfrom{font-size:12px;color:#9a6b3d}.paper .psign{text-align:right}.paper .preply{color:#4a6b8a;font-size:14px;border-top:2px dashed #d8c7a5;margin-top:6px}
+#ltRe{width:100%;box-sizing:border-box;min-height:70px;font:inherit;font-size:15px;padding:8px;border:3px solid #2b2320;background:#fff}
+#dBye .say{background:#fff6dd;padding:8px 10px;box-shadow:0 0 0 2px #2b2320}
+.row2.col{flex-direction:column;align-items:stretch}
+.mailbtn{margin-left:6px;font:inherit;font-size:12px;padding:1px 6px;border:2px solid #2b2320;background:#fff6dd;cursor:pointer}
 .help{font-size:14px;opacity:.8;text-align:center;margin:0}
 .evb{position:absolute;left:50%;top:40px;transform:translateX(-50%);z-index:3;font:14px "DotGothic16",monospace;min-height:36px;padding:0 12px;border:0;background:#f2c14b;color:#2b2320;cursor:pointer;white-space:nowrap;box-shadow:0 -2px 0 0 #2b2320,0 2px 0 0 #2b2320,-2px 0 0 0 #2b2320,2px 0 0 0 #2b2320,3px 4px 0 0 rgba(0,0,0,.3);animation:pulse 1s steps(2) infinite}
 @keyframes pulse{50%{background:#fff3c8}}
@@ -162,7 +170,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
     <div class="hd"><span id="hdIcon"></span><h1 id="title">콩떡이 키우기</h1><div class="day"><span id="day">DAY 1</span><span id="dayIcon"></span></div></div>
     <div class="lcd pb" id="lcd">
       <canvas id="intro" width="200" height="200" hidden aria-label="골목에 놓인 종이상자"></canvas>
-      <div id="homeIn" hidden><canvas id="hiCv" width="800" height="720" aria-label="집으로 가는 길"></canvas><div id="hiBlack"></div></div>
+      <div id="homeIn" hidden><canvas id="hiCv" width="800" height="720" aria-label="집으로 가는 길"></canvas><div id="hiBlack"></div><div id="hiCap"></div></div>
       <div id="dreamIn" hidden><canvas id="diCv" width="200" height="180" aria-label="꿈속으로 들어가는 중"></canvas><div id="diBlack"></div></div>
       <div id="mini" hidden><svg id="miniSv" viewBox="0 0 200 180" shape-rendering="crispEdges" aria-label="미니게임"></svg><div id="miniHud"></div><button id="miniX">그만</button></div>
       <div id="hunt" hidden><canvas id="huntCv" width="200" height="180" aria-label="골목에서 콩떡이 찾기"></canvas><div id="huntHud"></div><div id="huntMsg"></div><button id="huntX">그만 찾기</button></div>
@@ -229,6 +237,17 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
   <div class="row2"><button class="pbtn" id="trGo">트로피춘으로 진화하기</button><button class="pbtn" id="trLater">나중에</button></div>
 </div></div>
 
+<div class="dim" id="dBye"><div class="sheet">
+  <div class="top"><h2 id="byT">떠나보내기</h2><button class="pbtn" data-close>닫기</button></div>
+  <div id="byBody"></div>
+  <div class="row2 col"><button class="pbtn" id="byMail">💌 편지 주고받기로 하고 보내기</button><button class="pbtn" id="byNoMail">편지 없이 보내기</button><button class="pbtn" id="byNo">아직 함께 있을래</button></div>
+</div></div>
+
+<div class="dim" id="dLetter"><div class="sheet">
+  <div class="top"><h2 id="ltT">💌 편지</h2><button class="pbtn" data-close>닫기</button></div>
+  <div id="ltBody"></div>
+</div></div>
+
 <div class="dim" id="dKid"><div class="sheet">
   <div class="top"><h2>💭 어젯밤 꿈</h2><button class="pbtn" data-close>닫기</button></div>
   <div id="kidBody"></div>
@@ -272,9 +291,10 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
   <div class="row2"><button class="pbtn" id="bExp">내보내기</button><button class="pbtn" id="bCopy">복사</button><button class="pbtn" id="bImp">불러오기</button><label class="pbtn" style="display:inline-flex;align-items:center;cursor:pointer">파일에서<input type="file" id="impFile" accept=".json,application/json,text/plain" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>
   <textarea id="io" aria-label="저장 데이터" placeholder="내보내기를 누르면 여기에 저장 데이터가 나와요. 불러올 때는 여기에 붙여 넣으세요."></textarea>
   <div class="row2"><span id="ioMsg"></span></div>
-  <h3>처음부터</h3>
-  <div class="row2"><button class="pbtn" id="bReset">처음부터 다시 시작</button></div>
-  <div class="confirm" id="rsBox">지금 키우는 기록이 모두 사라지고 종이상자부터 다시 시작해요. (이미지는 남아요.)<div class="row2"><button class="pbtn" id="rsY">다시 시작</button><button class="pbtn" id="rsN">취소</button></div></div>
+  <h3>떠나보내기 · 초기화</h3>
+  <p class="small">떠나보내기: 다 자란 아이는 마을로 이사 가고, 아기·어린이는 부모님이 데리러 와요. 앨범의 '지난 아이들'에 남고 골목에 새 종이상자가 놓여요.</p>
+  <div class="row2"><button class="pbtn" id="bBye">떠나보내기</button><button class="pbtn" id="bReset">완전 초기화</button></div>
+  <div class="confirm" id="rsBox">지금 아이, 앨범, 지난 아이들, 편지, 명예의 전당까지 <b>모든 기록</b>이 지워지고 앱을 처음 깐 상태로 돌아가요. 되돌릴 수 없어요.<label class="small wipeimg"><input type="checkbox" id="wipeImg"> 내가 넣은 이미지도 지우기</label><div class="row2"><button class="pbtn" id="rsY">모두 지우기</button><button class="pbtn" id="rsN">취소</button></div></div>
 </div></div>
 
 <script>
@@ -954,10 +974,11 @@ function load(){
   }catch(e){}
   return fresh();
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}albumSync()}
+let WIPED=false;
+function save(){if(WIPED)return;try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}albumSync()}
 // ── 평생 앨범: 다시 시작해도 남아요 (지금까지 만난 모습 · 지난 콩떡이들) ──
 const AKEY='kongtteok-album';
-function albumG(){try{const g=JSON.parse(localStorage.getItem(AKEY));if(g&&Array.isArray(g.seen))return{seen:g.seen.filter(f=>FORM[f]),how:g.how||{},lives:Array.isArray(g.lives)?g.lives.slice(-30):[],trophy:!!g.trophy}}catch(e){}return{seen:[],how:{},lives:[],trophy:false}}
+function albumG(){try{const g=JSON.parse(localStorage.getItem(AKEY));if(g&&Array.isArray(g.seen))return{seen:g.seen.filter(f=>FORM[f]),how:g.how||{},lives:Array.isArray(g.lives)?g.lives.slice(-30):[],trophy:!!g.trophy,mailDay:g.mailDay||''}}catch(e){}return{seen:[],how:{},lives:[],trophy:false}}
 let AG=null;
 function albumSync(){
   if(!s||!found())return;AG=AG||albumG();let ch=false;
@@ -965,10 +986,262 @@ function albumSync(){
   if(ch)try{localStorage.setItem(AKEY,JSON.stringify(AG))}catch(e){}
 }
 // 다시 시작할 때: 지금 콩떡이를 '지난 콩떡이'로 앨범에 남겨요
-function albumFarewell(){
+function albumFarewell(extra){
   if(!found())return;albumSync();AG=AG||albumG();
-  AG.lives.push({name:s.name,origin:s.origin||'',form:s.form,days:Math.floor((Date.now()-s.foundAt)/DAY)+1,at:s.foundAt});AG.lives=AG.lives.slice(-30);
+  AG.lives.push(Object.assign({name:s.name,origin:s.origin||'',form:s.form,days:Math.floor((Date.now()-s.foundAt)/DAY)+1,at:s.foundAt},extra||{}));AG.lives=AG.lives.slice(-30);
   try{localStorage.setItem(AKEY,JSON.stringify(AG))}catch(e){}
+}
+
+// ── 떠나보내기 · 편지: 성체는 마을로 이사, 아기·어린이는 부모님이 데려가요. 편지를 주고받기로 하면 다섯 통이 와요 ──
+// {me}=떠난 아이 이름, {cur}=지금 아이 이름, {me0}=아기가 부르는 자기 이름. 뒤에 가/는/를/랑/와/도/야를 붙이면 받침에 맞춰 바뀌어요
+const LETTERS={
+  baby:[
+    '저는 {me}의 엄마예요. 상자 속 우리 아이를 그동안 품어 주셔서 정말 고마웠어요. 집에 온 첫날, {me}{가} 하루 종일 그 댁 쪽 창문만 바라보더라고요.\n\n(삐뚤빼뚤) {me0} 잘 이써!',
+    '요즘 {me}{가} 걸음마가 부쩍 늘었어요. 넘어져도 울지 않고 "으쌰!" 하며 다시 일어나요. 아무래도 그 댁에서 배운 말 같아요.\n\n(삐뚤빼뚤) 으쌰! 으쌰!',
+    '어제는 {me}{가} 처음으로 혼자 맘마를 다 먹었어요. 그릇을 싹 비우고는 자랑하듯 저를 쳐다보는데, 그 얼굴을 꼭 보여 드리고 싶었어요.\n\n(삐뚤빼뚤) 맘마 다 머거써',
+    '잠들기 전에 {me}{가} 꼭 담요 끝을 물고 자요. 그 댁에서 덮던 담요 냄새가 그리운가 봐요. 새로 온 {cur}에게도 포근한 담요를 덮어 주세요.\n\n(삐뚤빼뚤) {cur} 안녕',
+    '우리 {me}{가} 이제 제법 어린이 티가 나요. 세상을 처음 알려 준 분이 누구인지 저는 잊지 않을게요. 다 크면 직접 편지를 쓰겠대요.\n\n(삐뚤빼뚤) 고마어 사랑해'
+  ],
+  cheonghak:[
+    '소자 {me}, 삼가 문안 인사 올리옵니다. 부모님 댁에 무사히 당도하였사옵니다. 떠나던 날 소자가 눈물을 보인 것은 부디 못 본 것으로 해 주시옵소서.',
+    '이곳 서당 훈장님께서 소자의 붓글씨를 보시고 크게 칭찬하셨사옵니다. 그 댁에서 날마다 글을 읽은 덕분이옵니다. 먹을 갈 때마다 그 은혜를 떠올리옵니다.',
+    '오늘은 "형제는 서로 아껴야 한다"는 구절을 배웠사옵니다. 문득 새로 온 {cur}의 얼굴이 궁금해졌사옵니다. 소자 대신 잘 보살펴 주시옵소서.',
+    '비 오는 날이면 그 댁 창가에서 빗소리를 듣던 일이 생각나옵니다. 어머님께 그 이야기를 해 드렸더니 웃으시며 소자를 꼭 안아 주셨사옵니다. 소자는 참 복이 많사옵니다.',
+    '소자 이제 의젓한 어른이 되는 법을 배우고 있사옵니다. 몸은 멀리 있어도 그 댁에서 배운 예의는 평생 품고 살겠사옵니다. 늘 강녕하시옵소서. 소자 {me} 올림.'
+  ],
+  jangnan:[
+    '히히, 나 {me}! 놀랐지? 부모님 집에 잘 도착했어. 떠날 때 나 안 울었다고 했잖아? …사실 조금 울었어. 비밀이야!',
+    '여기 동네 애들이랑 술래잡기 했는데 내가 다 이겼다! 그 집에서 맨날 뛰어다닌 덕분이야. 반창고는 두 개 더 생겼어. 멋지지?',
+    '엄마가 숨겨 둔 간식 찾다가 딱 걸렸어. 그 집에서는 한 번도 안 걸렸는데! …혹시 그때 알면서 모른 척해 준 거야? 히히.',
+    '새로 온 {cur}{가} 장난 많이 쳐? 내가 숨겨 둔 간식 자리는 절대 알려 주면 안 돼! 거기 아직 고구마 하나 있거든. 메롱~',
+    '요즘 나 철들었다는 소리 듣는다? 안 믿기지? 그래도 가끔은 그 집 소파에서 뒹굴던 게 제일 생각나. 편지 또 쓸게… 아마도! 히히.'
+  ],
+  gibon:[
+    '그냥… 잘 도착했다고 쓰는 편지야. 부모님 집은 조용하고 포근해. 너네 집이랑 비슷한 냄새가 나서 좋아.',
+    '오늘은 하루 종일 햇볕 드는 자리에 누워 있었어. 아무 일도 없었는데 기분이 좋더라. 너도 오늘 그런 하루였으면 좋겠어.',
+    '엄마가 고구마를 구워 줬어. 근데 네가 주던 고구마가 조금 더 맛있었던 것 같아. 그냥… 그렇다고.',
+    '새로 온 {cur}{도} 느긋한 아이야? 아니어도 괜찮아. 옆에 있어 주기만 하면 다 괜찮아지더라. 나도 그랬거든.',
+    '특별한 일은 없지만, 그래서 좋은 날들이야. 너랑 지낸 날들도 그랬어. 그냥… 고마워. 계속 잘 지내.'
+  ],
+  daehak:[
+    '마을로 이사 온 지 며칠 됐어! 자취방이 좁긴 한데 창문으로 너희 집 지붕이 보여. 이삿짐은 아직 반도 못 풀었어…',
+    '마을에 도서관이 생겼다! 시험 기간이라 매일 아침 자리 맡으러 가. 그 집 책상이 그립다. 거기서 제일 집중이 잘됐는데.',
+    '이번 학기 장학금 받았어!! 제일 먼저 너한테 알리고 싶었어. 오늘은 학식 말고 고구마 피자 먹으러 간다.',
+    '동아리 MT 다녀왔어. 밤새 이야기하다가 우리 집 얘기를 했더니 다들 부럽대. 새로 온 {cur}에게도 과제는 미리미리 하라고 전해 줘.',
+    '드디어 종강! 돌아보니 그 집에서 밤새 공부하던 날들 덕분에 여기까지 왔어. 졸업하면 꼭 한 번 찾아갈게. 고마워, 진짜로.'
+  ],
+  buddha:[
+    '마을 끝 작은 암자에 자리를 잡았느니라. 이삿짐이라 해 봐야 방석 하나뿐이었구나. 비우고 오니 오히려 가볍도다.',
+    '아침마다 종을 치는데, 그 소리가 그대 집 지붕까지 닿을지 궁금하구나. 닿거든 잠시 숨을 고르거라. 그것이 곧 수행이니라.',
+    '오늘은 마을 아이들이 다투는 것을 보았느니라. 고구마 하나를 반으로 나눠 주었더니 금세 웃더구나. 나눔은 늘 옳으니라, 허허.',
+    '새로 온 {cur}{가} 화를 내거든 꾸짖기 전에 먼저 안아 주거라. 화는 지나가는 구름 같으니, 하늘을 지켜 주면 되느니라.',
+    '그대와 지낸 날들은 내게 가장 고요한 연꽃이었느니라. 헤어짐은 또 다른 만남의 시작이니 슬퍼하지 말거라. 늘 평안하거라. 나무…'
+  ],
+  pope:[
+    '마을 작은 성당 옆으로 이사 왔어요. 아침마다 종소리와 함께 그대를 위해 기도해요. 이곳에도 평화가 가득해요.',
+    '오늘은 광장 비둘기들에게 빵 부스러기를 나눠 줬어요. 한 마리가 제 모자 위에 앉았는데, 그대 집 창가에 오던 작은 새가 생각났어요.',
+    '마을 사람들과 작은 바자회를 열었어요. 모은 고구마는 배고픈 길고양이들에게 나눠 주었어요. 그대에게 배운 다정함 덕분이에요.',
+    '새로 온 {cur}에게 축복이 가득하길 기도했어요. 그 아이가 실수하더라도 너그럽게 안아 주세요. 사랑은 오래 참는 거래요.',
+    '그대와 함께한 시간은 제게 가장 큰 선물이었어요. 멀리 있어도 우리는 같은 하늘 아래 있어요. 언제나 그대에게 평화가 함께하길.'
+  ],
+  horang:[
+    '어흥! 소자 마을 뒷산 기슭에 굴을 하나 마련하였사옵니다. 산바람이 시원하여 줄무늬가 절로 펄럭이옵니다.',
+    '간밤에 산신령님께서 꿈에 나타나 "좋은 부모님을 만났구나" 하시었사옵니다. 소자, 그 말씀이 자랑스러워 크게 어흥 하였사옵니다.',
+    '요즘 마을 어귀를 지키며 밤마다 순찰을 돌고 있사옵니다. 천둥 치던 그날 밤 부모님 곁에서 용기를 배운 덕분이옵니다.',
+    '새로 온 {cur}{가} 천둥을 무서워하거든 소자의 이야기를 들려주시옵소서. 호랑이도 처음엔 겁쟁이였다고 말이옵니다. 어흥…',
+    '산을 호령하는 호랑이가 되었어도, 소자 마음속 집은 언제나 부모님 댁이옵니다. 부디 강녕하시옵소서. 어흥! 소자 {me} 올림.'
+  ],
+  thief:[
+    '가진 걱정 다 내놔! …아, 아니, 이건 편지지. 마을 지붕 위 다락방으로 이사 왔어. 높아서 좀 무서워… 흑.',
+    '밤마다 마을 지붕을 돌면서 사람들 한숨을 몰래 훔쳐 와. 보따리가 꽉 차면 별한테 나눠 줘. 그러면 별이 조금 더 반짝여.',
+    '오늘은 빵집 아저씨의 걱정을 훔쳤어. 아저씨가 웃는 걸 보니까 또 눈물이 나더라. 도둑이 이렇게 잘 울어도 되나… 흑.',
+    '새로 온 {cur}{가} 혼자 남겨져서 울면, 내가 몰래 가서 그 눈물 훔쳐 갈게. 그러니까… 너무 오래 비우진 말아 줘. 부탁이야.',
+    '사실 내가 제일 처음 훔친 건 네 마음이었어. 그건 돌려줄 생각 없어. 흑… 대신 내 마음은 거기 두고 왔으니까 잘 맡아 줘.'
+  ],
+  genius:[
+    '마을 언덕 위 작은 연구실로 이사했어! 창문 옆에 칠판부터 걸었지. 이삿짐의 80%가 책이었다는 건 비밀이야.',
+    '마을 시계탑이 왜 3분씩 늦는지 알아냈어! 톱니 하나가 닳아 있었거든. 고쳐 줬더니 시장님이 고구마 한 상자를 주셨어.',
+    '새 이론을 세웠어. "함께 보낸 시간이 길수록 고구마는 달다." 아직 증명은 못 했지만, 그 집에서 먹던 고구마가 근거야.',
+    '새로 온 {cur}에게 공부 너무 시키지 마. 천재는 1% 영감과 99% 고구마… 아니, 99% 쉬는 시간이야. 실험으로 증명했어.',
+    '아무리 계산해도 그 집에서 보낸 날들의 값은 무한대가 나와. 오류가 아니라 정답이야. 고마워, 내 첫 번째 연구실.'
+  ],
+  yagu:[
+    '마을 야구단에 입단했어! 등번호는 우리 집 번지수로 했어. 첫 타석은 삼진이었지만 다음엔 꼭 친다!',
+    '오늘 첫 안타 쳤어!! 1루까지 달리는데 그 집 마당에서 연습하던 생각이 나더라. 응원가 불러 줘서 고마웠어.',
+    '연장 12회까지 가서 졌어… 그래도 감독님이 수비는 최고였대. 쉬는 것도 훈련이라던 네 말이 맞았어. 오늘은 푹 잘게.',
+    '새로 온 {cur}{도} 캐치볼 좋아해? 공 던질 땐 어깨 힘 빼라고 전해 줘. 내가 그 집에서 백 번은 들은 말이야, 히히.',
+    '드디어 끝내기 홈런 쳤어!!! 베이스를 도는데 관중석에서 네가 보고 있는 것 같았어. 이 홈런은 너한테 바친다. 다음 시즌도 응원해 줘!'
+  ],
+  bath:[
+    '마을 온천 바로 옆으로 이사 왔어! 창문을 열면 따끈한 김이 들어와. 매일이 노곤노곤해~',
+    '온천 주인 할머니랑 친해졌어. 수건 터번 접는 법을 알려 드렸더니 목욕탕 계란을 공짜로 주셨어. 뽀송뽀송한 하루였어.',
+    '오늘은 새로 나온 고구마 입욕제를 써 봤어. 물에서 군고구마 냄새가 나서 배가 고파지더라. 다음엔 그냥 먹을래.',
+    '새로 온 {cur}{가} 씻기 싫어하면 거품을 잔뜩 내 줘. 거품 앞에서는 다들 웃게 되거든. 내가 그랬잖아, 헤헤.',
+    '온천물에 몸을 담그면 그 집에서 처음 씻겨 주던 따뜻한 손이 생각나. 그게 내 인생 첫 온천이었어. 고마워, 늘 따뜻하게 지내.'
+  ],
+  chungu:[
+    '마을 고구마 밭 옆으로 이사 왔어! 창문을 열면 고구마 잎이 한가득이야. 여기가 천국인가 봐.',
+    '밭 주인 아저씨가 고구마 캐는 걸 도와 달래서 하루 종일 캤어. 나도 고구마처럼 흙투성이가 됐는데, 행복한 흙이야.',
+    '마을 고구마 축제에서 "올해의 고구마상"을 받았어! 고구마가 아니라 나한테 준 상이래. 영광이야.',
+    '새로 온 {cur}에게 고구마 굽는 비법을 알려 줄게. 약불로 오래, 그리고 기다리는 마음. 사랑도 그렇게 굽는 거래.',
+    '전설의 고구마는 밭이 아니라 그 집에 있었더라. 네가 준 고구마가 세상에서 제일 달았어. 올가을 첫 고구마는 너한테 보낼게.'
+  ],
+  trophy:[
+    '마을 박물관 명예의 전당으로 이사 왔어요. 진열장이 넓어서 광이 잘 나요. 그래도 그 집 선반이 더 아늑했어요.',
+    '견학 온 아이들이 저를 보고 "와, 반짝인다!" 했어요. 이 반짝임은 다 당신이 닦아 준 시간 덕분이라고 말해 주고 싶었어요.',
+    '관장님이 제 받침대에 이름표를 달아 줬어요. 제 이름 옆에 당신 이름도 새겨 달라고 부탁했어요. 공동 우승이니까요.',
+    '새로 온 {cur}에게도 언젠가 빛나는 순간이 올 거예요. 트로피는 끝이 아니라 함께한 시간의 증표거든요. 천천히 함께 가 주세요.',
+    '우승 소감 마지막 줄을 이제야 완성했어요. "모든 모습을 만나 준 단 한 사람에게, 이 반짝임을 바칩니다." 고마워요, 영원히.'
+  ]
+};
+// 답장을 받은 뒤 오는 편지 첫머리
+const REPLY_ACK={
+  baby:'보내 주신 답장을 {me}에게 읽어 주었더니 꺄르르 웃었어요.',
+  cheonghak:'보내 주신 답장은 소자 베개 밑에 고이 간직하고 있사옵니다.',
+  jangnan:'답장 받았다! 히히, 세 번이나 읽었어.',
+  gibon:'답장 고마워. 그냥… 읽고 또 읽었어.',
+  daehak:'답장 고마워! 과제하다 지칠 때마다 꺼내 읽어.',
+  buddha:'그대의 답장은 고요한 마음으로 잘 읽었느니라.',
+  pope:'보내 준 답장에 감사해요. 기도할 때마다 함께 떠올려요.',
+  horang:'보내 주신 답장은 굴 벽에 걸어 두었사옵니다. 어흥.',
+  thief:'네 답장… 훔쳐 갈 걱정이 하나도 없어서 또 울었어. 흑.',
+  genius:'네 답장, 세 번 분석했어. 결론: 아주 기쁨.',
+  yagu:'답장 잘 받았어! 사물함 문에 붙여 놨다!',
+  bath:'답장은 김 서리지 않게 잘 보관하고 있어~',
+  chungu:'답장 고마워! 고구마 옆에 같이 두고 읽었어.',
+  trophy:'답장은 제 진열장 안에 함께 전시해 두었어요.'
+};
+// 떠날 때 한마디
+const BYE_LINE={
+  baby:'(엄마 품에 폭 안겨서) 빠빠이…',
+  cheonghak:'소자, 부모님을 따라 돌아가겠사옵니다. 그간의 은혜 잊지 않겠사옵니다',
+  jangnan:'엄마 왔다! …근데 너도 엄청 보고 싶을 거야. 진짜로!',
+  gibon:'그냥… 고마웠어. 많이.',
+  daehak:'마을에서 자취해 볼게! 연락 자주 할게',
+  buddha:'떠남 또한 수행이니라… 고마웠느니라',
+  pope:'어디에 있든 그대를 위해 기도할게요',
+  horang:'소자, 넓은 산으로 나아가 보겠사옵니다. 어흥!',
+  thief:'네 걱정은 내가 다 훔쳐 갈게… 흑, 울지 마',
+  genius:'마을에 연구실을 차려 볼 거야! 이건 실험이 아니라 진심이야',
+  yagu:'마을 야구단에서 뛰어 보고 싶어!',
+  bath:'마을 온천 옆에서 살아 보고 싶어~',
+  chungu:'마을 고구마 밭 옆에서 살아 볼래!',
+  trophy:'이제 마을 사람들에게도 반짝임을 보여 줄게요'
+};
+const MAIL_N=5;
+const letterForm=f=>LETTERS[f]?f:FORM[f]&&FORM[f].child?'gibon':'daehak';
+const hasBat=w=>{const c=(w||'').charCodeAt(w.length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0};
+const JOSA={가:'이',는:'은',를:'을',랑:'이랑',와:'과',야:'아'};
+const escH=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fillL(t,l){
+  const v={me:l.name||'콩떡이',cur:s.name||'콩떡이'};
+  return t.replace(/\{me0\}/g,v.me.replace(/이$/,'')||v.me).replace(/\{(me|cur)(?:\}\{)?(가|는|를|랑|와|도|야)?\}/g,(m,k,p)=>v[k]+(p?(hasBat(v[k])&&JOSA[p]?JOSA[p]:p):''));
+}
+function letterText(l,i){
+  const f=letterForm(l.form);let t=LETTERS[f][i]||'';
+  if(i>0&&l.got[i-1]&&l.got[i-1].reply)t=REPLY_ACK[f]+' '+t;
+  return fillL(t,l);
+}
+const mailLives=()=>{AG=AG||albumG();return AG.lives.filter(l=>l.mail&&Array.isArray(l.got))};
+const unreadMail=()=>{for(const l of mailLives()){const g=l.got.find(g=>!g.read);if(g)return{l,g}}return null};
+function agSave(){try{localStorage.setItem(AKEY,JSON.stringify(AG))}catch(e){}}
+// 앱이 열려 있을 때, 하루에 한 통까지만 와요
+function checkMail(now){
+  if(!found()||asleep()||HI||BY)return;
+  AG=AG||albumG();if(AG.mailDay===dayKey(now))return;
+  const l=mailLives().filter(l=>l.got.length<MAIL_N&&now>=(l.next||0)).sort((a,b)=>(a.next||0)-(b.next||0))[0];if(!l)return;
+  l.got.push({at:now,read:false});l.next=now+DAY*(3+Math.random()*2);AG.mailDay=dayKey(now);agSave();
+  say(`💌 ${l.name}에게서 편지가 왔어요!`,5000);
+}
+let ltCur=null;
+function openLetter(){
+  const u=unreadMail();if(!u){render();return}
+  const {l,g}=u,i=l.got.indexOf(g),f=letterForm(l.form),d=new Date(g.at);ltCur={l,g};
+  g.read=true;agSave();
+  $('ltT').textContent=f==='baby'?`💌 ${l.name}의 엄마가 보낸 편지`:`💌 ${l.name}의 편지`;
+  $('ltBody').innerHTML=`<div class="paper"><p class="pfrom">${d.getMonth()+1}월 ${d.getDate()}일 · ${i+1}번째 편지${l.bye==='parent'?' · 부모님 집에서':' · 마을에서'}</p><p>${escH(letterText(l,i)).replace(/\n/g,'<br>')}</p><p class="psign">— ${escH(l.name)}${f==='baby'?'와 엄마가':''}</p></div>`
+    +(i<MAIL_N-1?`<textarea id="ltRe" maxlength="120" placeholder="답장을 써 주세요 (안 써도 괜찮아요)"></textarea><div class="row2"><button class="pbtn" id="ltSend">답장 보내기</button><button class="pbtn" id="ltOk">답장 없이 닫기</button></div>`
+      :`<p class="small">${escH(l.name)}에게서 온 마지막 편지예요. 지금까지 온 편지는 앨범의 '지난 아이들'에서 다시 볼 수 있어요.</p><div class="row2"><button class="pbtn" id="ltOk">닫기</button></div>`);
+  const ok=$('ltOk');ok.onclick=()=>{closeAll();render()};
+  const sd=$('ltSend');if(sd)sd.onclick=()=>{const t=$('ltRe').value.trim().slice(0,120);if(!t){$('ltRe').focus();return}ltCur.g.reply=t;agSave();closeAll();say(`${l.name}에게 답장을 보냈어요`,3500);render()};
+  openD('dLetter');
+}
+function openLetters(k){
+  AG=AG||albumG();const l=AG.lives[k];if(!l||!l.got)return;
+  $('ltT').textContent=`💌 ${l.name}의 편지함`;
+  $('ltBody').innerHTML=l.got.map((g,i)=>{const d=new Date(g.at);return`<div class="paper"><p class="pfrom">${d.getMonth()+1}월 ${d.getDate()}일 · ${i+1}번째 편지</p><p>${escH(letterText(l,i)).replace(/\n/g,'<br>')}</p>${g.reply?`<p class="preply">내 답장: ${escH(g.reply)}</p>`:''}</div>`}).join('')
+    +(l.got.length<MAIL_N?`<p class="small">앞으로 ${MAIL_N-l.got.length}통이 더 올 거예요.</p>`:'');
+  l.got.forEach(g=>g.read=true);agSave();openD('dLetter');
+}
+// 떠나보내기 창
+function openBye(){
+  closeAll();
+  if(!found()){say('아직 상자 안에 아무도 없어요',2500);return}
+  if(s.away){say(`먼저 ${s.name}${hasBat(s.name)?'을':'를'} 찾아와야 해요`,3000);return}
+  if(kdIn()){say('꿈속에 있는 동안에는 떠나보낼 수 없어요',3000);return}
+  const adult=s.stage==='adult',f=letterForm(s.form),nm=escH(s.name);
+  $('byT').textContent=adult?'🏡 마을로 이사':'👪 부모님이 오셨어요';
+  $('byBody').innerHTML=(adult
+    ?`<p><b>${nm}</b>${hasBat(s.name)?'이':'가'} 마을로 이사를 가고 싶대요.</p>`
+    :`<p>${nm}의 부모님이 ${nm}${hasBat(s.name)?'을':'를'} 찾으러 오셨어요.</p>`)
+    +`<p class="say">"${BYE_LINE[f]}"</p><p class="small">떠난 뒤에도 앨범의 '지난 아이들'에 남고, 골목에 새 종이상자가 놓여요.</p>`
+    +`<p><b>편지를 주고받을까요?</b><br><span class="small">주고받기로 하면 사나흘에 한 번쯤 편지가 와서 모두 ${MAIL_N}통이 오고, 답장을 쓸 수 있어요.</span></p>`;
+  $('byNo').textContent=adult?'아직 함께 있을래':'조금만 더 함께 있을래';
+  openD('dBye');
+}
+function doBye(mail){
+  closeAll();const adult=s.stage==='adult',name=s.name,now=Date.now();
+  byePlay(adult?'move':'parent',name,()=>{
+    albumFarewell({bye:adult?'move':'parent',left:now,mail:!!mail,got:mail?[]:undefined,next:mail?now+DAY*(.8+Math.random()*.5):undefined});
+    s=fresh();save();render();
+    say('골목에 새 종이상자가 놓여 있어요…',5000);
+  });
+}
+// 떠나는 연출: 방이 어두워지고 → 집 앞에서 마을 전경으로 멀어지며 → 한마디 → 골목으로
+let BY=null;
+const BY_DARK=900,BY_ZOOM=4200,BY_HOLD=2600,BY_OUT=1400,BY_BACK=1000;
+function byePlay(kind,name,cb){
+  const tv=imgs.c_town,src=tv?tv.src:TOWN_IMG;
+  const im=new Image();im.onload=()=>go(im);im.onerror=()=>go(null);im.src=src;
+  function go(town){
+    BY={t0:performance.now(),town,tw:town?(tv?tv.w/tv.n:town.naturalWidth):0,th:town?(tv?tv.h:town.naturalHeight):0,house:tv?{x:.5,y:.5}:TOWN_HOUSE,cb,raf:0,fired:false};
+    const nm=escH(name),j=hasBat(name)?'은':'는';
+    $('hiCap').innerHTML=kind==='move'?`${nm}${j} 이제 마을에서 지내요`:`${nm}${j} 부모님과 함께 집으로 돌아갔어요`;
+    $('hiCap').style.opacity=0;$('homeIn').hidden=false;$('hiCv').getContext('2d').clearRect(0,0,800,720);$('hiBlack').style.opacity=0;$('lcd').classList.add('mini-on');
+    BY.raf=requestAnimationFrame(byLoop);
+  }
+}
+function byLoop(t){
+  if(!BY)return;const cv=$('hiCv'),x=cv.getContext('2d'),W=cv.width,H=cv.height,blk=$('hiBlack'),cap=$('hiCap');
+  let el=t-BY.t0;
+  if(el<BY_DARK){blk.style.opacity=(el/BY_DARK).toFixed(3);BY.raf=requestAnimationFrame(byLoop);return}
+  el-=BY_DARK;
+  const zoomEnd=BY_ZOOM,holdEnd=zoomEnd+BY_HOLD,outEnd=holdEnd+BY_OUT;
+  if(BY.town&&el<outEnd){
+    const p=Math.min(1,el/BY_ZOOM),e=1-ease(p);
+    const k0=Math.max(W/BY.tw,H/BY.th),k=k0*(1+2.6*e);
+    const cx=BY.tw*(.5+(BY.house.x-.5)*e),cy=BY.th*(.5+(BY.house.y-.5)*e);
+    let ox=W/2-cx*k,oy=H/2-cy*k;ox=Math.min(0,Math.max(W-BY.tw*k,ox));oy=Math.min(0,Math.max(H-BY.th*k,oy));
+    x.fillStyle='#0b0820';x.fillRect(0,0,W,H);x.imageSmoothingEnabled=k<1;x.drawImage(BY.town,0,0,BY.tw,BY.th,ox,oy,BY.tw*k,BY.th*k);
+  }else if(!BY.town&&el<outEnd){x.fillStyle='#0b0820';x.fillRect(0,0,W,H)}
+  if(el<BY_DARK)blk.style.opacity=(1-el/BY_DARK).toFixed(3);
+  else if(el<holdEnd)blk.style.opacity=0;
+  else if(el<outEnd)blk.style.opacity=((el-holdEnd)/BY_OUT).toFixed(3);
+  cap.style.opacity=el<zoomEnd-600?0:el<zoomEnd?((el-zoomEnd+600)/600).toFixed(3):el<holdEnd?1:Math.max(0,1-(el-holdEnd)/600).toFixed(3);
+  if(el>=outEnd){
+    if(!BY.fired){BY.fired=true;x.clearRect(0,0,W,H);try{BY.cb()}catch(e){}}
+    const q=(el-outEnd)/BY_BACK;blk.style.opacity=Math.max(0,1-q).toFixed(3);
+    if(q>=1){byClose();return}
+  }
+  BY.raf=requestAnimationFrame(byLoop);
+}
+function byClose(){if(!BY)return;cancelAnimationFrame(BY.raf);if(!BY.fired){BY.fired=true;try{BY.cb()}catch(e){}}BY=null;$('homeIn').hidden=true;$('hiBlack').style.opacity=0;$('hiCap').style.opacity=0;$('lcd').classList.remove('mini-on')}
+function bySkip(){if(!BY)return;const el=performance.now()-BY.t0,to=BY_DARK+BY_ZOOM+BY_HOLD;if(el<to)BY.t0=performance.now()-to}
+// 완전 초기화: 지금 아이 · 앨범 · 지난 아이들 · 편지까지 모두 지워요
+async function wipeAll(withImg){
+  try{[KEY,OLD,AKEY].forEach(k=>localStorage.removeItem(k))}catch(e){}
+  if(withImg){try{localStorage.removeItem(IKEY);localStorage.removeItem(OLDI)}catch(e){}if(IDB.db)await IDB.set('imgs',{})}
+  WIPED=true;location.reload();
 }
 
 let charBox={half:30,top:90};
@@ -1053,6 +1326,7 @@ function devUI(){
 <div class="dvh">능력치</div><div class="dvs">${DEV_STATS.map(k=>`<span>${STAT[k]}</span><b data-sv="${k}"></b><button data-dv="s-${k}">−10</button><button data-dv="s+${k}">+10</button>`).join('')}</div>
 <div class="dvr"><button data-dv="best">전부 최상으로</button><button data-dv="worst">전부 최악으로</button><button data-dv="mid">전부 50으로</button></div>
 <div class="dvh">다시 시작</div><div class="dvr"><button data-dv="reset-box" data-t="상자부터 다시">상자부터 다시</button><button data-dv="reset-baby" data-t="아깽이부터 다시">아깽이부터 다시</button></div>
+<div class="dvh">떠나보내기 · 편지</div><div class="dvr"><button data-dv="bye">떠나보내기 창</button><button data-dv="mailnow">편지 바로 받기</button></div>
 <div class="dvr"><button data-dv="off">개발자 모드 끄기</button></div>`;
 }
 // 게임 속 시각을 m분 옮겨요. 앞으로 가면 그동안의 배고픔·피로 변화와 돌봄 실수도 그대로 계산돼요
@@ -1402,6 +1676,7 @@ function tick(){
     if(s.event&&now-s.event.at>EVENT_TTL){s.event=null}
     if(s.after&&now-s.after.at>EVENT_TTL)s.after=null;
     if(!s.event&&s.after&&now>=s.after.at&&!asleep()&&!s.away){s.event={id:s.after.id,at:now};s.lastEv=s.after.id;s.after=null;say(`어? ${EV[s.event.id].t}!`,3500);setAnim('call',1500);save()}
+    checkMail(now);
     if(!s.event&&!asleep()&&!s.away&&!kdIn()&&now>=(s.evNext||0)){s.evNext=now+MIN;if(Math.random()<EVENT_CHANCE)startEvent(false)}
     const ai=affIdx();
     if(s.lastAff===null||s.lastAff===undefined)s.lastAff=ai;
@@ -2038,7 +2313,7 @@ function render(){
   $('btns').classList.toggle('busy',busy());
   document.querySelectorAll('[data-a]').forEach(b=>b.disabled=off);
   $('bItem').disabled=off;
-  const eb=$('evb');if(found()&&s.away){eb.hidden=false;eb.textContent=`? ${s.name} 찾으러 가기`}else if(found()&&s.kd&&s.kd.st==='offer'&&!asleep()){eb.hidden=false;eb.textContent='💭 어젯밤 꿈'}else if(found()&&s.lifePend&&!s.lifePend.ok&&!kdIn()){eb.hidden=false;eb.textContent='✦ 변화의 조짐'}else if(found()&&s.event){eb.hidden=false;eb.textContent='! '+EV[s.event.id].t}else eb.hidden=true;
+  const eb=$('evb');if(found()&&s.away){eb.hidden=false;eb.textContent=`? ${s.name} 찾으러 가기`}else if(found()&&s.kd&&s.kd.st==='offer'&&!asleep()){eb.hidden=false;eb.textContent='💭 어젯밤 꿈'}else if(found()&&s.lifePend&&!s.lifePend.ok&&!kdIn()){eb.hidden=false;eb.textContent='✦ 변화의 조짐'}else if(found()&&s.event){eb.hidden=false;eb.textContent='! '+EV[s.event.id].t}else if(found()&&!asleep()&&unreadMail()){eb.hidden=false;eb.textContent='💌 편지가 왔어요'}else eb.hidden=true;
 }
 
 // ── 아이템 · 도감 ──
@@ -2099,10 +2374,10 @@ function albumHTML(){
   const days=Math.floor((Date.now()-s.foundAt)/DAY)+1,md=t=>{const d=new Date(t);return`${d.getMonth()+1}월 ${d.getDate()}일`};
   const list=(s.album||[]).slice().reverse().filter(a=>ALBUM_T[a.k]).map(a=>`<li><time>${md(a.t)}</time><span>${ALBUM_T[a.k](a.f||s.form)}</span></li>`).join('');
   AG=AG||albumG();
-  const past=AG.lives.slice().reverse().map(l=>`<li><time>${md(l.at)}</time><span>${l.name} · ${l.origin&&FORM[l.origin]?FORM[l.origin].n+' 출신 ':''}${FORM[l.form]?FORM[l.form].n:''} · ${l.days}일 함께했어요</span></li>`).join('');
+  const past=AG.lives.map((l,k)=>[l,k]).reverse().map(([l,k])=>`<li><time>${md(l.at)}</time><span>${escH(l.name)} · ${l.origin&&FORM[l.origin]?FORM[l.origin].n+' 출신 ':''}${FORM[l.form]?FORM[l.form].n:''} · ${l.days}일 함께했어요${l.bye==='move'?' · 마을로 이사':l.bye==='parent'?' · 부모님 품으로':''}${l.got&&l.got.length?`<button class="mailbtn" data-mail="${k}">💌 ${l.got.length}통</button>`:''}</span></li>`).join('');
   return`<div class="memo"><h3>${s.name}와 함께한 지 ${days}일째${s.origin&&FORM[s.origin]?` · ${FORM[s.origin].n} 출신`:''}</h3><ol>${list||'<li>아직 기록이 없어요</li>'}</ol></div>${past?`<div class="memo"><h3>지난 아이들</h3><ol>${past}</ol></div>`:''}`;
 }
-$('dex').addEventListener('click',e=>{const b=e.target.closest('[data-fm]');if(!b)return;const f=FORM[b.dataset.fm];AG=AG||albumG();
+$('dex').addEventListener('click',e=>{const mb=e.target.closest('[data-mail]');if(mb){openLetters(+mb.dataset.mail);return}const b=e.target.closest('[data-fm]');if(!b)return;const f=FORM[b.dataset.fm];AG=AG||albumG();
   if(f.id==='trophy'){
     if(!AG.trophy&&!s.seen.includes('trophy')&&albumComplete()){AG.trophy=true;try{localStorage.setItem(AKEY,JSON.stringify(AG))}catch(_){}drawDex();openTrophy(true);return}
     if(AG.trophy||s.seen.includes('trophy')){if(s.form!=='trophy'){openTrophy(false);return}}
@@ -2510,9 +2785,10 @@ $('expImg').onclick=()=>{
 };
 $('bImp').onclick=()=>importText($('io').value.trim());
 $('impFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{$('io').value=t;importText(t.trim())});e.target.value=''};
-$('bReset').onclick=()=>$('rsBox').classList.add('on');
-$('rsN').onclick=()=>$('rsBox').classList.remove('on');
-$('rsY').onclick=()=>{albumFarewell();const nm=s.name;s=fresh();s.name=nm;save();$('rsBox').classList.remove('on');closeAll();say('새 종이상자가 도착했어요!');tick()};
+$('bReset').onclick=()=>{$('rsBox').classList.add('on');$('rsY').textContent='모두 지우기';$('rsY').dataset.arm=''};
+$('bBye').onclick=openBye;$('byMail').onclick=()=>doBye(true);$('byNoMail').onclick=()=>doBye(false);$('byNo').onclick=()=>closeAll();
+$('rsN').onclick=()=>{$('rsBox').classList.remove('on');$('rsY').dataset.arm='';$('rsY').textContent='모두 지우기'};
+$('rsY').onclick=()=>{const b=$('rsY');if(!b.dataset.arm){b.dataset.arm='1';b.textContent='정말 지울까요? 한 번 더 누르기';return}wipeAll($('wipeImg').checked)};
 
 function openEvent(){
   if(!s.event)return;const e=EV[s.event.id];
@@ -2521,10 +2797,10 @@ function openEvent(){
   $('evC').innerHTML=e.ch.map((c,i)=>`<button class="pbtn" data-ch="${i}">${c[0]}<small>${fxText(c[1])}${c[2]?' · 보상: '+RW[c[2]]:''}</small></button>`).join('');
   openD('dEvent');
 }
-$('evb').onclick=()=>s.away?openHunt():s.kd&&s.kd.st==='offer'?openKid():s.lifePend&&!s.lifePend.ok?openLife():openEvent();
+$('evb').onclick=()=>s.away?openHunt():s.kd&&s.kd.st==='offer'?openKid():s.lifePend&&!s.lifePend.ok?openLife():s.event?openEvent():openLetter();
 $('kidGo').onclick=enterDream;
 $('dreamIn').addEventListener('click',diSkip);
-$('homeIn').addEventListener('click',hiSkip);
+$('homeIn').addEventListener('click',()=>BY?bySkip():hiSkip());
 $('kidNo').onclick=()=>{if(s.kd&&s.kd.st==='offer'){s.kd=null;say('그냥 일어났어요. 그 꿈은 언젠가 또 꿀지도 몰라요',3500)}closeAll();save();render()};
 function openLife(){
   const p=s.lifePend;if(!p)return;
@@ -2554,6 +2830,8 @@ $('dev').addEventListener('click',e=>{const b=e.target.closest('[data-dv]');if(!
   else if(a==='life'){if(s.stage==='adult'){s.formSince=Math.min(s.formSince||Date.now(),Date.now()-LIFE_LOCK);s.lifeAt=0;s.lifePend=null;checkLife();if(!s.lifePend)say(`지금 생활로는 바뀌지 않아요 (예상: ${lifeName(lifeOf())})`,3000)}}
   else if(a==='lifego'){if(s.lifePend){s.lifePend.at=Date.now();checkLife()}}
   else if(a==='home'){homeIntro()}
+  else if(a==='bye'){openBye()}
+  else if(a==='mailnow'){AG=AG||albumG();const l=mailLives().find(l=>l.got.length<MAIL_N);if(l){l.next=0;AG.mailDay='';agSave();checkMail(Date.now());if(!unreadMail())say('지금은 받을 수 없어요 (잠자는 중이거나 연출 중)',2500)}else say('편지를 주고받기로 한 지난 아이가 없어요',2500)}
   else if(a==='fillalbum'){AG=AG||albumG();FORMS.filter(f=>!f.special).forEach(f=>{if(!AG.seen.includes(f.id))AG.seen.push(f.id);if(!AG.how[f.id])AG.how[f.id]='real'});try{localStorage.setItem(AKEY,JSON.stringify(AG))}catch(_){}say('앨범을 전부 채웠어요 (트로피춘 시험용)',2500)}
   else if(a==='rain'){if(!s.event){s.event={id:'rain',at:Date.now()};say('어? 비 오는 날!',2000)}}
   else if(a==='kdream'){const c=KID_DREAM_IDS.filter(f=>!s.seen.includes(f));if(s.stage==='adult'&&c.length&&!s.kd){kidDreamOffer(pick(c))}else say(s.kd?'이미 꿈이 있어요':'성체이고 못 본 어린이 모습이 있어야 해요',2500)}
