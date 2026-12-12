@@ -64,6 +64,8 @@
 | `f_pope.png` | 교황춘 (성체) |
 | `f_horang.png` | 호랑춘 (성체) |
 | `f_genius.png` | 지니어스춘 (성체) |
+| `f_thief.png` | 도둑춘 (성체) |
+| `f_trophy.png` | 트로피춘 (앨범을 모두 채우면) |
 | `f_chungu.png` | 춘구마 (성체) |
 | `f_yagu.png` | 야구춘 (성체) |
 | `f_bath.png` | 배쓰춘 (성체) |
