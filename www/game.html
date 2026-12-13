@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612131125">
+<meta name="kt-version" content="202612131126">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -2934,7 +2934,6 @@ async function bkSave(){
     }
     if(!isNative()){
       const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=bkName();document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
-      bkShow('<p class="small">백업 파일을 내려받았어요. 잘 보관해 두세요.</p>');return;
     }
     // 예전 앱: 파일을 만들 수 없어서 백업 코드로 복사해요 (그림이 크면 빼요)
     let data=bkData(withImg),note='';
@@ -2942,6 +2941,7 @@ async function bkSave(){
     if(code.length<=BK_PRE.length)code=JSON.stringify(data);
     if(withImg&&code.length>700000){data=bkData(false);code=BK_PRE+(await gz64(JSON.stringify(data))||'');if(code.length<=BK_PRE.length)code=JSON.stringify(data);note='<br><b>그림은 너무 커서 빠졌어요.</b> 그림은 새 앱에서 다시 넣어 주세요.'}
     let copied=false;try{await navigator.clipboard.writeText(code);copied=true}catch(e){}
+    if(!isNative())note+='<br>파일 내려받기가 안 되는 화면이면 이 백업 코드를 보관해 주세요.';
     bkShow(`<p class="small">${copied?'백업 코드를 <b>복사했어요.</b>':'아래 백업 코드를 길게 눌러 <b>전체 선택 → 복사</b>해 주세요.'} 메모장이나 카톡 나에게 보내기에 붙여 넣어 보관하세요. (${Math.ceil(code.length/1024)}KB)${note}</p><textarea id="bkCode" readonly>${escH(code)}</textarea><div class="row2"><button class="pbtn" id="bkCopy">다시 복사</button></div>`);
     $('bkCopy').onclick=async()=>{const t=$('bkCode');t.select();try{await navigator.clipboard.writeText(t.value);say('복사했어요',1800)}catch(e){try{document.execCommand('copy');say('복사했어요',1800)}catch(e2){}}};
   }catch(e){bkShow(`<p class="small">백업을 만들지 못했어요 (${escH(e.message||e)}). 그림을 빼고 다시 해 보세요.</p>`)}
