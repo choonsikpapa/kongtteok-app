@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612131054">
+<meta name="kt-version" content="202612131100">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -139,6 +139,11 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
 .confirm{display:none;background:#ffe3dc;padding:10px;margin-top:10px;font-size:14px}
 .confirm.on{display:block}
 .wipeimg{display:block;margin-top:8px}
+#runNote{position:fixed;inset:0;z-index:80;background:rgba(20,14,10,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer}#runNote[hidden]{display:none}
+.rnWrap{position:relative;max-width:92vw}#rnImg{display:block;max-width:92vw;max-height:74vh;box-shadow:0 0 0 4px #2b2320}
+.rnTxt{position:absolute;top:5%;left:4%;right:4%;margin:0;text-align:center;font-size:clamp(17px,5.4vw,26px);line-height:1.45;color:#2b2320;text-shadow:2px 0 0 #fff,-2px 0 0 #fff,0 2px 0 #fff,0 -2px 0 #fff,2px 2px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff}
+.rnWrap.paper{background:#fffaf0;box-shadow:0 0 0 4px #2b2320;padding:34px 22px;width:min(84vw,360px)}.rnWrap.paper .rnTxt{position:static}.rnWrap.paper #rnImg{display:none}
+.rnHint{color:#e9dcc0;font-size:13px;margin:0}
 #hiCap{position:absolute;left:0;right:0;bottom:12%;text-align:center;color:#fff6dd;font-size:17px;line-height:1.5;padding:0 14px;text-shadow:0 2px 0 #2b2320,2px 0 0 #2b2320,-2px 0 0 #2b2320,0 -2px 0 #2b2320;opacity:0;pointer-events:none}
 .paper{background:#fffaf0 repeating-linear-gradient(#fffaf0 0 27px,#eadcc0 27px 28px);box-shadow:0 0 0 3px #2b2320,4px 4px 0 3px rgba(43,35,32,.25);padding:12px 14px;margin:10px 0 14px;line-height:28px;font-size:15px}
 .paper p{margin:0 0 4px}.paper .pfrom{font-size:12px;color:#9a6b3d}.paper .psign{text-align:right}.paper .preply{color:#4a6b8a;font-size:14px;border-top:2px dashed #d8c7a5;margin-top:6px}
@@ -236,6 +241,8 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
   <div id="trBody"></div>
   <div class="row2"><button class="pbtn" id="trGo">트로피춘으로 진화하기</button><button class="pbtn" id="trLater">나중에</button></div>
 </div></div>
+
+<div id="runNote" hidden><div class="rnWrap" id="rnWrap"><p class="rnTxt" id="rnTxt"></p><img id="rnImg" alt=""></div><p class="rnHint">화면을 누르면 닫혀요</p></div>
 
 <div class="dim" id="dBye"><div class="sheet">
   <div class="top"><h2 id="byT">떠나보내기</h2><button class="pbtn" data-close>닫기</button></div>
@@ -1720,7 +1727,7 @@ function startRunaway(){
   // 어린이 때 가출하면 돌봄 실수 2회로 쳐요 (성체 판정에 영향)
   if(s.stage==='child')s.sc.miss=(s.sc.miss||0)+2;
   addAlbum('run');
-  say(`${s.name}가 쪽지를 남기고 집을 나갔어요… "${runV().note}"`,6000);flash();
+  say(`${s.name}가 쪽지를 남기고 집을 나갔어요… 러그 위 쪽지를 눌러 보세요`,6000);flash();
 }
 function returnHome(byYou,place){
   const now=Date.now();s.away=null;s.runCool=now+RUN_COOL;s.runMin=0;
@@ -2234,7 +2241,7 @@ function render(){
     curSprite=null;setL('lShadow','');setL('lChar','');
     setL('lFx',layer(`<g stroke="#3b2a2a" stroke-width="1.6" stroke-linejoin="round"><path d="M86 116l26-5 4 17-26 5z" fill="#fffaf0"/><path d="M110 112l2 1.5-1.5 2" fill="none"/></g><path d="M91 119l17-3.2M92 123l17-3.2M93 127l10-1.9" stroke="#8a7a6a" stroke-width="1.4"/><circle cx="108" cy="125" r="1.8" fill="#e5534b"/>`));
     $('tagL').textContent=fullName()+' (가출 중)';$('tagR').textContent=`가출 ${Math.floor((now-s.away.at)/MIN)}분째`;
-    if(now>msgT)$('msg').textContent=`러그 위에 쪽지가 있어요: "${runV().note}"`;
+    if(now>msgT)$('msg').textContent='러그 위에 쪽지가 있어요. 눌러서 읽어 보세요';
   }else{
     const m=mood(),run=running(m),pk=pickImg(m,run),im=pk&&pk.v,st=stage(),k=sScale(st[0]),headY=Math.round(150-100*k*SSHAPE[st[0]][1]);
     let ch,shd='';curSprite=im&&im.n>1?im:null;
@@ -2553,7 +2560,7 @@ const DATA_RE=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 const MOTIONS=[['base','기본'],['m_joy','기쁨'],['m_eat','먹기'],['m_sleep','잠'],['m_exercise','운동'],['m_study','공부'],['m_wash','씻기'],['m_sad','슬픔'],['m_sick','아픔']];
 // 움직임 없이 그림 한 장으로 쓰는 칸 (방 배경 · 연출 그림)과 그 최대 크기
 const stillSlot=k=>k==='bg'||k.startsWith('c_'),stillMax=k=>k==='bg'?512:1400;
-const GROUPS=[['방 배경 (넣으면 기본 방 대신 쓰여요)',[['bg','방 배경']]],['처음 집에 오는 연출',[['c_pick','줍고 나서 보여 줄 그림'],['c_town','동네 전경']]],['동작',MOTIONS],['성장 단계 (기본 대신 쓰여요)',STAGES.map(([id,n])=>['g_'+id,n])],['진화 형태 (성장 단계 대신 쓰여요)',FORMS.slice(1).map(f=>['f_'+f.id,f.n])]];
+const GROUPS=[['방 배경 (넣으면 기본 방 대신 쓰여요)',[['bg','방 배경']]],['처음 집에 오는 연출',[['c_pick','줍고 나서 보여 줄 그림'],['c_town','동네 전경']]],['가출',[['c_runnote','가출 쪽지를 눌렀을 때 그림']]],['동작',MOTIONS],['성장 단계 (기본 대신 쓰여요)',STAGES.map(([id,n])=>['g_'+id,n])],['진화 형태 (성장 단계 대신 쓰여요)',FORMS.slice(1).map(f=>['f_'+f.id,f.n])]];
 const LABEL=Object.fromEntries(GROUPS.flatMap(g=>g[1]));
 // 장 수가 적으면 천천히 넘겨요: 2장 → 1초에 2번, 3~4장 → 4번, 그 이상 → 8번
 const defFps=n=>n<=2?2:n<=4?4:8;
@@ -2878,6 +2885,7 @@ setInterval(()=>{if(!found()||asleep()||s.away||anim||hopping||busy())return;con
 // 콩떡이를 콕 누르면 반응 (능력치 변화 없음)
 // 화면 속 캐릭터를 누르면 쓰다듬기 (버튼 대신)
 $('scene').addEventListener('click',e=>{
+  if(found()&&s.away&&!document.querySelector('.dim.on')){openRunNote();return}
   if(!found()||s.away)return;
   const sv=$('scene'),r=sv.getBoundingClientRect(),k=Math.min(r.width/200,r.height/180);
   const vx=(e.clientX-r.left-(r.width-200*k)/2)/k,vy=(e.clientY-r.top-(r.height-180*k)/2)/k;
@@ -2886,6 +2894,15 @@ $('scene').addEventListener('click',e=>{
   if(asleep()){say('쉿… 자고 있어요',1800);return}
   if(busy())return;
 });
+// ── 가출 쪽지: 방에 남은 쪽지를 누르면 직접 고른 그림(c_runnote) 위에 이 대사가 떠요. 그림이 없으면 종이 쪽지로 보여요 ──
+const RUN_NOTE_LINE='난 내가 살던 곳으로 갈 거야\n네가 멋대로 데려왔잖아';
+function openRunNote(){
+  const v=imgs.c_runnote,w=$('rnWrap');
+  $('rnTxt').innerHTML=escH(RUN_NOTE_LINE).replace(/\n/g,'<br>');
+  if(v&&v.src){$('rnImg').src=v.src;w.classList.remove('paper')}else{$('rnImg').removeAttribute('src');w.classList.add('paper')}
+  $('runNote').hidden=false;
+}
+$('runNote').addEventListener('click',()=>{$('runNote').hidden=true});
 // 캐릭터를 누르면 쓰담쓰담 시작 (누른 채 문지르기)
 $('scene').addEventListener('pointerdown',e=>{
   if(!found()||s.away||asleep()||busy()||G)return;
