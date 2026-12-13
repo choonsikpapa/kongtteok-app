@@ -54,7 +54,9 @@ jobs:
           ./gradlew assembleDebug
 
       - name: 서명 확인
-        run: keytool -printcert -jarfile android/app/build/outputs/apk/debug/app-debug.apk | grep -E "SHA256|소유자|Owner" || true
+        run: |
+          AS=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner
+          "$AS" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | grep -E "SHA-256|DN" || true
 
       - uses: actions/upload-artifact@v4
         with:
