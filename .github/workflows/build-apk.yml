@@ -28,7 +28,7 @@ jobs:
           KS: ${{ secrets.DEBUG_KEYSTORE_B64 }}
         run: |
           if [ -n "$KS" ]; then
-            echo "$KS" | base64 -d > "$RUNNER_TEMP/kt.keystore"
+            printf "%s" "$KS" | tr -cd "A-Za-z0-9+/=" | base64 -d > "$RUNNER_TEMP/kt.keystore"; printf "%s" "$KS" | tr -cd "A-Za-z0-9+/=" | wc -c
             echo "KT_KEYSTORE=$RUNNER_TEMP/kt.keystore" >> "$GITHUB_ENV"
             echo "고정 서명을 써요 ($(sha256sum "$RUNNER_TEMP/kt.keystore" | cut -c1-16))"
             keytool -list -keystore "$RUNNER_TEMP/kt.keystore" -storepass android 2>&1 | tail -3 || true
