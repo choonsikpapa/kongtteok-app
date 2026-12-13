@@ -52,6 +52,15 @@
 | `c_pick.png` | 줍고 나서 보여 줄 그림 |
 | `c_town.png` | 동네 전경 |
 
+**걷기 (돌아다닐 때만 써요 · 오른쪽을 보는 그림, 4장이면 가로 640×160)**
+
+| 파일 이름 | 칸 |
+|---|---|
+| `m_walk.png` | 공통 걷기 (모습별 걷기가 없을 때) |
+| `w_baby.png` | 아깽이 걷기 |
+| `w_cheonghak.png` / `w_jangnan.png` / `w_gibon.png` | 어린이 걷기 |
+| `w_daehak.png` `w_genius.png` `w_yagu.png` `w_bath.png` `w_buddha.png` `w_pope.png` `w_horang.png` `w_thief.png` `w_chungu.png` `w_trophy.png` | 성체 걷기 |
+
 **가출 (움직임 없이 한 장)**
 
 | 파일 이름 | 칸 |
