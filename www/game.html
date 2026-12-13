@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612131033">
+<meta name="kt-version" content="202612131054">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -789,6 +789,7 @@ function idleLine(now){
     if(vid!=='baby')pool.push(vp(V.intel[s.intel>=60?0:s.intel>=25?1:2]),V.time[todIdx()]);
     {const pp=personality();if(pp&&PIDLE[vid])pool.push(vp(PIDLE[vid][pp]),vp(PIDLE[vid][pp]))}
     if(s.stage==='adult'&&!kdIn()&&ORIGIN_TRACE[s.origin]&&s.form!=='horang')pool.push(pick(ORIGIN_TRACE[s.origin]));
+    if(vid==='chungu'&&!kdIn()&&s.x&&s.x.dbg)pool.push(pick(DBG_IDLE));
     let n;do n=pick(pool);while(n===idleMsg&&pool.length>1);
     idleMsg=legendMaybe()||n;idleT=now+7000;return idleMsg;
   }
@@ -875,7 +876,8 @@ function reward(r){
 }
 function resolveEvent(i){
   if(!s.event)return;
-  const e=EV[s.event.id],c=e.ch[i];if(!c)return;
+  const e=evOf(s.event.id),c=e.ch[i];if(!c)return;
+  if(e.id==='bird'&&isChunguNow())s.x.dbg=(s.x.dbg||0)+1;
   apply(c[1]);const got=reward(c[2]);
   // 비가 온 뒤에는 10~30분 안에 천둥이나 무지개 중 하나가 반반으로 꼭 이어져요 (하루 횟수에 안 세요)
   if(e.id==='rain'){s.rainAt=Date.now();s.after={id:Math.random()<.5?'thunder':'rainbow',at:Date.now()+(10+Math.random()*20)*MIN}}
@@ -902,7 +904,7 @@ const clamp=v=>Math.max(0,Math.min(100,v));
 const fresh=()=>({v:2,name:'콩떡이',boxStart:Date.now(),foundAt:null,hunger:30,happy:70,stress:20,fatigue:20,clean:80,health:80,affection:20,intel:10,
   cnt:{feed:0,exercise:0,play:0,pet:0,wash:0,study:0,sleep:0},items:Object.fromEntries(ITEMS.map(i=>[i.id,i.start])),
   form:'baby',seen:['baby'],lastStage:'baby',lastAff:0,stage:'',stageStart:0,judgeAt:0,sc:{bond:0,train:0,miss:0,stressEp:0,courage:0,perfect:0,items:{banana:0,snack:0,fish:0},care:{feed:0,exercise:0,play:0,pet:0,wash:0,study:0,sleep:0}},nm:{},sleepUntil:0,badMin:0,last:Date.now(),
-  x:{items:0,taps:0,events:0,runs:0,perfect:0,thunder:0},away:null,runMin:0,runCool:0,event:null,evDay:'',evN:0,lastEv:'',giftDay:'',rainAt:0,perLast:'',dreamDay:'',life:{},formSince:0,lifeAt:0,lifePend:null,seenHow:{},album:[],sleepDay:'',kd:null,dreamDays:[],homeSeen:false,origin:'',after:null});
+  x:{items:0,taps:0,events:0,runs:0,perfect:0,thunder:0,dbg:0},away:null,runMin:0,runCool:0,event:null,evDay:'',evN:0,lastEv:'',giftDay:'',rainAt:0,perLast:'',dreamDay:'',life:{},formSince:0,lifeAt:0,lifePend:null,seenHow:{},album:[],sleepDay:'',kd:null,dreamDays:[],homeSeen:false,origin:'',after:null});
 function sanitize(r){
   const f=fresh();if(!r||typeof r!=='object')return f;
   const o=Object.assign(f,{});
@@ -2316,7 +2318,7 @@ function render(){
   $('btns').classList.toggle('busy',busy());
   document.querySelectorAll('[data-a]').forEach(b=>b.disabled=off);
   $('bItem').disabled=off;
-  const eb=$('evb');if(found()&&s.away){eb.hidden=false;eb.textContent=`? ${s.name} 찾으러 가기`}else if(found()&&s.kd&&s.kd.st==='offer'&&!asleep()){eb.hidden=false;eb.textContent='💭 어젯밤 꿈'}else if(found()&&s.lifePend&&!s.lifePend.ok&&!kdIn()){eb.hidden=false;eb.textContent='✦ 변화의 조짐'}else if(found()&&s.event){eb.hidden=false;eb.textContent='! '+EV[s.event.id].t}else if(found()&&!asleep()&&unreadMail()){eb.hidden=false;eb.textContent='💌 편지가 왔어요'}else eb.hidden=true;
+  const eb=$('evb');if(found()&&s.away){eb.hidden=false;eb.textContent=`? ${s.name} 찾으러 가기`}else if(found()&&s.kd&&s.kd.st==='offer'&&!asleep()){eb.hidden=false;eb.textContent='💭 어젯밤 꿈'}else if(found()&&s.lifePend&&!s.lifePend.ok&&!kdIn()){eb.hidden=false;eb.textContent='✦ 변화의 조짐'}else if(found()&&s.event){eb.hidden=false;eb.textContent='! '+evOf(s.event.id).t}else if(found()&&!asleep()&&unreadMail()){eb.hidden=false;eb.textContent='💌 편지가 왔어요'}else eb.hidden=true;
 }
 
 // ── 아이템 · 도감 ──
@@ -2793,8 +2795,21 @@ $('bBye').onclick=openBye;$('byMail').onclick=()=>doBye(true);$('byNoMail').oncl
 $('rsN').onclick=()=>{$('rsBox').classList.remove('on');$('rsY').dataset.arm='';$('rsY').textContent='모두 지우기'};
 $('rsY').onclick=()=>{const b=$('rsY');if(!b.dataset.arm){b.dataset.arm='1';b.textContent='정말 지울까요? 한 번 더 누르기';return}wipeAll($('wipeImg').checked)};
 
+// ── 춘구마와 창가의 새 '더보기': 춘구마일 때 오는 새는 더보기예요. 만날수록 친해져요 (s.x.dbg = 만난 횟수) ──
+const DBG_IDLE=['더보기 오늘은 안 오나… (창밖을 본다)','더보기는 왜 더보기냐고? 자꾸 더 보고 싶으니까','더보기한테 고구마 나눠 줬는데 안 먹었어. 취향 존중','더보기 오면 이파리차 두 잔 끓여야지','더보기랑 나랑은 전생에 같은 밭 출신이야. 방금 정했어'];
+function chunguBird(){
+  const n=(s.x&&s.x.dbg)||0;
+  if(n===0)return{t:'창가의 손님',d:'창가에 작은 새가 내려앉았어요. 춘구마가 한참 쳐다보더니 "넌 이제부터 더보기야"라고 이름을 정해 버렸어요.',
+    ch:[['더보기라고 불러 주기',{happy:8,affection:2},null,'더보기! 넌 이제 내 친구야. 이유는 묻지 마'],['고구마 한 조각 나눠 주기',{stress:-5},null,'더보기, 이거 내 친척인데 맛있어. 먹어 봐']]};
+  if(n<4)return{t:'더보기가 왔어요',d:'창가에 더보기가 또 놀러 왔어요! 춘구마가 반가워서 머리 이파리를 흔들고 있어요.',
+    ch:[['더보기랑 이파리차 마시기',{stress:-5},null,'(이파리를 우려서) 더보기, 짠! …새도 차를 마시나?'],['붕어빵 틀 자랑하기',{happy:8,affection:2},null,'여기 들어가면 따뜻해. 더보기도 들어와 볼래?']]};
+  return{t:'단짝 더보기',d:'단짝 더보기가 창가에 내려앉았어요. 둘이 나란히 앉아서 아무 말 없이 창밖을 보고 있어요.',
+    ch:[['나란히 앉아 있게 두기',{stress:-5},null,'…말 안 해도 알아. 더보기도 고구마 생각 중이지?'],['더보기 머리에 이파리 얹어 주기',{happy:8,affection:2},null,'이제 더보기도 반쯤 고구마야. 축하해!']]};
+}
+const isChunguNow=()=>s.form==='chungu'&&!kdIn();
+function evOf(id){const e=EV[id];return id==='bird'&&isChunguNow()?Object.assign({},e,chunguBird()):e}
 function openEvent(){
-  if(!s.event)return;const e=EV[s.event.id];
+  if(!s.event)return;const e=evOf(s.event.id);
   $('evT').textContent=e.t;$('evD').textContent=e.d.replace(/콩떡이/g,s.name);
   const RW={rand:'음식 1개',rare:'고구마 모양 고구마 디저트나 고구마 후라이 1개',snack2:'꿀고구마 2개',carrot:'간식 1개'};
   $('evC').innerHTML=e.ch.map((c,i)=>`<button class="pbtn" data-ch="${i}">${c[0]}<small>${fxText(c[1])}${c[2]?' · 보상: '+RW[c[2]]:''}</small></button>`).join('');
