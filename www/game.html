@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612140157">
+<meta name="kt-version" content="202612140203">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -2068,30 +2068,44 @@ let dir=1;
 // 폴짝 뛰기: 가만히 있다가 가끔 좌우로 몇 번 뛰어서 자리를 옮겨요
 const HOP_MS=600,HOP_GAP=110,HOP_H=14;
 let hopX=0,hopQ=[],hopT0=0,hopFrom=0,hopTo=0,hopRAF=0,hopping=false;
-const hopDur=()=>walkMode?WALK_MS:HOP_MS;
-const WALK_MS=520;let walkMode=false;
-const hasWalkImg=()=>!!(imgs['w_'+s.form]||imgs.m_walk);
+const hopDur=()=>HOP_MS;
+const WALK_STRIDE=16;let walkMode=false,WK=null;
+const walkImg=()=>imgs['w_'+s.form]||imgs.m_walk||null;
+const hasWalkImg=()=>!!walkImg();
+const frameIdx=fps=>Math.floor(Date.now()*fps/1000);
+function startWalk(target){
+  const v=walkImg(),fps=v.fps||4,n=Math.max(1,v.n||1);
+  dir=target>hopX?1:target<hopX?-1:dir;wx=target;
+  WK={from:hopX,to:target,fps,n,idx0:frameIdx(fps)};walkMode=true;hopping=true;
+  if(hopRAF)cancelAnimationFrame(hopRAF);hopRAF=requestAnimationFrame(walkLoop);render();
+}
+function walkLoop(){
+  hopRAF=0;if(!WK)return;
+  const d=WK.to-WK.from,steps=frameIdx(WK.fps)-WK.idx0,step=WALK_STRIDE/WK.n,dist=Math.min(Math.abs(d),steps*step);
+  const x=WK.from+Math.sign(d)*dist;hopX=x;panRoom();
+  $('lMove').style.transform=`translate(${x}px,0px)`;$('lShadow').style.transform=`translate(${x}px,0px)`;$('lChar').style.transform='';
+  if(dist>=Math.abs(d)){WK=null;walkMode=false;hopping=false;render();return}
+  // 프레임이 넘어가는 순간 그림도 같이 바꿔서 발과 이동이 딱 맞게
+  if(steps!==WK.last){WK.last=steps;render()}
+  hopRAF=requestAnimationFrame(walkLoop);
+}
 const running=m=>hopping&&found()&&!asleep()&&!anim&&['normal','happy','sad'].includes(m);
 function startHops(target){
   const d=target-hopX,n=Math.max(1,Math.ceil(Math.abs(d)/15));
   hopQ=[];for(let i=1;i<=n;i++)hopQ.push(Math.round(hopX+d*i/n));
-  if(d===0){if(hasWalkImg()&&!anim){render();return}hopQ=[hopX,hopX]}
+  if(hasWalkImg()&&!anim){if(d!==0)startWalk(target);return}
+  if(d===0)hopQ=[hopX,hopX];
   dir=d>0?1:d<0?-1:dir;wx=target;nextHop();
 }
 function nextHop(){
   if(!hopQ.length){hopping=false;render();return}
-  if(!hopping)walkMode=hasWalkImg()&&!anim;
   hopping=true;hopFrom=hopX;hopTo=hopQ.shift();hopT0=performance.now();
   if(!hopRAF)hopRAF=requestAnimationFrame(hopLoop);render();
 }
 function hopLoop(t){
   hopRAF=0;const e=t-hopT0;const mv=$('lMove'),ch=$('lChar');
   const D=hopDur();
-  if(e<D&&walkMode){
-    // 걷기: 높이 변화 없이 일정한 속도로 이동해요 (발 움직임은 걷기 그림이 보여 줘요)
-    const x=hopFrom+(hopTo-hopFrom)*(e/D);hopX=x;panRoom();mv.style.transform=`translate(${x}px,0px)`;$('lShadow').style.transform=`translate(${x}px,0px)`;ch.style.transform='';
-    hopRAF=requestAnimationFrame(hopLoop);
-  }else if(e<D){
+  if(e<D){
     // 앞 20%: 바닥에서 웅크리기 → 가운데: 쭉 펴면서 뛰기 → 뒤 18%: 내려앉으며 납작
     // 디지몬 다마고치처럼 3단계로 툭툭: 웅크리기 → 공중(가운데) → 착지
     const p0=e/D,ph=p0<.3?0:p0<.72?1:2,p=[0,.5,1][ph];
@@ -2102,10 +2116,10 @@ function hopLoop(t){
     hopRAF=requestAnimationFrame(hopLoop);
   }else{
     hopX=hopTo;panRoom();mv.style.transform=`translate(${hopX}px,0px)`;$('lShadow').style.transform=`translate(${hopX}px,0px)`;ch.style.transform='';
-    if(hopQ.length)walkMode?nextHop():setTimeout(nextHop,HOP_GAP);else{hopping=false;walkMode=false;render()}
+    if(hopQ.length)setTimeout(nextHop,HOP_GAP);else{hopping=false;render()}
   }
 }
-function stopHops(){hopQ=[];hopping=false;walkMode=false;cancelAnimationFrame(hopRAF);hopRAF=0;$('lChar').style.transform=''}
+function stopHops(){hopQ=[];hopping=false;walkMode=false;WK=null;cancelAnimationFrame(hopRAF);hopRAF=0;$('lChar').style.transform=''}
 
 function charInner(m){
   const st=stage()[0],k=sScale(st),f=face(m),ink='#2f4a2a';
@@ -2789,7 +2803,7 @@ function imgBox(v){
   return null;
 }
 function spriteSVG(v,x,y,W,H,filter,bb){
-  const fw=v.w/v.n,f=v.n<2?0:Math.floor(Date.now()/(1000/v.fps))%v.n;
+  const fw=v.w/v.n,f=v.n<2?0:(((frameIdx(v.fps)-(WK&&v===walkImg()&&WK.fps===v.fps?WK.idx0:0))%v.n)+v.n)%v.n;
   const vb=bb?`${f*fw+bb.x} ${bb.y} ${bb.w} ${bb.h}`:`${f*fw} 0 ${fw} ${v.h}`;
   return`<svg x="${x}" y="${y}" width="${W}" height="${H}" viewBox="${vb}" preserveAspectRatio="xMidYMax meet" style="filter:${filter}"><image href="${v.src}" width="${v.w}" height="${v.h}" style="image-rendering:pixelated"/></svg>`;
 }
