@@ -30,7 +30,8 @@ jobs:
           if [ -n "$KS" ]; then
             echo "$KS" | base64 -d > "$RUNNER_TEMP/kt.keystore"
             echo "KT_KEYSTORE=$RUNNER_TEMP/kt.keystore" >> "$GITHUB_ENV"
-            echo "고정 서명을 써요"
+            echo "고정 서명을 써요 ($(sha256sum "$RUNNER_TEMP/kt.keystore" | cut -c1-16))"
+            keytool -list -keystore "$RUNNER_TEMP/kt.keystore" -storepass android 2>&1 | tail -3 || true
           else
             echo "::warning::DEBUG_KEYSTORE_B64 비밀값이 없어서 이번 APK는 임시 서명이에요 (덮어 설치가 안 될 수 있어요)"
           fi
