@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612141213">
+<meta name="kt-version" content="202612141217">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -180,7 +180,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
       <div id="dreamIn" hidden><canvas id="diCv" width="200" height="180" aria-label="꿈속으로 들어가는 중"></canvas><div id="diBlack"></div></div>
       <div id="mini" hidden><svg id="miniSv" viewBox="0 0 200 180" shape-rendering="crispEdges" aria-label="미니게임"></svg><div id="miniHud"></div><button id="miniX">그만</button></div>
       <div id="hunt" hidden><canvas id="huntCv" width="200" height="180" aria-label="골목에서 콩떡이 찾기"></canvas><div id="huntHud"></div><div id="huntMsg"></div><button id="huntX">그만 찾기</button></div>
-      <svg id="scene" viewBox="0 0 200 180" shape-rendering="crispEdges" aria-label="콩떡이의 방"><g id="lRoom"></g><g id="lShadow"></g><g id="lMove"><g id="lChar" style="transform-box:fill-box;transform-origin:50% 100%"></g><g id="lFx"></g></g></svg>
+      <svg id="scene" viewBox="0 0 200 180" shape-rendering="crispEdges" aria-label="콩떡이의 방"><g id="lRoom"></g><g id="lLift" transform="translate(0,-20)"><g id="lShadow"></g><g id="lMove"><g id="lChar" style="transform-box:fill-box;transform-origin:50% 100%"></g><g id="lFx"></g></g></g></svg>
       <div class="tag" id="tagL"></div><div class="tag" id="tagR"></div>
       <button class="evb" id="evb" hidden></button>
       <div class="msg" id="msg"></div>
@@ -1262,6 +1262,8 @@ async function wipeAll(withImg){
   WIPED=true;location.reload();
 }
 
+// 캐릭터 바닥선을 대화창 위로 올려요 (방 그림 좌표 기준 16칸 위)
+const LIFT=20;
 let charBox={half:30,top:90};
 let s=load(),anim='',animEnd=0,msgT=0,fr=0,wx=0,lastCall=0,lastAct='';
 const found=()=>s.foundAt!==null;
@@ -2296,13 +2298,13 @@ function render(){
       }
       // 크기를 재는 동안에는 바로 전 크기를 그대로 써요 (깜빡임 방지)
       if(lay)lastLay=lay;else lay=lastLay||{x:100-42,y:155-85,W:85,H:85,bw:85,bh:85,bb:null};
-      charBox={half:lay.bw/2,top:155-lay.bh};
+      charBox={half:lay.bw/2,top:155-lay.bh-LIFT};
       shd=`<rect x="${Math.round(100-lay.bw*.4)}" y="152" width="${Math.round(lay.bw*.8)}" height="4" fill="rgba(0,0,0,.18)"/>`;
       ch=spriteSVG(im,+lay.x.toFixed(2),+lay.y.toFixed(2),+lay.W.toFixed(2),+lay.H.toFixed(2),flt,lay.bb);
       // 이동한 방향을 바라봐요 (멈춘 뒤에도 그 방향 유지). 잘 때는 넣은 그림 방향 그대로
       const face=m==='sleep'?1:dir*(im.flip?-1:1);
       if(face<0)ch=`<g transform="translate(200 0) scale(-1 1)">${ch}</g>`;
-    }else{const W=Math.round(60*k/.62);charBox={half:W*.85,top:headY-14};shd=`<rect x="${100-W/2}" y="150" width="${W}" height="4" fill="rgba(0,0,0,.18)"/>`;ch=layer(charInner(m));if(dir<0)ch=`<g transform="translate(200 0) scale(-1 1)">${ch}</g>`}
+    }else{const W=Math.round(60*k/.62);charBox={half:W*.85,top:headY-14-LIFT};shd=`<rect x="${100-W/2}" y="150" width="${W}" height="4" fill="rgba(0,0,0,.18)"/>`;ch=layer(charInner(m));if(dir<0)ch=`<g transform="translate(200 0) scale(-1 1)">${ch}</g>`}
     setL('lShadow',shd);
     const cls=run||curSprite?'':anim==='play'||anim==='exercise'||anim==='evo'?'jump':anim==='pet'||anim==='call'?'wig':anim==='tap'?'':'bob';
     setL('lChar',`<g class="${cls}" style="transform-box:fill-box;transform-origin:50% 100%">${ch}</g>`);
@@ -2443,7 +2445,7 @@ $('btns').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!
 let G=null;
 const miniSv=()=>$('miniSv');
 function miniPt(e){const r=miniSv().getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*200,y:(e.clientY-r.top)/r.height*180}}
-const chC=()=>({x:100+hopX,top:charBox.top,half:charBox.half,head:charBox.top+Math.min(26,(155-charBox.top)*.3)});
+const chC=()=>({x:100+hopX,top:charBox.top,half:charBox.half,head:charBox.top+Math.min(26,(155-LIFT-charBox.top)*.3)});
 function chPose(t){const c=$('lChar');c.style.transformOrigin='50% 100%';c.style.transform=t||''}
 // 털뭉치 도트 그림 (손잡이 아래 끝이 30,61 · 털뭉치 가운데가 33,17)
 const teaserImg=o=>pixR(vTeaser(30,15,o),0,0,60,75);
@@ -2535,7 +2537,7 @@ function startPet(p){
 }
 function petHud(){if(G)$('miniHud').innerHTML=`<span>쓰담쓰담 ${'♥'.repeat(G.n)}${'♡'.repeat(PET_NEED-G.n)}</span>`}
 function petMove(p){
-  const c=chC(),on=Math.abs(p.x-c.x)<=c.half+4&&p.y>=c.top-4&&p.y<=158;
+  const c=chC(),on=Math.abs(p.x-c.x)<=c.half+4&&p.y>=c.top-4&&p.y<=158-LIFT;
   if(G.prev&&on){
     const dl=Math.hypot(p.x-G.prev.x,p.y-G.prev.y);G.len+=dl;G.acc=(G.acc||0)+dl;if(dl>.5)G.moved=performance.now();
     if(G.acc>=9){G.acc=0;G.bub.push({x:p.x+(Math.random()-.5)*8,y:p.y-4+(Math.random()-.5)*6,k:Math.random()<.45?0:Math.random()<.7?1:2,t:performance.now()});if(G.bub.length>40)G.bub.shift()}
@@ -2923,7 +2925,7 @@ $('scene').addEventListener('click',e=>{
   if(!found()||s.away)return;
   const sv=$('scene'),r=sv.getBoundingClientRect(),k=Math.min(r.width/200,r.height/180);
   const vx=(e.clientX-r.left-(r.width-200*k)/2)/k,vy=(e.clientY-r.top-(r.height-180*k)/2)/k;
-  const cx=100+hopX,hit=Math.abs(vx-cx)<=charBox.half+6&&vy>=charBox.top-6&&vy<=160;
+  const cx=100+hopX,hit=Math.abs(vx-cx)<=charBox.half+6&&vy>=charBox.top-6&&vy<=160-LIFT;
   if(!hit)return;
   if(asleep()){say('쉿… 자고 있어요',1800);return}
   if(busy())return;
@@ -3013,7 +3015,7 @@ $('scene').addEventListener('pointerdown',e=>{
   if(!found()||s.away||asleep()||busy()||G)return;
   const sv=$('scene'),r=sv.getBoundingClientRect(),k=Math.min(r.width/200,r.height/180);
   const vx=(e.clientX-r.left-(r.width-200*k)/2)/k,vy=(e.clientY-r.top-(r.height-180*k)/2)/k;
-  const cx=100+hopX;if(!(Math.abs(vx-cx)<=charBox.half+6&&vy>=charBox.top-6&&vy<=160))return;
+  const cx=100+hopX;if(!(Math.abs(vx-cx)<=charBox.half+6&&vy>=charBox.top-6&&vy<=160-LIFT))return;
   e.preventDefault();s.x.taps++;startPet({x:vx,y:vy});
 });
 }
