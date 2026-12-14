@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612141236">
+<meta name="kt-version" content="202612142310">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -2086,14 +2086,22 @@ const WALK_STRIDE=16;let walkMode=false,WK=null;
 const walkImg=()=>imgs['w_'+s.form]||imgs.m_walk||null;
 const hasWalkImg=()=>!!walkImg();
 const frameIdx=fps=>Math.floor(Date.now()*fps/1000);
+// 호랑춘은 걷지 않고 펄쩍펄쩍 뛰어요: 4프레임 한 바퀴 = 한 번 도약 (웅크림 → 박차기 → 최고점 → 착지)
+const isLeaper=()=>s.form==='horang'&&!kdIn();
+const LEAP_LEN=40,LEAP_X=[0,.3,.72,1],LEAP_Y=[0,-14,-22,-5];
+const LEAP_POSE=[d=>'scale(1.1,.88)',d=>`rotate(${-12*d}deg) scale(.95,1.08)`,d=>'scale(1.08,.95)',d=>`rotate(${9*d}deg) scale(1.05,.93)`];
 function startWalk(target){
-  const v=walkImg(),fps=v.fps||4,n=Math.max(1,v.n||1);
+  const v=walkImg(),leap=isLeaper(),art=!!v&&v.n===4;
+  // 도약인데 직접 그린 4프레임이 아니면 1초에 6박자로 4단계를 따로 돌려요
+  const fps=leap&&!art?6:v?v.fps||4:6,n=leap&&!art?4:v?Math.max(1,v.n||1):4;
   dir=target>hopX?1:target<hopX?-1:dir;wx=target;
-  WK={from:hopX,to:target,fps,n,idx0:frameIdx(fps)};walkMode=true;hopping=true;
+  const D=Math.abs(target-hopX),k=Math.max(1,Math.ceil(D/LEAP_LEN));
+  WK={from:hopX,to:target,fps,n,idx0:frameIdx(fps),leap,k,cl:D/k,art};walkMode=true;hopping=true;
   if(hopRAF)cancelAnimationFrame(hopRAF);hopRAF=requestAnimationFrame(walkLoop);render();
 }
 function walkLoop(){
   hopRAF=0;if(!WK)return;
+  if(WK.leap)return leapLoop();
   const d=WK.to-WK.from,steps=frameIdx(WK.fps)-WK.idx0,step=WALK_STRIDE/WK.n,dist=Math.min(Math.abs(d),steps*step);
   const x=WK.from+Math.sign(d)*dist;hopX=x;panRoom();
   $('lMove').style.transform=`translate(${x}px,0px)`;$('lShadow').style.transform=`translate(${x}px,0px)`;$('lChar').style.transform='';
@@ -2102,11 +2110,23 @@ function walkLoop(){
   if(steps!==WK.last){WK.last=steps;render()}
   hopRAF=requestAnimationFrame(walkLoop);
 }
+function leapLoop(){
+  const d=WK.to-WK.from,sg=Math.sign(d)||1,steps=frameIdx(WK.fps)-WK.idx0,n=WK.n,c=Math.floor(steps/n),i=steps%n;
+  if(c>=WK.k){hopX=WK.to;panRoom();$('lMove').style.transform=`translate(${hopX}px,0px)`;$('lChar').style.transform='';WK=null;walkMode=false;hopping=false;render();return}
+  // 4프레임이 아니면 비율로 나눠요
+  const q=n===4?i:Math.min(3,Math.floor(i*4/n)),f=Math.max(.45,Math.min(1,WK.cl/LEAP_LEN));
+  if(steps!==WK.last){WK.last=steps;render()}
+  const x=WK.from+sg*(c+LEAP_X[q])*WK.cl,y=LEAP_Y[q]*f;hopX=x;panRoom();
+  $('lMove').style.transform=`translate(${x}px,${y}px)`;
+  // 직접 그린 4프레임 그림이 있으면 그림이 동작을 보여 주고, 없으면 몸을 기울이고 늘였다 줄여서 도약을 표현해요
+  $('lChar').style.transform=WK.art?'':LEAP_POSE[q](dir);
+  hopRAF=requestAnimationFrame(walkLoop);
+}
 const running=m=>hopping&&found()&&!asleep()&&!anim&&['normal','happy','sad'].includes(m);
 function startHops(target){
   const d=target-hopX,n=Math.max(1,Math.ceil(Math.abs(d)/15));
   hopQ=[];for(let i=1;i<=n;i++)hopQ.push(Math.round(hopX+d*i/n));
-  if(hasWalkImg()&&!anim){if(d!==0)startWalk(target);return}
+  if((hasWalkImg()||isLeaper())&&!anim){if(d!==0)startWalk(target);return}
   if(d===0)hopQ=[hopX,hopX];
   dir=d>0?1:d<0?-1:dir;wx=target;nextHop();
 }
