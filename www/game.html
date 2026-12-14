@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612141233">
+<meta name="kt-version" content="202612141236">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -180,7 +180,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
       <div id="dreamIn" hidden><canvas id="diCv" width="200" height="180" aria-label="꿈속으로 들어가는 중"></canvas><div id="diBlack"></div></div>
       <div id="mini" hidden><svg id="miniSv" viewBox="0 0 200 180" shape-rendering="crispEdges" aria-label="미니게임"></svg><div id="miniHud"></div><button id="miniX">그만</button></div>
       <div id="hunt" hidden><canvas id="huntCv" width="200" height="180" aria-label="골목에서 콩떡이 찾기"></canvas><div id="huntHud"></div><div id="huntMsg"></div><button id="huntX">그만 찾기</button></div>
-      <svg id="scene" viewBox="0 0 200 180" shape-rendering="crispEdges" aria-label="콩떡이의 방"><g id="lRoom"></g><g id="lLift" transform="translate(0,-20)"><g id="lShadow"></g><g id="lMove"><g id="lChar" style="transform-box:fill-box;transform-origin:50% 100%"></g><g id="lFx"></g></g></g></svg>
+      <svg id="scene" viewBox="0 0 200 180" shape-rendering="crispEdges" aria-label="콩떡이의 방"><g id="lRoom"></g><g id="lLift" transform="translate(0,-6)"><g id="lShadow"></g><g id="lMove"><g id="lChar" style="transform-box:fill-box;transform-origin:50% 100%"></g><g id="lFx"></g></g></g></svg>
       <div class="tag" id="tagL"></div><div class="tag" id="tagR"></div>
       <button class="evb" id="evb" hidden></button>
       <div class="msg" id="msg"></div>
@@ -1262,8 +1262,19 @@ async function wipeAll(withImg){
   WIPED=true;location.reload();
 }
 
-// 캐릭터 바닥선을 대화창 위로 올려요 (방 그림 좌표 기준 16칸 위)
-const LIFT=20;
+// 캐릭터 발끝을 '한 줄짜리 대화창' 바로 위에 맞춰요. 화면 크기에 따라 대화창 위치가 달라서 그때그때 재요
+let LIFT=6;
+function fitLift(){
+  try{
+    const sc=$('scene').getBoundingClientRect(),m=$('msg');if(!sc.height)return;
+    const cs=getComputedStyle(m),lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.4;
+    const oneTop=m.getBoundingClientRect().bottom-(lh+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom))-3;
+    const u=180/sc.height,top=(oneTop-sc.top)*u;
+    const L=Math.max(0,Math.min(30,Math.round(154-(top-1.5))));
+    if(L!==LIFT){LIFT=L;$('lLift').setAttribute('transform',`translate(0,${-L})`);if(typeof render==='function')render()}
+  }catch(e){}
+}
+addEventListener('resize',()=>setTimeout(fitLift,50));setTimeout(fitLift,0);setTimeout(fitLift,800);
 let charBox={half:30,top:90};
 let s=load(),anim='',animEnd=0,msgT=0,fr=0,wx=0,lastCall=0,lastAct='';
 const found=()=>s.foundAt!==null;
