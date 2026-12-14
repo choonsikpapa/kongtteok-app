@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612140203">
+<meta name="kt-version" content="202612141213">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -2282,10 +2282,14 @@ function render(){
       let lay=null;
       if(!NEWSIZE.includes(s.form)){
         // 그림 전체(여백 포함)가 아깽이 상자(93×89) 안에 들어가요 (붓다춘 · 배쓰춘 외 모든 단계)
-        const W=Math.round(88*SSCALE.baby/.65),H=Math.round(84*SSCALE.baby/.65);lay={x:100-W/2,y:154-H,W,H,bw:W,bh:H,bb:null};
+        const W=Math.round(88*SSCALE.baby/.65),H=Math.round(84*SSCALE.baby/.65);
+        // 발끝 맞추기: 그림마다 아래 여백을 재서, 발끝(맨 아래 칠해진 줄)이 늘 같은 바닥선에 닿게 내려요. 크기는 그대로
+        const fb=imgBox(im);let off=0;if(fb){const sc=Math.min(W/fw,H/im.h);off=(im.h-(fb.y+fb.h))*sc}
+        lay={x:100-W/2,y:154-H+off,W,H,bw:W,bh:H,bb:null};
       }else if(rb&&ref.w/ref.n===fw&&ref.h===im.h){
         let sc=TH/rb.h;if(rb.w*sc>190)sc=190/rb.w;
-        lay={x:100-(rb.x+rb.w/2)*sc,y:155-(rb.y+rb.h)*sc,W:fw*sc,H:im.h*sc,bw:rb.w*sc,bh:rb.h*sc,bb:null};
+        const cb=imgBox(im)||rb;// 지금 그림의 발끝 기준으로 바닥에 맞춰요
+        lay={x:100-(rb.x+rb.w/2)*sc,y:155-(cb.y+cb.h)*sc,W:fw*sc,H:im.h*sc,bw:rb.w*sc,bh:rb.h*sc,bb:null};
       }else{
         const bb=imgBox(im);
         if(bb){let H=TH,W=H*bb.w/bb.h;if(W>190){W=190;H=W*bb.h/bb.w}lay={x:100-W/2,y:155-H,W,H,bw:W,bh:H,bb}}
@@ -2697,6 +2701,7 @@ async function loadImgs(){
   if(na)setTimeout(()=>say(`한 장짜리 이미지 ${na}개에 자동 움직임을 넣었어요`,3500),4200);
   try{if(IDB.db){defs=(await IDB.get('defs'))||{};for(const k in defs){const v=norm(defs[k]);if(v){v.sha=defs[k].sha;defs[k]=v}else delete defs[k]}}}catch(e){defs={}}
   mergeDefs();setTimeout(syncDefs,1500);
+  setTimeout(()=>{for(const k in imgs)if(!/^(bg|c_)/.test(k))imgBox(imgs[k])},300);// 발끝 위치를 미리 재 둬요
   if(n2)setTimeout(()=>say(`이미지 ${n2}개를 다마고치식 2장 움직임으로 바꿨어요`,3500),600);
   if(fromLS&&Object.keys(imgs).length&&ok&&await IDB.set('imgs',imgs)){try{localStorage.removeItem(IKEY)}catch(e){}}
   drawSlots();render();
