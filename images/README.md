@@ -60,6 +60,7 @@
 | `w_baby.png` | 아깽이 걷기 |
 | `w_cheonghak.png` / `w_jangnan.png` / `w_gibon.png` | 어린이 걷기 |
 | `w_daehak.png` `w_genius.png` `w_yagu.png` `w_bath.png` `w_buddha.png` `w_pope.png` `w_horang.png` `w_thief.png` `w_chungu.png` `w_trophy.png` | 성체 걷기 |
+| `j_horang.png` | 호랑춘 펄쩍 뛰기 (4프레임 추천, 가로 640×160) |
 
 **가출 (움직임 없이 한 장)**
 

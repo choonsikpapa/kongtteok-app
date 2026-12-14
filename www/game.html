@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612142310">
+<meta name="kt-version" content="202612142329">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -2090,13 +2090,15 @@ const frameIdx=fps=>Math.floor(Date.now()*fps/1000);
 const isLeaper=()=>s.form==='horang'&&!kdIn();
 const LEAP_LEN=40,LEAP_X=[0,.3,.72,1],LEAP_Y=[0,-14,-22,-5];
 const LEAP_POSE=[d=>'scale(1.1,.88)',d=>`rotate(${-12*d}deg) scale(.95,1.08)`,d=>'scale(1.08,.95)',d=>`rotate(${9*d}deg) scale(1.05,.93)`];
-function startWalk(target){
-  const v=walkImg(),leap=isLeaper(),art=!!v&&v.n===4;
+const leapImg=()=>imgs['j_'+s.form]||null;
+// mode: 'walk'(걷기 그림) / 'leap'(펄쩍 · 호랑춘). then: 걷고 나서 이어서 펄쩍 뛸 목표
+function startWalk(target,mode,then){
+  const leap=mode==='leap',v=leap?leapImg():walkImg(),art=!!v&&v.n===4;
   // 도약인데 직접 그린 4프레임이 아니면 1초에 6박자로 4단계를 따로 돌려요
   const fps=leap&&!art?6:v?v.fps||4:6,n=leap&&!art?4:v?Math.max(1,v.n||1):4;
   dir=target>hopX?1:target<hopX?-1:dir;wx=target;
   const D=Math.abs(target-hopX),k=Math.max(1,Math.ceil(D/LEAP_LEN));
-  WK={from:hopX,to:target,fps,n,idx0:frameIdx(fps),leap,k,cl:D/k,art};walkMode=true;hopping=true;
+  WK={from:hopX,to:target,fps,n,idx0:frameIdx(fps),leap,k,cl:D/k,art,img:v,then};walkMode=true;hopping=true;
   if(hopRAF)cancelAnimationFrame(hopRAF);hopRAF=requestAnimationFrame(walkLoop);render();
 }
 function walkLoop(){
@@ -2105,7 +2107,7 @@ function walkLoop(){
   const d=WK.to-WK.from,steps=frameIdx(WK.fps)-WK.idx0,step=WALK_STRIDE/WK.n,dist=Math.min(Math.abs(d),steps*step);
   const x=WK.from+Math.sign(d)*dist;hopX=x;panRoom();
   $('lMove').style.transform=`translate(${x}px,0px)`;$('lShadow').style.transform=`translate(${x}px,0px)`;$('lChar').style.transform='';
-  if(dist>=Math.abs(d)){WK=null;walkMode=false;hopping=false;render();return}
+  if(dist>=Math.abs(d)){const nx=WK.then;WK=null;walkMode=false;hopping=false;if(nx!=null&&nx!==hopX){startWalk(nx,'leap');return}render();return}
   // 프레임이 넘어가는 순간 그림도 같이 바꿔서 발과 이동이 딱 맞게
   if(steps!==WK.last){WK.last=steps;render()}
   hopRAF=requestAnimationFrame(walkLoop);
@@ -2126,7 +2128,12 @@ const running=m=>hopping&&found()&&!asleep()&&!anim&&['normal','happy','sad'].in
 function startHops(target){
   const d=target-hopX,n=Math.max(1,Math.ceil(Math.abs(d)/15));
   hopQ=[];for(let i=1;i<=n;i++)hopQ.push(Math.round(hopX+d*i/n));
-  if((hasWalkImg()||isLeaper())&&!anim){if(d!==0)startWalk(target);return}
+  // 호랑춘: 걷기와 펄쩍을 섞어요 (걷기 그림이 없으면 걷기 대신 원래 통통 이동)
+  if(isLeaper()&&!anim&&d!==0){
+    const r=Math.random();
+    if(r<.4||!hasWalkImg()&&r<.7){startWalk(target,'leap');return}
+    if(hasWalkImg()){if(Math.abs(d)>70&&Math.random()<.5){startWalk(Math.round(hopX+d*.5),'walk',target)}else startWalk(target,'walk');return}
+  }else if(hasWalkImg()&&!anim){if(d!==0)startWalk(target,'walk');return}
   if(d===0)hopQ=[hopX,hopX];
   dir=d>0?1:d<0?-1:dir;wx=target;nextHop();
 }
@@ -2210,7 +2217,8 @@ function pickImg(m,run){
   const own=(s.form!=='baby'&&get('f_'+s.form))||get('g_'+st[0]);
   // 잠은 진화와 상관없이 잠 칸 그림 → 기본 그림 순서로 그대로 유지해요
   // 돌아다니는 중이면 걷기 그림: 모습별 걷기 → 공통 걷기 (없으면 평소 그림)
-  if(hopping&&!anim&&mk!=='m_sleep'){const w=get('w_'+s.form)||get('m_walk');if(w)return w}
+  if(WK&&WK.leap){const j=get('j_'+s.form);if(j)return j}
+  else if(hopping&&!anim&&mk!=='m_sleep'){const w=get('w_'+s.form)||get('m_walk');if(w)return w}
   if(mk==='m_sleep'){const sp=get('m_sleep');if(sp)return sp;const b=get('base');if(b){if(b.v.auto){const d=derived(b.v,mk);if(d)return{key:mk,v:d}}return b}}
   if(own){
     if(mk&&own.v.auto){const d=derived(own.v,mk);if(d)return{key:mk,v:d}}
@@ -2626,7 +2634,7 @@ const DATA_RE=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 const MOTIONS=[['base','기본'],['m_joy','기쁨'],['m_eat','먹기'],['m_sleep','잠'],['m_exercise','운동'],['m_study','공부'],['m_wash','씻기'],['m_sad','슬픔'],['m_sick','아픔']];
 // 움직임 없이 그림 한 장으로 쓰는 칸 (방 배경 · 연출 그림)과 그 최대 크기
 const stillSlot=k=>k==='bg'||k.startsWith('c_'),stillMax=k=>k==='bg'?512:1400;
-const GROUPS=[['방 배경 (넣으면 기본 방 대신 쓰여요)',[['bg','방 배경']]],['처음 집에 오는 연출',[['c_pick','줍고 나서 보여 줄 그림'],['c_town','동네 전경']]],['가출',[['c_runnote','가출 쪽지를 눌렀을 때 그림']]],['동작',MOTIONS],['걷기 (돌아다닐 때만 써요 · 오른쪽을 보는 그림)',[['m_walk','공통 걷기'],...FORMS.map(f=>['w_'+f.id,f.n+' 걷기'])]],['성장 단계 (기본 대신 쓰여요)',STAGES.map(([id,n])=>['g_'+id,n])],['진화 형태 (성장 단계 대신 쓰여요)',FORMS.slice(1).map(f=>['f_'+f.id,f.n])]];
+const GROUPS=[['방 배경 (넣으면 기본 방 대신 쓰여요)',[['bg','방 배경']]],['처음 집에 오는 연출',[['c_pick','줍고 나서 보여 줄 그림'],['c_town','동네 전경']]],['가출',[['c_runnote','가출 쪽지를 눌렀을 때 그림']]],['동작',MOTIONS],['걷기 (돌아다닐 때만 써요 · 오른쪽을 보는 그림)',[['m_walk','공통 걷기'],...FORMS.map(f=>['w_'+f.id,f.n+' 걷기']),['j_horang','호랑춘 펄쩍 뛰기 (4프레임 추천)']]],['성장 단계 (기본 대신 쓰여요)',STAGES.map(([id,n])=>['g_'+id,n])],['진화 형태 (성장 단계 대신 쓰여요)',FORMS.slice(1).map(f=>['f_'+f.id,f.n])]];
 const LABEL=Object.fromEntries(GROUPS.flatMap(g=>g[1]));
 // 장 수가 적으면 천천히 넘겨요: 2장 → 1초에 2번, 3~4장 → 4번, 그 이상 → 8번
 const defFps=n=>n<=2?2:n<=4?4:8;
@@ -2741,7 +2749,7 @@ async function loadImgs(){
 }
 // 한 장짜리 그림으로 2장 움직임 만들기: 칸(동작)마다 어울리는 움직임을 골라요
 const AUTO={breathe:['숨쉬기',2],sleep:['새근새근',1],hop:['폴짝',3],eat:['냠냠',3],lean:['영차영차',3],nod:['끄덕끄덕',2],wiggle:['뽀득뽀득',4],droop:['축 처짐',2],shiver:['덜덜',6]};
-const autoKind=k=>k==='m_walk'||/^w_/.test(k)?'hop':({m_joy:'hop',m_eat:'eat',m_sleep:'sleep',m_exercise:'lean',m_study:'nod',m_wash:'wiggle',m_sad:'droop',m_sick:'shiver'})[k]||'breathe';
+const autoKind=k=>k==='m_walk'||/^[wj]_/.test(k)?'hop':({m_joy:'hop',m_eat:'eat',m_sleep:'sleep',m_exercise:'lean',m_study:'nod',m_wash:'wiggle',m_sad:'droop',m_sick:'shiver'})[k]||'breathe';
 async function autoAnim(v,key,fromAuto){
   const kind=autoKind(key);let i=await loadImage(v.src),pt,ps;
   // fromAuto: 이미 자동 움직임이 들어간 그림의 1번 장(여백 포함)을 그대로 원본으로 써요
@@ -2841,7 +2849,7 @@ function imgBox(v){
   return null;
 }
 function spriteSVG(v,x,y,W,H,filter,bb){
-  const fw=v.w/v.n,f=v.n<2?0:(((frameIdx(v.fps)-(WK&&v===walkImg()&&WK.fps===v.fps?WK.idx0:0))%v.n)+v.n)%v.n;
+  const fw=v.w/v.n,f=v.n<2?0:(((frameIdx(v.fps)-(WK&&v===WK.img&&WK.fps===v.fps?WK.idx0:0))%v.n)+v.n)%v.n;
   const vb=bb?`${f*fw+bb.x} ${bb.y} ${bb.w} ${bb.h}`:`${f*fw} 0 ${fw} ${v.h}`;
   return`<svg x="${x}" y="${y}" width="${W}" height="${H}" viewBox="${vb}" preserveAspectRatio="xMidYMax meet" style="filter:${filter}"><image href="${v.src}" width="${v.w}" height="${v.h}" style="image-rendering:pixelated"/></svg>`;
 }
