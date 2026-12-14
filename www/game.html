@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612150101">
+<meta name="kt-version" content="202612150110">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -139,6 +139,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
 .confirm{display:none;background:#ffe3dc;padding:10px;margin-top:10px;font-size:14px}
 .confirm.on{display:block}
 .wipeimg{display:block;margin-top:8px}
+.notice{clear:both;margin:30px 0 4px;padding-top:12px;border-top:2px dashed #d8c7a5;color:#9a8a70;text-align:center;line-height:1.6}
 #bkCode,#bkPaste{width:100%;box-sizing:border-box;min-height:80px;font:12px monospace;padding:6px;border:3px solid #2b2320;background:#fff;margin-top:6px;word-break:break-all}
 #runNote{position:fixed;inset:0;z-index:80;background:rgba(20,14,10,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer}#runNote[hidden]{display:none}
 .rnWrap{position:relative;max-width:92vw}#rnImg{display:block;max-width:92vw;max-height:74vh;box-shadow:0 0 0 4px #2b2320}
@@ -308,6 +309,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
   <p class="small">떠나보내기: 다 자란 아이는 마을로 이사 가고, 아기·어린이는 부모님이 데리러 와요. 앨범의 '지난 아이들'에 남고 골목에 새 종이상자가 놓여요.</p>
   <div class="row2"><button class="pbtn" id="bBye">떠나보내기</button><button class="pbtn" id="bReset">완전 초기화</button></div>
   <div class="confirm" id="rsBox">지금 아이, 앨범, 지난 아이들, 편지, 명예의 전당까지 <b>모든 기록</b>이 지워지고 앱을 처음 깐 상태로 돌아가요. 되돌릴 수 없어요.<label class="small wipeimg"><input type="checkbox" id="wipeImg"> 내가 넣은 이미지도 지우기</label><div class="row2"><button class="pbtn" id="rsY">모두 지우기</button><button class="pbtn" id="rsN">취소</button></div></div>
+  <p class="small notice" style="margin-top:28px;padding-top:14px">이 게임은 비공식 팬게임으로 수익을 창출하지 않습니다. 등장하는 캐릭터의 소유권 및 관련 저작권은 카카오프렌즈에 있습니다.<br>춘식이 다마고치 내주세요 제발... 플리즈</p>
 </div></div>
 
 <script>
