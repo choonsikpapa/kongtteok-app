@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612160153">
+<meta name="kt-version" content="202612160203">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -2847,7 +2847,8 @@ function mergeDefs(){for(const k in imgs)if(imgs[k].def)delete imgs[k];for(const
 async function syncDefs(){
   try{
     const r=await fetch(GH_IMGS+'?t='+Date.now(),{cache:'no-store'});
-    if(r.status===404){if(Object.keys(defs).length){defs={};await IDB.set('defs',defs);mergeDefs();render()}return}
+    // 404는 폴더가 없거나 저장소가 비공개라는 뜻이라 구분이 안 돼요. 받아 둔 그림은 지우지 않고 그대로 써요
+    if(r.status===404)return;
     if(!r.ok)return;const list=await r.json();if(!Array.isArray(list))return;
     const seen={};let got=0;
     for(const f of list){
