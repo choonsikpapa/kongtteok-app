@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612160207">
+<meta name="kt-version" content="202612160210">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -2857,6 +2857,8 @@ async function fillMeta(){for(const k in imgs){const v=imgs[k];if(!v.w||!v.h){tr
 const GH_IMGS='https://api.github.com/repos/choonsikpapa/kongtteok-app/contents/images';
 let defs={};
 function mergeDefs(){for(const k in imgs)if(imgs[k].def)delete imgs[k];for(const k in defs)if(LABEL[k]&&!imgs[k])imgs[k]={...defs[k],def:true}}
+// GitHub 기본 그림 중 속도를 따로 정해 둔 것 (6 = 조금 느리게)
+const DEF_FPS={f_chungu:6,w_chungu:6};
 async function syncDefs(){
   try{
     const r=await fetch(GH_IMGS+'?t='+Date.now(),{cache:'no-store'});
@@ -2867,13 +2869,14 @@ async function syncDefs(){
     for(const f of list){
       const m=/^([a-z0-9_]+)\.(png|gif|webp|jpe?g)$/i.exec(f.name||'');if(!m||f.type!=='file')continue;
       const k=m[1];if(!LABEL[k])continue;seen[k]=1;
-      if(defs[k]&&defs[k].sha===f.sha&&defs[k].pv===2)continue;// pv: 프레임 수 알아내는 방식이 바뀌면 한 번 다시 받아요
+      if(defs[k]&&defs[k].sha===f.sha&&defs[k].pv===3)continue;// pv: 프레임 수 알아내는 방식이 바뀌면 한 번 다시 받아요
       try{
         const b=await (await fetch(f.download_url+'?t='+Date.now(),{cache:'no-store'})).blob();
         let urls=[];if(/gif$/i.test(m[2])){try{urls=await gifFrames(new File([b],f.name,{type:'image/gif'}))}catch(e){}}
         let v=urls.length>1&&!stillSlot(k)?await stitch(urls):await fromSheet(await fileURL(b),stillSlot(k)?stillMax(k):undefined);
         if(stillSlot(k))v.n=1;else if(v.n===1)v=await autoAnim(v,k);
-        v.sha=f.sha;v.pv=2;defs[k]=v;got++;
+        if(DEF_FPS[k])v.fps=DEF_FPS[k];
+        v.sha=f.sha;v.pv=3;defs[k]=v;got++;
       }catch(e){}
     }
     let gone=0;for(const k in defs)if(!seen[k]){delete defs[k];gone++}
