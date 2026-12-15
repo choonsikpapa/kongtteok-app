@@ -77,7 +77,7 @@
 | `f_jangnan.png` | 장난꾸러기 (어린이) |
 | `f_daehak.png` | 대학생 (성체) |
 | `f_buddha.png` | 붓다춘 (성체) |
-| `f_pope.png` | 교황춘 (성체) |
+| `f_pope.png` | 춘황님 (성체) |
 | `f_horang.png` | 호랑춘 (성체) |
 | `f_genius.png` | 지니어스춘 (성체) |
 | `f_thief.png` | 도둑춘 (성체) |

@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612160210">
+<meta name="kt-version" content="202612160213">
 <title>콩떡이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -459,8 +459,8 @@ const fxText=fx=>Object.entries(fx).map(([k,v])=>`${STAT[k]} ${v>0?'+':''}${v}`)
 const FORMS=[
   {id:'baby',n:'아깽이',d:'상자에서 발견한 시작 모습',c:[]},
   {id:'chungu',n:'춘구마',d:'고구마에 얽힌 오래된 전설이 있대요… 어린이 때 세 가지 특별 고구마를 고루 10개, 성체라면 4일 동안 고루 4개 먹으면 될지도? (특별 도전 · 활동 조건보다 먼저 봐요)',c:[],adult:1},
-  {id:'buddha',n:'붓다춘',d:'어린이 기간 내내 스트레스를 40 이하로 지켰을 때 (교황춘과 반반) · 성체라면 4일 동안 40 이하로 지켰을 때 (특별 도전 · 춘구마 다음, 활동 조건보다 먼저 봐요)',c:[],adult:1},
-  {id:'pope',n:'교황춘',d:'어린이 기간 내내 스트레스를 40 이하로 지켰을 때 (붓다춘과 반반) · 성체라면 4일 동안 40 이하로 지켰을 때 (특별 도전 · 춘구마 다음, 활동 조건보다 먼저 봐요)',c:[],adult:1},
+  {id:'buddha',n:'붓다춘',d:'어린이 기간 내내 스트레스를 40 이하로 지켰을 때 (춘황님과 반반) · 성체라면 4일 동안 40 이하로 지켰을 때 (특별 도전 · 춘구마 다음, 활동 조건보다 먼저 봐요)',c:[],adult:1},
+  {id:'pope',n:'춘황님',d:'어린이 기간 내내 스트레스를 40 이하로 지켰을 때 (붓다춘과 반반) · 성체라면 4일 동안 40 이하로 지켰을 때 (특별 도전 · 춘구마 다음, 활동 조건보다 먼저 봐요)',c:[],adult:1},
   {id:'horang',n:'호랑춘',d:'청학동이 용기를 내고(천둥 앞에서 물러서지 않기) 완벽한 사냥을 두 번 해냈을 때 (청학동 전용 · 다른 모든 조건보다 먼저 봐요)',c:[],adult:1},
   {id:'thief',n:'도둑춘',d:'장난꾸러기가 자주 혼자 남겨졌는데도(돌봄 실수 4번 이상) 마음을 닫지 않았을 때(애정 70 이상) · 물건이 아니라 마음의 짐을 훔치는 여린 도둑 (장난꾸러기 전용 · 다른 모든 조건보다 먼저 봐요)',c:[],adult:1},
   {id:'genius',n:'지니어스춘',d:'공부·운동·씻기 중 공부를 가장 많이 했을 때 (어린이 20회 이상 · 성체 4일 동안 9회 이상)',c:[],adult:1},
@@ -1489,7 +1489,7 @@ function lifeStress(days=4,end=Date.now()){
 const CALM=['buddha','pope'];
 // 생활 판정 결과를 실제 모습으로 ('calm'은 붓다춘·교황춘 중 하나. 이미 둘 중 하나면 그대로)
 function lifeTarget(){const t=lifeOf();if(t!=='calm')return t;if(CALM.includes(s.form))return null;return Math.random()<.5?'buddha':'pope'}
-const lifeName=t=>t==='calm'?'붓다춘/교황춘':t?FORM[t].n:'변화 없음';
+const lifeName=t=>t==='calm'?'붓다춘/춘황님':t?FORM[t].n:'변화 없음';
 // 스트레스 최고치 기록: 어린이 기간(진화 판정용) · 하루(생활 변신용)
 function trackStress(){
   if(!found()||kdIn())return;
