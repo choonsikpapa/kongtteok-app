@@ -5,8 +5,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612160213">
-<title>콩떡이 키우기</title>
+<meta name="kt-version" content="202612160218">
+<title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <style>
@@ -176,14 +176,14 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
 <body>
 <div class="wrap">
   <div class="console">
-    <div class="hd"><span id="hdIcon"></span><h1 id="title">콩떡이 키우기</h1><div class="day"><span id="day">DAY 1</span><span id="dayIcon"></span></div></div>
+    <div class="hd"><span id="hdIcon"></span><h1 id="title">춘식이 키우기</h1><div class="day"><span id="day">DAY 1</span><span id="dayIcon"></span></div></div>
     <div class="lcd pb" id="lcd">
       <canvas id="intro" width="200" height="200" hidden aria-label="골목에 놓인 종이상자"></canvas>
       <div id="homeIn" hidden><canvas id="hiCv" width="800" height="720" aria-label="집으로 가는 길"></canvas><div id="hiBlack"></div><div id="hiCap"></div></div>
       <div id="dreamIn" hidden><canvas id="diCv" width="200" height="180" aria-label="꿈속으로 들어가는 중"></canvas><div id="diBlack"></div></div>
       <div id="mini" hidden><svg id="miniSv" viewBox="0 0 200 180" shape-rendering="crispEdges" aria-label="미니게임"></svg><div id="miniHud"></div><button id="miniX">그만</button></div>
-      <div id="hunt" hidden><canvas id="huntCv" width="200" height="180" aria-label="골목에서 콩떡이 찾기"></canvas><div id="huntHud"></div><div id="huntMsg"></div><button id="huntX">그만 찾기</button></div>
-      <svg id="scene" viewBox="0 0 200 180" shape-rendering="crispEdges" aria-label="콩떡이의 방"><g id="lRoom"></g><g id="lLift" transform="translate(0,-6)"><g id="lShadow"></g><g id="lMove"><g id="lChar" style="transform-box:fill-box;transform-origin:50% 100%"></g><g id="lFx"></g></g></g></svg>
+      <div id="hunt" hidden><canvas id="huntCv" width="200" height="180" aria-label="골목에서 춘식이 찾기"></canvas><div id="huntHud"></div><div id="huntMsg"></div><button id="huntX">그만 찾기</button></div>
+      <svg id="scene" viewBox="0 0 200 180" shape-rendering="crispEdges" aria-label="춘식이의 방"><g id="lRoom"></g><g id="lLift" transform="translate(0,-6)"><g id="lShadow"></g><g id="lMove"><g id="lChar" style="transform-box:fill-box;transform-origin:50% 100%"></g><g id="lFx"></g></g></g></svg>
       <div class="tag" id="tagL"></div><div class="tag" id="tagR"></div>
       <button class="evb" id="evb" hidden></button>
       <div class="msg" id="msg"></div>
@@ -219,7 +219,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
 </div></div>
 
 <div class="dim" id="dDex"><div class="sheet">
-  <div class="top"><h2 id="albT">콩떡이 앨범</h2><button class="pbtn" data-close>닫기</button></div>
+  <div class="top"><h2 id="albT">춘식이 앨범</h2><button class="pbtn" data-close>닫기</button></div>
   <p id="dexSum"></p>
   <div id="dex"></div>
 </div></div>
@@ -284,7 +284,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
 
 <div class="dim" id="dSet"><div class="sheet">
   <div class="top"><h2>설정</h2><button class="pbtn" data-close>닫기</button></div>
-  <div id="bgNote" hidden><p class="small">배경 확대 <select id="bgZ"></select> · 직접 넣은 방 배경을 크게 할수록 방이 넓어 보이고, <span class="petnm">콩떡이</span>가 움직이면 방이 따라 움직여요.</p></div>
+  <div id="bgNote" hidden><p class="small">배경 확대 <select id="bgZ"></select> · 직접 넣은 방 배경을 크게 할수록 방이 넓어 보이고, <span class="petnm">춘식이</span>가 움직이면 방이 따라 움직여요.</p></div>
   <h3>소리</h3>
   <div class="namerow"><button class="pbtn" id="bSnd">효과음 켜짐</button><span style="font-size:14px">돌보기·진화·이벤트 때 8비트 소리가 나요</span></div>
   <h3>이름</h3>
@@ -928,14 +928,14 @@ const LIFE0=()=>({feed:0,exercise:0,play:0,pet:0,wash:0,study:0,sleep:0,miss:0,s
 
 // ── 상태 ──
 const clamp=v=>Math.max(0,Math.min(100,v));
-const fresh=()=>({v:2,name:'콩떡이',boxStart:Date.now(),foundAt:null,hunger:30,happy:70,stress:20,fatigue:20,clean:80,health:80,affection:20,intel:10,
+const fresh=()=>({v:2,name:'춘식이',boxStart:Date.now(),foundAt:null,hunger:30,happy:70,stress:20,fatigue:20,clean:80,health:80,affection:20,intel:10,
   cnt:{feed:0,exercise:0,play:0,pet:0,wash:0,study:0,sleep:0},items:Object.fromEntries(ITEMS.map(i=>[i.id,i.start])),
   form:'baby',seen:['baby'],lastStage:'baby',lastAff:0,stage:'',stageStart:0,judgeAt:0,sc:{bond:0,train:0,miss:0,stressEp:0,courage:0,perfect:0,items:{banana:0,snack:0,fish:0},care:{feed:0,exercise:0,play:0,pet:0,wash:0,study:0,sleep:0}},nm:{},sleepUntil:0,badMin:0,last:Date.now(),
   x:{items:0,taps:0,events:0,runs:0,perfect:0,thunder:0,dbg:0},away:null,runMin:0,runCool:0,event:null,evDay:'',evN:0,lastEv:'',giftDay:'',rainAt:0,perLast:'',dreamDay:'',life:{},formSince:0,lifeAt:0,lifePend:null,seenHow:{},album:[],sleepDay:'',kd:null,dreamDays:[],homeSeen:false,origin:'',after:null});
 function sanitize(r){
   const f=fresh();if(!r||typeof r!=='object')return f;
   const o=Object.assign(f,{});
-  if(typeof r.name==='string')o.name=r.name.slice(0,8)||'콩떡이';
+  if(typeof r.name==='string')o.name=(r.name==='콩떡이'?'춘식이':r.name).slice(0,8)||'춘식이';
   ['boxStart','foundAt','sleepUntil','last','badMin'].forEach(k=>{if(typeof r[k]==='number'&&isFinite(r[k]))o[k]=r[k]});
   if(r.foundAt===null)o.foundAt=null;
   Object.keys(STAT).forEach(k=>{if(typeof r[k]==='number'&&isFinite(r[k]))o[k]=clamp(r[k])});
@@ -998,7 +998,7 @@ function load(){
   try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.v===2)return sanitize(r)}catch(e){}
   try{ // 이전 버전 기록 이전
     const o=JSON.parse(localStorage.getItem(OLD));
-    if(o&&o.born){const n=fresh();n.name=(o.name||'콩떡이').slice(0,8);n.boxStart=o.born-BOX_MS;n.foundAt=o.born;
+    if(o&&o.born){const n=fresh();n.name=(o.name&&o.name!=='콩떡이'?o.name:'춘식이').slice(0,8);n.boxStart=o.born-BOX_MS;n.foundAt=o.born;
       if(typeof o.hunger==='number')n.hunger=clamp(100-o.hunger);if(typeof o.fun==='number')n.happy=clamp(o.fun);
       if(typeof o.energy==='number')n.fatigue=clamp(100-o.energy);if(typeof o.clean==='number')n.clean=clamp(o.clean);
       n.last=o.last||Date.now();return n}
@@ -1165,7 +1165,7 @@ const hasBat=w=>{const c=(w||'').charCodeAt(w.length-1);return c>=0xAC00&&c<=0xD
 const JOSA={가:'이',는:'은',를:'을',랑:'이랑',와:'과',야:'아'};
 const escH=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function fillL(t,l){
-  const v={me:l.name||'콩떡이',cur:s.name||'콩떡이'};
+  const v={me:l.name||'춘식이',cur:s.name||'춘식이'};
   return t.replace(/\{me0\}/g,v.me.replace(/이$/,'')||v.me).replace(/\{(me|cur)(?:\}\{)?(가|는|를|랑|와|도|야)?\}/g,(m,k,p)=>v[k]+(p?(hasBat(v[k])&&JOSA[p]?JOSA[p]:p):''));
 }
 function letterText(l,i){
@@ -2772,7 +2772,7 @@ $('items').addEventListener('click',e=>{const b=e.target.closest('[data-eat]');i
 $('rwPick').addEventListener('click',e=>{const b=e.target.closest('[data-rwto]');if(b)useRw(b.dataset.rwto)});
 
 // ── 설정: 이름 · 이미지 · 저장 ──
-$('nmIn').oninput=e=>{s.name=e.target.value.trim().slice(0,8)||'콩떡이';save();render()};
+$('nmIn').oninput=e=>{s.name=e.target.value.trim().slice(0,8)||'춘식이';save();render()};
 // ── 캐릭터 이미지 · 스프라이트 시트 ──
 // imgs[key] = {src, n(프레임 수), fps, w, h(시트 크기), flip(왼쪽을 보는 그림)}
 const DATA_RE=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
@@ -3162,7 +3162,7 @@ async function bkSave(){
     if(FS&&SH){
       const name=bkName(),r=await FS.writeFile({path:name,data:json,directory:'CACHE',encoding:'utf8'});
       bkShow(`<p class="small">백업 파일을 만들었어요. 뜨는 창에서 <b>내 파일·드라이브·카톡 나에게 보내기</b> 등 안전한 곳에 저장해 두세요.</p>`);
-      try{await SH.share({title:'콩떡이 백업',files:[r.uri]})}catch(e){}
+      try{await SH.share({title:'춘식이 백업',files:[r.uri]})}catch(e){}
       return;
     }
     if(!isNative()){
@@ -3193,7 +3193,7 @@ async function bkLoad(t){
   if(!t){msg('백업 파일을 고르거나 코드를 붙여 넣어 주세요');return}
   let o=null;
   try{o=JSON.parse(t.startsWith(BK_PRE)?await ungz64(t.slice(BK_PRE.length)):t)}catch(e){msg('백업 내용을 읽지 못했어요. 코드가 잘렸는지 확인해 주세요');return}
-  if(!o||o.kt!==BK_TAG||!o.state){msg('콩떡이 백업이 아니에요');return}
+  if(!o||o.kt!==BK_TAG||!o.state){msg('춘식이 키우기 백업이 아니에요');return}
   const b=$('bkGo');if(!b.dataset.arm){b.dataset.arm='1';b.textContent=`${o.name||'아이'} 백업으로 바꾸기 (한 번 더 누르기)`;msg(`${new Date(o.at).toLocaleString()}에 만든 백업이에요${o.imgs?` · 그림 ${Object.keys(o.imgs).length}개 포함`:''}`);return}
   try{
     WIPED=true;

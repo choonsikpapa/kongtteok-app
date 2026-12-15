@@ -1,6 +1,6 @@
 {
   "appId": "com.kongtteok.app",
-  "appName": "콩떡이 키우기",
+  "appName": "춘식이 키우기",
   "webDir": "www",
   "android": {
     "backgroundColor": "#f9d893"

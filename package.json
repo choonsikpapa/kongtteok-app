@@ -2,7 +2,7 @@
   "name": "kongtteok-app",
   "version": "1.0.0",
   "private": true,
-  "description": "콩떡이 키우기 안드로이드 앱",
+  "description": "춘식이 키우기 안드로이드 앱",
   "scripts": {
     "setup": "cap add android && node scripts/patch-android.mjs && capacitor-assets generate --android && cap sync android",
     "sync": "cap sync android",
