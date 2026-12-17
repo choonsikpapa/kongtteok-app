@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612172342">
+<meta name="kt-version" content="202612172343">
 <title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -984,7 +984,7 @@ function sanitize(r){
   if(r.event&&EV[r.event.id]&&typeof r.event.at==='number')o.event={id:r.event.id,at:r.event.at};
   if(r.life&&typeof r.life==='object')Object.keys(r.life).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort().slice(-9).forEach(k=>{const d=LIFE0(),x=r.life[k]||{};for(const f in d)if(Number.isInteger(x[f])&&x[f]>=0)d[f]=x[f];if(typeof x.smax==='number'&&x.smax>=0&&x.smax<=100)d.smax=x.smax;o.life[k]=d});
   ['formSince','lifeAt'].forEach(k=>{if(typeof r[k]==='number'&&isFinite(r[k])&&r[k]>=0)o[k]=r[k]});
-  o.unl=r.unl&&typeof r.unl==='object'?Object.fromEntries(Object.entries(r.unl).filter(([k,v])=>UNL_ORDER.includes(k)&&[1,2,3].includes(v))):null;   // 예전 저장(해금 기록 없음)은 모두 열린 채로
+  o.unl=r.unl&&typeof r.unl==='object'?Object.fromEntries(Object.entries(r.unl).filter(([k,v])=>(UNL_ORDER.includes(k)||k==='warn')&&[1,2,3].includes(v))):null;   // 예전 저장(해금 기록 없음)은 모두 열린 채로
   ['rwN','rwAch','rwStreak'].forEach(k=>{if(typeof r[k]==='number'&&isFinite(r[k])&&r[k]>=0)o[k]=Math.min(99,Math.floor(r[k]))});if(typeof r.rwDay==='string')o.rwDay=r.rwDay.slice(0,20);
   if(r.lifePend&&FORM[r.lifePend.to]&&FORM[r.lifePend.to].adult&&typeof r.lifePend.at==='number')o.lifePend={to:r.lifePend.to,at:r.lifePend.at,ok:r.lifePend.ok?1:0};
   if(r.seenHow&&typeof r.seenHow==='object')for(const k in r.seenHow)if(FORM[k]&&(r.seenHow[k]==='real'||r.seenHow[k]==='dream'))o.seenHow[k]=r.seenHow[k];
@@ -2024,11 +2024,12 @@ function act(a){
   if(hopping){stopHops();$('lMove').style.transform=`translate(${hopX}px,0px)`;$('lShadow').style.transform=`translate(${hopX}px,0px)`}
   const warn=warnOf(a);
   SFX.play(warn?'uh':a);
-  apply(ACT[a].fx);
+  // 경고 상태에선 기분 보상(행복·애정이 오르는 부분)만 빠져요. 깎이지는 않고, 나머지 효과와 행동 횟수는 그대로예요
+  apply(warn?Object.fromEntries(Object.entries(ACT[a].fx).map(([k,v])=>[k,(k==='happy'||k==='affection')&&v>0?0:v])):ACT[a].fx);
   // 공부형의 약점: 운동으로 오르는 건강이 20% 적어요
   if(a==='exercise'&&personality()==='study')apply({health:-Math.round(ACT.exercise.fx.health*.2)});
   if(a==='play'||a==='exercise')lastPlayAt=Date.now();
-  const pr=persReact(a);
+  const pr=warn?'':persReact(a);   // 경고 상태에선 성격 보너스·디메리트도 건너뛰어요
   s.cnt[a]++;lastAct=a;
   // 성격이 새로 생기거나 바뀌면 알려 줘요
   {const np=personality();if(np&&np!==s.perLast){s.perLast=np;setTimeout(()=>say(`${s.name}의 성격이 '${PERS[np]}'이 되었어요! (성격 칸을 누르면 설명을 볼 수 있어요)`,4500),3000)}}
@@ -2036,7 +2037,7 @@ function act(a){
   kdCare(a);
   if(s.stage!=='adult'&&!kdIn()){s.sc.care[a]++;if(a==='pet'||a==='play')s.sc.bond++;if(a==='exercise'||a==='study')s.sc.train++}
   const drop=rollDrop(a),line=(warn?warnLine(warn):pr||reactLine(a))+(drop?` (${drop} 획득!)`:'');
-  if(warn){perFx={k:'dis',until:Date.now()+2600};const f=$('dfx');f.innerHTML=`<span class="bad">${WARN_BTN[warn]}!</span>`;f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
+  if(warn){perFx={k:'dis',until:Date.now()+2600};const f=$('dfx'),first=s.unl&&!s.unl.warn;if(first)s.unl.warn=3;f.innerHTML=`<span class="bad">${WARN_BTN[warn]}!</span>`+(first?'<b>싫어하는 걸 하면 행복과 애정이 오르지 않아요</b>':'');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
   // 아기가 공부로 새 말을 배우면 알려 줘요
   if(a==='study'&&voiceId()==='baby'){const n=s.sc.care.study;if(n===2||n===4)setTimeout(()=>say(vp([VOICE.baby.learn[n===2?0:1]]),3500),2900)}
   if(a==='sleep'&&isNight()){if(s.kd)endDream();logLife('bed');s.sleepDay=dayKey(Date.now());s.sleepUntil=nextMorning();s.nightSleep=true;s.bedAsk=0;say(`잘 자, ${s.name}… 아침 8시에 일어나요`+(drop?` (${drop} 획득!)`:'')+kidDreamHint(),4500);anim='';wx=0}
