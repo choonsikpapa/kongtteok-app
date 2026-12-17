@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612160218">
+<meta name="kt-version" content="202612171208">
 <title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -299,6 +299,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
       <div class="edf">
         <label>프레임 수 <input type="number" id="edN" min="1" max="32" inputmode="numeric"></label>
         <label>속도 <select id="edF"><option value="1">아주 천천히</option><option value="2">다마고치처럼 (2장)</option><option value="3">아주 느리게</option><option value="4">느리게 (4장)</option><option value="6">조금 느리게</option><option value="8">보통</option><option value="12">빠르게</option><option value="16">아주 빠르게</option></select></label>
+        <label id="edIntroL" hidden>준비 동작 <input type="number" id="edIntro" min="0" max="31" inputmode="numeric"> 장 <small>(걷기 시작할 때 한 번, 제자리)</small></label>
         <label class="chk"><input type="checkbox" id="edFlip"> 그림이 왼쪽을 보고 있어요</label>
         <small id="edInfo"></small>
       </div>
@@ -2210,18 +2211,19 @@ function startWalk(target,mode,then){
   const fps=leap&&!art?6:v?v.fps||4:6,n=leap&&!art?4:v?Math.max(1,v.n||1):4;
   dir=target>hopX?1:target<hopX?-1:dir;wx=target;
   const D=Math.abs(target-hopX),k=Math.max(1,Math.ceil(D/P.len));
-  WK={from:hopX,to:target,fps,n,idx0:frameIdx(fps),leap,k,cl:D/k,art,img:v,then,P,mode};walkMode=true;hopping=true;
+  const intro=!leap&&v&&v.intro>0&&v.intro<n?v.intro:0;
+  WK={from:hopX,to:target,fps,n,idx0:frameIdx(fps),leap,k,cl:D/k,art,img:v,then,P,mode,intro};walkMode=true;hopping=true;
   if(hopRAF)cancelAnimationFrame(hopRAF);hopRAF=requestAnimationFrame(walkLoop);render();
 }
 function walkLoop(){
   hopRAF=0;if(!WK)return;
   if(WK.leap)return leapLoop();
-  const d=WK.to-WK.from,steps=frameIdx(WK.fps)-WK.idx0,step=WALK_STRIDE/WK.n,dist=Math.min(Math.abs(d),steps*step);
+  const d=WK.to-WK.from,raw=frameIdx(WK.fps)-WK.idx0,steps=Math.max(0,raw-WK.intro),step=WALK_STRIDE/(WK.n-WK.intro),dist=Math.min(Math.abs(d),steps*step);
   const x=WK.from+Math.sign(d)*dist;hopX=x;panRoom();
   $('lMove').style.transform=`translate(${x}px,0px)`;$('lShadow').style.transform=`translate(${x}px,0px)`;$('lChar').style.transform='';
   if(dist>=Math.abs(d)){const nx=WK.then;WK=null;walkMode=false;hopping=false;if(nx!=null&&nx!==hopX){startWalk(nx,'leap');return}render();return}
   // 프레임이 넘어가는 순간 그림도 같이 바꿔서 발과 이동이 딱 맞게
-  if(steps!==WK.last){WK.last=steps;render()}
+  if(raw!==WK.last){WK.last=raw;render()}
   hopRAF=requestAnimationFrame(walkLoop);
 }
 function leapLoop(){
@@ -2859,6 +2861,8 @@ let defs={};
 function mergeDefs(){for(const k in imgs)if(imgs[k].def)delete imgs[k];for(const k in defs)if(LABEL[k]&&!imgs[k])imgs[k]={...defs[k],def:true}}
 // GitHub 기본 그림 중 속도를 따로 정해 둔 것 (6 = 조금 느리게)
 const DEF_FPS={f_chungu:6,w_chungu:6};
+// 걷기 그림 중 앞쪽 몇 장이 '준비 동작'인 것 (8장 중 앞 4장)
+const DEF_INTRO={w_baby:4};
 async function syncDefs(){
   try{
     const r=await fetch(GH_IMGS+'?t='+Date.now(),{cache:'no-store'});
@@ -2869,14 +2873,14 @@ async function syncDefs(){
     for(const f of list){
       const m=/^([a-z0-9_]+)\.(png|gif|webp|jpe?g)$/i.exec(f.name||'');if(!m||f.type!=='file')continue;
       const k=m[1];if(!LABEL[k])continue;seen[k]=1;
-      if(defs[k]&&defs[k].sha===f.sha&&defs[k].pv===3)continue;// pv: 프레임 수 알아내는 방식이 바뀌면 한 번 다시 받아요
+      if(defs[k]&&defs[k].sha===f.sha&&defs[k].pv===4)continue;// pv: 프레임 수 알아내는 방식이 바뀌면 한 번 다시 받아요
       try{
         const b=await (await fetch(f.download_url+'?t='+Date.now(),{cache:'no-store'})).blob();
         let urls=[];if(/gif$/i.test(m[2])){try{urls=await gifFrames(new File([b],f.name,{type:'image/gif'}))}catch(e){}}
         let v=urls.length>1&&!stillSlot(k)?await stitch(urls):await fromSheet(await fileURL(b),stillSlot(k)?stillMax(k):undefined);
         if(stillSlot(k))v.n=1;else if(v.n===1)v=await autoAnim(v,k);
-        if(DEF_FPS[k])v.fps=DEF_FPS[k];
-        v.sha=f.sha;v.pv=3;defs[k]=v;got++;
+        if(DEF_FPS[k])v.fps=DEF_FPS[k];if(DEF_INTRO[k]&&v.n>DEF_INTRO[k])v.intro=DEF_INTRO[k];
+        v.sha=f.sha;v.pv=4;defs[k]=v;got++;
       }catch(e){}
     }
     let gone=0;for(const k in defs)if(!seen[k]){delete defs[k];gone++}
@@ -2954,6 +2958,7 @@ function drawEditor(){
   box.hidden=false;
   $('edT').textContent=`${LABEL[edKey]} 조정`;
   $('edN').value=v.n;$('edF').value=v.fps;$('edFlip').checked=v.flip;
+  const isW=/^w_|^m_walk$/.test(edKey);$('edIntroL').hidden=!isW;$('edIntro').value=v.intro||0;
   $('edInfo').textContent=`시트 ${v.w}×${v.h}px · 한 칸 ${Math.round(v.w/v.n)}×${v.h}px`;
   const cv=$('edCv'),x=cv.getContext('2d');let f=0;
   loadImage(v.src).then(i=>{
@@ -2977,6 +2982,7 @@ $('slots').addEventListener('change',async e=>{
     let v=bgSlot?await fromSheet(urls[0],stillMax(inp.dataset.m)):urls.length>1?await stitch(urls):await fromSheet(urls[0]);
     if(bgSlot){v.n=1}
     let made='';if(!bgSlot&&v.n===1){try{const av=await autoAnim(v,inp.dataset.m);made=AUTO[av.auto][0];v=av}catch(e){}}
+    if(DEF_INTRO[inp.dataset.m]&&v.n===DEF_INTRO[inp.dataset.m]*2)v.intro=DEF_INTRO[inp.dataset.m];
     imgs[inp.dataset.m]=v;edKey=inp.dataset.m;
     const ok=await saveImgs();
     if(ok)$('imgMsg').textContent=bgSlot?(inp.dataset.m==='bg'?'방 배경을 바꿨어요!':'연출 그림을 넣었어요!'):made?`한 장짜리라서 '${made}' 움직임을 자동으로 만들었어요. 직접 그린 2장을 넣으면 그걸 써요.`:v.n>1?`${v.n}장 움직임으로 넣었어요${v.n===2?' (다마고치식)':''}. 아래 \'조정\'에서 속도와 장 수를 바꿀 수 있어요.`:'한 장짜리 이미지로 넣었어요. 시트라면 아래에서 프레임 수를 맞춰 주세요.';
@@ -2993,6 +2999,7 @@ const edSet=async(fn)=>{let v=imgs[edKey];if(!v)return;if(v.def){v=imgs[edKey]={
 $('edN').onchange=e=>edSet(v=>{v.n=Math.max(1,Math.min(32,Math.round(+e.target.value||1)))});
 $('edF').onchange=e=>edSet(v=>{v.fps=+e.target.value});
 $('edFlip').onchange=e=>edSet(v=>{v.flip=e.target.checked});
+$('edIntro').onchange=e=>edSet(v=>{v.intro=Math.max(0,Math.min(v.n-1,Math.round(+e.target.value||0)))});
 $('edClose').onclick=()=>{edKey='';drawSlots()};
 $('clrImg').onclick=async()=>{imgs={};edKey='';mergeDefs();await saveImgs();$('imgMsg').textContent='이미지를 모두 지웠어요.';drawSlots();render()};
 // 직접 넣은 그림의 실제 캐릭터 영역 (모든 프레임을 합친 투명하지 않은 부분). 처음 한 번 재고 기억해요
@@ -3013,6 +3020,7 @@ function imgBox(v){
 function spriteSVG(v,x,y,W,H,filter,bb){
   const fw=v.w/v.n;let f=v.n<2?0:(((frameIdx(v.fps)-(WK&&v===WK.img&&WK.fps===v.fps?WK.idx0:0))%v.n)+v.n)%v.n;
   const sq=WK&&v===WK.img&&WK.art&&WK.P&&WK.P.seq;if(sq){const L=sq.length;f=sq[(((frameIdx(v.fps)-WK.idx0)%L)+L)%L]}
+  if(WK&&v===WK.img&&WK.intro){const st=Math.max(0,frameIdx(v.fps)-WK.idx0),I=WK.intro;f=st<I?st:I+((st-I)%(v.n-I))}
   const vb=bb?`${f*fw+bb.x} ${bb.y} ${bb.w} ${bb.h}`:`${f*fw} 0 ${fw} ${v.h}`;
   return`<svg x="${x}" y="${y}" width="${W}" height="${H}" viewBox="${vb}" preserveAspectRatio="xMidYMax meet" style="filter:${filter}"><image href="${v.src}" width="${v.w}" height="${v.h}" style="image-rendering:pixelated"/></svg>`;
 }
