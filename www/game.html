@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612172124">
+<meta name="kt-version" content="202612172125">
 <title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -2423,7 +2423,7 @@ function render(){
     const left=Math.max(0,s.boxStart+BOX_MS-now),mm=Math.floor(left/MIN),ss=Math.floor(left%MIN/SEC),tt=1-left/BOX_MS;
     const line=tt<.33?'골목에 종이상자가 놓여 있어요':tt<.66?'상자 안에서 뭔가 움직여요':tt<.9?'상자가 자꾸 들썩여요!':'곧 나올 것 같아요!';
     if(now>msgT)$('msg').textContent=line;
-    $('tagL').textContent=`종이상자 ${mm}:${String(ss).padStart(2,'0')}`;$('tagR').textContent=tt<.5?'아침':tt<.8?'오후':'노을';
+    $('tagL').textContent=`종이상자 ${mm}:${String(ss).padStart(2,'0')}`;$('tagR').textContent=tt<.5?'아침':tt<.8?'오후':'저녁';
   }else if(s.away){
     // 가출 중: 방은 비어 있고 러그 위에 쪽지 한 장
     curSprite=null;setL('lShadow','');setL('lChar','');
