@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612172343">
+<meta name="kt-version" content="202612172345">
 <title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -302,7 +302,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
   <div class="top"><h2>설정</h2><button class="pbtn" data-close>닫기</button></div>
   <div id="bgNote" hidden><p class="small">배경 확대 <select id="bgZ"></select> · 직접 넣은 방 배경을 크게 할수록 방이 넓어 보이고, <span class="petnm">춘식이</span>가 움직이면 방이 따라 움직여요.</p></div>
   <h3>소리</h3>
-  <div class="namerow"><button class="pbtn" id="bSnd">효과음 켜짐</button><span style="font-size:14px">돌보기·진화·이벤트 때 8비트 소리가 나요</span></div>
+  <div class="namerow"><button class="pbtn" id="bSnd">효과음 켜짐</button><button class="pbtn" id="bVib">진동 켜짐</button><span style="font-size:14px">소리는 돌보기·진화·이벤트 때, 진동은 싫어하는 걸 할 때 나요</span></div>
   <h3>이름</h3>
   <div class="namerow"><input type="text" id="nmIn" maxlength="8" aria-label="이름"></div>
   <h3>캐릭터 이미지</h3>
@@ -808,6 +808,9 @@ function warnOf(a){
   if(a==='sleep'&&!isNight()&&s.fatigue<20)return'awake';
   return'';
 }
+// 경고 상태에서 누르면 짧게 두 번 진동해요 (앱: Capacitor Haptics, 안드로이드 브라우저: navigator.vibrate, 아이폰 웹은 지원 안 됨)
+let vibOn=true;try{vibOn=localStorage.getItem('ktVib')!=='0'}catch(e){}
+function buzz(){if(!vibOn)return;try{const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;if(H&&H.vibrate){H.vibrate({duration:70});setTimeout(()=>H.vibrate({duration:70}),160)}else if(navigator.vibrate)navigator.vibrate([70,90,70])}catch(e){}}
 function warnLine(w){const V=VOICE[voiceId()];const sp=V&&V.sp&&V.sp[w];return vp(sp&&sp.length?sp:WARN_LINE[w])}
 function reactLine(a){
   const V=VOICE[voiceId()];
@@ -2037,7 +2040,7 @@ function act(a){
   kdCare(a);
   if(s.stage!=='adult'&&!kdIn()){s.sc.care[a]++;if(a==='pet'||a==='play')s.sc.bond++;if(a==='exercise'||a==='study')s.sc.train++}
   const drop=rollDrop(a),line=(warn?warnLine(warn):pr||reactLine(a))+(drop?` (${drop} 획득!)`:'');
-  if(warn){perFx={k:'dis',until:Date.now()+2600};const f=$('dfx'),first=s.unl&&!s.unl.warn;if(first)s.unl.warn=3;f.innerHTML=`<span class="bad">${WARN_BTN[warn]}!</span>`+(first?'<b>싫어하는 걸 하면 행복과 애정이 오르지 않아요</b>':'');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
+  if(warn){buzz();perFx={k:'dis',until:Date.now()+2600};const f=$('dfx'),first=s.unl&&!s.unl.warn;if(first)s.unl.warn=3;f.innerHTML=`<span class="bad">${WARN_BTN[warn]}!</span>`+(first?'<b>싫어하는 걸 하면 행복과 애정이 오르지 않아요</b>':'');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
   // 아기가 공부로 새 말을 배우면 알려 줘요
   if(a==='study'&&voiceId()==='baby'){const n=s.sc.care.study;if(n===2||n===4)setTimeout(()=>say(vp([VOICE.baby.learn[n===2?0:1]]),3500),2900)}
   if(a==='sleep'&&isNight()){if(s.kd)endDream();logLife('bed');s.sleepDay=dayKey(Date.now());s.sleepUntil=nextMorning();s.nightSleep=true;s.bedAsk=0;say(`잘 자, ${s.name}… 아침 8시에 일어나요`+(drop?` (${drop} 획득!)`:'')+kidDreamHint(),4500);anim='';wx=0}
@@ -3228,6 +3231,7 @@ const away=(Date.now()-s.last)/MIN;
 tick();
 if(found()&&away>30){if(personality()==='pet'){apply({happy:-5});perFx={k:'dis',until:Date.now()+2500};say(({baby:'으앙… (꼭 안겨서 안 떨어져요)',cheonghak:'부모님… 소자 많이 기다렸사옵니다',jangnan:'흥! 왜 이제 왔어… 기다린 거 아니거든?'})[voiceId()]||'보고 싶었어… 왜 이제 왔어',4500)}else say(vLine('greet')||GREET[affIdx()],4000)}
 setInterval(tick,1000);
+{const v=$('bVib');if(v){const u=()=>v.textContent=vibOn?'진동 켜짐':'진동 꺼짐';u();v.onclick=()=>{vibOn=!vibOn;try{localStorage.setItem('ktVib',vibOn?'1':'0')}catch(e){}u();buzz()}}}
 {const b=$('bSnd');if(b){const u=()=>b.textContent=SFX.on?'효과음 켜짐':'효과음 꺼짐';u();b.onclick=()=>{SFX.on=!SFX.on;u();if(SFX.on)SFX.play('feed')}}}
 setInterval(()=>{if(anim||asleep()){fr^=1;render()}},350);
 // 방 안을 이리저리 돌아다니기
