@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612172356">
+<meta name="kt-version" content="202612180835">
 <title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -988,7 +988,7 @@ function sanitize(r){
   if(r.event&&EV[r.event.id]&&typeof r.event.at==='number')o.event={id:r.event.id,at:r.event.at};
   if(r.life&&typeof r.life==='object')Object.keys(r.life).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort().slice(-9).forEach(k=>{const d=LIFE0(),x=r.life[k]||{};for(const f in d)if(Number.isInteger(x[f])&&x[f]>=0)d[f]=x[f];if(typeof x.smax==='number'&&x.smax>=0&&x.smax<=100)d.smax=x.smax;o.life[k]=d});
   ['formSince','lifeAt'].forEach(k=>{if(typeof r[k]==='number'&&isFinite(r[k])&&r[k]>=0)o[k]=r[k]});
-  o.unl=r.unl&&typeof r.unl==='object'?Object.fromEntries(Object.entries(r.unl).filter(([k,v])=>(UNL_ORDER.includes(k)||k==='warn')&&[1,2,3].includes(v))):null;   // 예전 저장(해금 기록 없음)은 모두 열린 채로
+  o.unl=r.unl&&typeof r.unl==='object'?Object.fromEntries(Object.entries(r.unl).filter(([k,v])=>(UNL_ORDER.includes(k)||k==='warn'||k==='bed')&&[1,2,3].includes(v))):null;   // 예전 저장(해금 기록 없음)은 모두 열린 채로
   ['rwN','rwAch','rwStreak'].forEach(k=>{if(typeof r[k]==='number'&&isFinite(r[k])&&r[k]>=0)o[k]=Math.min(99,Math.floor(r[k]))});if(typeof r.rwDay==='string')o.rwDay=r.rwDay.slice(0,20);
   if(r.lifePend&&FORM[r.lifePend.to]&&FORM[r.lifePend.to].adult&&typeof r.lifePend.at==='number')o.lifePend={to:r.lifePend.to,at:r.lifePend.at,ok:r.lifePend.ok?1:0};
   if(r.seenHow&&typeof r.seenHow==='object')for(const k in r.seenHow)if(FORM[k]&&(r.seenHow[k]==='real'||r.seenHow[k]==='dream'))o.seenHow[k]=r.seenHow[k];
@@ -1331,6 +1331,9 @@ const found=()=>s.foundAt!==null;
 const asleep=()=>Date.now()<s.sleepUntil;
 // 밤잠: 밤 10시 ~ 아침 8시
 const isNight=(t=Date.now())=>{const h=new Date(t).getHours();return h>=22||h<8};
+// 상자에서 나온 바로 그 밤(밤 10시 30분 전부터 나온 경우 포함)은 '첫날 밤': 졸려하지 않고, 재우라는 알림·15분 제한·돌봄 실수가 없어요
+const nightStart=t=>{const d=new Date(t);if(d.getHours()<8)d.setDate(d.getDate()-1);d.setHours(22,0,0,0);return d.getTime()};
+const firstNight=(t=Date.now())=>isNight(t)&&!!s.foundAt&&s.foundAt>=nightStart(t)-30*MIN;
 const nextMorning=()=>{const d=new Date();if(d.getHours()>=8)d.setDate(d.getDate()+1);d.setHours(8,0,0,0);return d.getTime()};
 const BED_WAIT=15*MIN;
 // 기기 시간으로 하루를 넷으로: 아침 6~10시 · 낮 10~17시 · 저녁 17~20시 · 밤 20~6시
@@ -1784,7 +1787,7 @@ function unlTick(now){
   if(U.wash===3&&!U.pet)unlock(['pet']);
   if(U.pet===3&&!U.play)unlock(['play']);
   if(U.play===3&&!U.sleep&&now-unlUseAt>60*SEC)unlock(['sleep']);
-  if(!U.sleep&&isNight(now))unlock(['sleep']);
+  if(!U.sleep&&isNight(now)&&!firstNight(now))unlock(['sleep']);
   if(s.stage&&s.stage!=='baby')unlock(['feed2','wash','pet','play','sleep','exercise','study','item','album']);
   if(age<12*SEC||asleep()||busy()||s.away||now<msgT||!$('homeIn').hidden||!$('mini').hidden)return;
   // 한 번에 하나씩. 운동·공부·놀이는 지쳤거나 머리 아플 땐 안내를 미뤄요
@@ -1794,7 +1797,7 @@ function unlTick(now){
     if(cur)U[cur]=3;U[k]=2;unlGuideAt=now;
     if(k==='wash')s.clean=Math.min(s.clean,55);        // 얼굴에 고구마가 묻었어요
     if(k==='sleep'&&!isNight(now))s.fatigue=Math.max(s.fatigue,45);   // 크게 하품
-    say(UNL_SAY[k],5500);save();render();
+    say(k==='sleep'&&isNight(now)?'하아암~ 밤 10시부터는 재워 줘야 해요. 오늘은 첫날이라 더 놀아도 괜찮아요 (잠)':UNL_SAY[k],6000);save();render();
   }
 }
 let unlGuideAt=Date.now();
@@ -1813,10 +1816,12 @@ function tick(){
   // 밤 10시가 되면 졸려해요. 15분 안에 재워 주지 않으면 혼자 잠들고 돌봄 실수 1회
   if(s.kd&&(isNight(now)||dayKey(now)!==s.kd.day))endDream();
   if(s.away&&now-s.away.at>=RUN_BACK)returnHome(false);
-  if(found()&&!asleep()&&!s.away&&isNight(now)){
-    if(!s.bedAsk){s.bedAsk=now;s.bedSaid=0}
+  if(found()&&!asleep()&&!s.away&&isNight(now)&&!firstNight(now)){
+    if(!s.bedAsk){s.bedAsk=now;s.bedSaid=0;
+      // 처음 맞는 진짜 밤: 하품하며 잠 버튼이 반짝여요
+      if(s.unl&&!s.unl.bed){s.unl.bed=2;s.bedSaid=now;setAnim('call',1500);say(`하아암~ 밤 10시예요. 이제 ${s.name}를 재워 줘요 (잠)`,5500)}}
     if(now-s.bedAsk>=BED_WAIT){
-      s.bedAsk=0;s.sleepDay=dayKey(now);s.sleepUntil=nextMorning();s.nightSleep=true;anim='';
+      s.bedAsk=0;s.sleepDay=dayKey(now);s.sleepUntil=nextMorning();s.nightSleep=true;anim='';if(s.stage==='baby')s.judgeAt=s.sleepUntil+Math.max(0,s.judgeAt-now);
       if(s.stage==='baby'||s.stage==='child'){s.sc.miss=(s.sc.miss||0)+1;say(`아무도 안 재워 줘서 ${s.name}가 혼자 잠들었어요… (돌봄 실수)`,5000)}
       else say(`${s.name}가 혼자 잠들었어요`,4000);
     }else if(now-(s.bedSaid||0)>3*MIN&&now>msgT&&!anim){s.bedSaid=now;setAnim('call',1500);say(vLine('bed')?(voiceId()==='baby'?vLine('bed')+' (잠 버튼으로 재워 주세요)':vLine('bed')):'졸려… 이제 자고 싶어 (잠 버튼으로 재워 주세요)',4500)}
@@ -2058,7 +2063,10 @@ function act(a){
   if(warn){buzz();perFx={k:'dis',until:Date.now()+2600};const f=$('dfx'),first=s.unl&&!s.unl.warn;if(first)s.unl.warn=3;f.innerHTML=`<span class="bad">${WARN_BTN[warn]}!</span>`+(first?'<b>필요할 때 해 줘야 행복과 애정이 올라요</b>':'');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
   // 아기가 공부로 새 말을 배우면 알려 줘요
   if(a==='study'&&voiceId()==='baby'){const n=s.sc.care.study;if(n===2||n===4)setTimeout(()=>say(vp([VOICE.baby.learn[n===2?0:1]]),3500),2900)}
-  if(a==='sleep'&&isNight()){if(s.kd)endDream();logLife('bed');s.sleepDay=dayKey(Date.now());s.sleepUntil=nextMorning();s.nightSleep=true;s.bedAsk=0;say(`잘 자, ${s.name}… 아침 8시에 일어나요`+(drop?` (${drop} 획득!)`:'')+kidDreamHint(),4500);anim='';wx=0}
+  if(a==='sleep'&&isNight()){const fn=firstNight();if(s.kd)endDream();logLife('bed');s.sleepDay=dayKey(Date.now());s.sleepUntil=nextMorning();s.nightSleep=true;s.bedAsk=0;
+    if(s.stage==='baby')s.judgeAt=s.sleepUntil+Math.max(0,s.judgeAt-Date.now());   // 아기 시기는 자는 동안 멈췄다가 아침에 이어서 세요
+    if(s.unl&&!fn&&s.unl.bed!==3)s.unl.bed=3;
+    say(fn?`잘 자, ${s.name}… 내일 아침 8시에 만나요. 이제 앱을 꺼도 괜찮아요`+(drop?` (${drop} 획득!)`:''):`잘 자, ${s.name}… 아침 8시에 일어나요`+(drop?` (${drop} 획득!)`:'')+kidDreamHint(),fn?6000:4500);anim='';wx=0}
   else if(a==='sleep'){s.sleepUntil=Date.now()+SLEEP_MS;say(line,drop?3500:2800);anim='';wx=0}
   else{say(line,drop?3500:2800);setAnim(a==='feed'?'eat:fish':a,2100)}
   checkEvo();save();render();
@@ -2620,7 +2628,7 @@ function render(){
   $('bItem').disabled=off;
   $('petHint').hidden=!(found()&&s.unl&&s.unl.pet===2&&!off&&!document.querySelector('.dim.on'));
   document.querySelectorAll('#btns [data-a],#bItem,#bDex').forEach(b=>{const k=b.dataset.a||(b.id==='bItem'?'item':'album'),lk=found()&&!unl(k),e=b.querySelector('.e');
-    const q=k==='feed'&&found()&&!!s.unl&&s.unl.feed2===2&&!off;b.classList.toggle('lock',lk);b.classList.toggle('glow',q||found()&&!!s.unl&&s.unl[k]===2&&!off);b.classList.toggle('glowq',q);
+    const q=k==='feed'&&found()&&!!s.unl&&s.unl.feed2===2&&!off,bd=k==='sleep'&&found()&&!!s.unl&&s.unl.bed===2&&!off;b.classList.toggle('lock',lk);const bedOn=found()&&!!s.unl&&s.unl.bed===2;b.classList.toggle('glow',bd||!bedOn&&(q||found()&&!!s.unl&&s.unl[k]===2&&!off));b.classList.toggle('glowq',q);
     const wn=!lk&&found()&&b.dataset.a?warnOf(k):'';b.classList.toggle('warn',!!wn);
     if(e){if(e.dataset.o==null)e.dataset.o=e.textContent;e.textContent=lk?UNL_HINT[k]:wn?WARN_BTN[wn]:e.dataset.o}});
   const eb=$('evb');if(found()&&s.away){eb.hidden=false;eb.textContent=`? ${s.name} 찾으러 가기`}else if(found()&&s.kd&&s.kd.st==='offer'&&!asleep()){eb.hidden=false;eb.textContent='💭 어젯밤 꿈'}else if(found()&&s.lifePend&&!s.lifePend.ok&&!kdIn()){eb.hidden=false;eb.textContent='✦ 변화의 조짐'}else if(found()&&s.event){eb.hidden=false;eb.textContent='! '+evOf(s.event.id).t}else if(found()&&!asleep()&&unreadMail()){eb.hidden=false;eb.textContent='💌 편지가 왔어요'}else eb.hidden=true;
