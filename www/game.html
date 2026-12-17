@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612172345">
+<meta name="kt-version" content="202612172356">
 <title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -44,7 +44,7 @@ body{margin:0;background:var(--bg);background-image:linear-gradient(45deg,rgba(0
 .lcd>svg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .tag{position:absolute;top:8px;z-index:2;font-size:13px;padding:2px 8px;background:#fffaf0;color:#2b2320;box-shadow:0 -2px 0 0 #2b2320,0 2px 0 0 #2b2320,-2px 0 0 0 #2b2320,2px 0 0 0 #2b2320;white-space:nowrap}
 #petHint{position:absolute;left:50%;top:38%;z-index:2;transform:translateX(-50%);font-size:14px;padding:3px 9px;background:#e5534b;color:#fff;white-space:nowrap;pointer-events:none;box-shadow:0 0 0 3px #2b2320;animation:phint .6s steps(2) infinite}#petHint[hidden]{display:none}@keyframes phint{50%{margin-top:-4px}}
-.track{position:relative}.dl{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;line-height:1;padding:2px 5px;box-shadow:0 0 0 2px #2b2320;animation:dlpop .5s steps(3)}
+.track{position:relative}.st.hl .track{animation:tkhl 1s steps(2) infinite}@keyframes tkhl{50%{box-shadow:0 -3px 0 0 #e5534b,0 3px 0 0 #e5534b,-3px 0 0 0 #e5534b,3px 0 0 0 #e5534b,0 0 0 6px #e5534b}}.st.hl>span:nth-child(2){color:#ffd0c8}.dl{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;line-height:1;padding:2px 5px;box-shadow:0 0 0 2px #2b2320;animation:dlpop .5s steps(3)}
 .dl.good{background:#8cc66a;color:#1f3a12}.dl.bad{background:#d9534a;color:#fff}
 .st.chg>span:nth-child(2){color:var(--frame)}@keyframes dlpop{0%{transform:translateY(-50%) scale(1.5)}100%{transform:translateY(-50%) scale(1)}}
 .dfx{position:absolute;left:0;right:0;top:30%;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;pointer-events:none;opacity:0}
@@ -81,6 +81,7 @@ body{margin:0;background:var(--bg);background-image:linear-gradient(45deg,rgba(0
 .btns button.lock,.btns button.alt.lock{background:#ece2cc;box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),inset 0 -6px 0 0 #d9cbb0}
 .btns button.lock .t{color:#9c8c78}.btns button.lock .t svg{filter:brightness(0) opacity(.3)}.btns button.lock .t::after{content:"";width:14px;height:14px;margin-left:2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges' fill='%239c8c78'%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='3' y='0' width='1' height='1'/%3E%3Crect x='4' y='0' width='1' height='1'/%3E%3Crect x='1' y='1' width='1' height='1'/%3E%3Crect x='5' y='1' width='1' height='1'/%3E%3Crect x='1' y='2' width='1' height='1'/%3E%3Crect x='5' y='2' width='1' height='1'/%3E%3Crect x='0' y='3' width='1' height='1'/%3E%3Crect x='1' y='3' width='1' height='1'/%3E%3Crect x='2' y='3' width='1' height='1'/%3E%3Crect x='3' y='3' width='1' height='1'/%3E%3Crect x='4' y='3' width='1' height='1'/%3E%3Crect x='5' y='3' width='1' height='1'/%3E%3Crect x='6' y='3' width='1' height='1'/%3E%3Crect x='0' y='4' width='1' height='1'/%3E%3Crect x='1' y='4' width='1' height='1'/%3E%3Crect x='2' y='4' width='1' height='1'/%3E%3Crect x='4' y='4' width='1' height='1'/%3E%3Crect x='5' y='4' width='1' height='1'/%3E%3Crect x='6' y='4' width='1' height='1'/%3E%3Crect x='0' y='5' width='1' height='1'/%3E%3Crect x='1' y='5' width='1' height='1'/%3E%3Crect x='2' y='5' width='1' height='1'/%3E%3Crect x='4' y='5' width='1' height='1'/%3E%3Crect x='5' y='5' width='1' height='1'/%3E%3Crect x='6' y='5' width='1' height='1'/%3E%3Crect x='0' y='6' width='1' height='1'/%3E%3Crect x='1' y='6' width='1' height='1'/%3E%3Crect x='2' y='6' width='1' height='1'/%3E%3Crect x='3' y='6' width='1' height='1'/%3E%3Crect x='4' y='6' width='1' height='1'/%3E%3Crect x='5' y='6' width='1' height='1'/%3E%3Crect x='6' y='6' width='1' height='1'/%3E%3C/svg%3E") center/contain no-repeat;image-rendering:pixelated}.btns button.lock .e{color:#9c8c78}
 .btns button.warn .e{color:#d9534a}
+.btns button.glowq::before{content:"?"!important}
 .btns button.glow{animation:bglow 1s steps(2) infinite;position:relative;z-index:1}
 @keyframes bglow{50%{transform:translateY(-4px);box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),0 0 0 6px #e5534b,0 0 0 9px var(--line),inset 0 -6px 0 0 var(--panel2),inset 0 3px 0 0 #fff}}
 .btns button.glow::before{content:"!";position:absolute;top:-12px;right:-10px;width:24px;height:24px;line-height:24px;text-align:center;font-size:16px;background:#e5534b;color:#fff;box-shadow:0 0 0 3px var(--line);animation:bbadge .5s steps(2) infinite}
@@ -961,7 +962,7 @@ const LIFE0=()=>({feed:0,exercise:0,play:0,pet:0,wash:0,study:0,sleep:0,miss:0,s
 
 // ── 상태 ──
 const clamp=v=>Math.max(0,Math.min(100,v));
-const fresh=()=>({v:2,unl:{},name:'춘식이',boxStart:Date.now(),foundAt:null,hunger:30,happy:70,stress:20,fatigue:20,clean:80,health:80,affection:20,intel:10,
+const fresh=()=>({v:2,unl:{},name:'춘식이',boxStart:Date.now(),foundAt:null,hunger:32,happy:70,stress:20,fatigue:20,clean:80,health:80,affection:20,intel:10,
   cnt:{feed:0,exercise:0,play:0,pet:0,wash:0,study:0,sleep:0},items:Object.fromEntries(ITEMS.map(i=>[i.id,i.start])),
   form:'baby',seen:['baby'],lastStage:'baby',lastAff:0,stage:'',stageStart:0,judgeAt:0,sc:{bond:0,train:0,miss:0,stressEp:0,courage:0,perfect:0,items:{banana:0,snack:0,fish:0},care:{feed:0,exercise:0,play:0,pet:0,wash:0,study:0,sleep:0}},nm:{},sleepUntil:0,badMin:0,last:Date.now(),
   x:{items:0,taps:0,events:0,runs:0,perfect:0,thunder:0,dbg:0},away:null,runMin:0,runCool:0,event:null,evDay:'',evN:0,lastEv:'',giftDay:'',rainAt:0,perLast:'',dreamDay:'',life:{},formSince:0,lifeAt:0,lifePend:null,seenHow:{},album:[],sleepDay:'',kd:null,dreamDays:[],homeSeen:false,origin:'',after:null});
@@ -1760,27 +1761,41 @@ function flash(){const fl=$('flash');fl.classList.remove('on');void fl.offsetWid
 // ── 기능 해금 · 춘식이가 알려 주는 튜토리얼 ──
 // 상자에서 나오면 먹이기·놀이 → 10분쯤(또는 꼬질꼬질·졸릴 때) 씻기·잠 → 어린이가 되면 운동·공부·아이템·앨범
 // s.unl[k]: 1 열림 · 2 춘식이가 알려 줌(버튼 반짝) · 3 한 번 써 봄. s.unl이 null이면 예전 저장이라 모두 열림
-const UNL_ORDER=['feed','play','pet','wash','sleep','exercise','study','item','album'];
-const UNL_HINT0={feed:'곧 할 수 있어요',play:'곧 할 수 있어요',wash:'조금 더 크면',sleep:'조금 더 크면',exercise:'어린이가 되면',study:'어린이가 되면',item:'어린이가 되면',album:'어린이가 되면'};
-const UNL_SAY={feed:'배고파… 밥 줄래? (먹이기)',play:'헤헤, 배부르다! 이제 놀아 줘! (놀이)',pet:'나 좀 쓰다듬어 줄래? (화면 속 나를 눌러요)',wash:'으… 꼬질꼬질해. 이제 씻을 수 있어! (씻기)',sleep:'하암… 졸리면 재워 줘 (잠)',exercise:'몸이 근질근질해! 운동하고 싶어 (운동)',study:'이건 무슨 글자야? 공부해 볼래! (공부)',item:'가방에 뭔가 들어 있어! (아이템)',album:'우리 사진이 생겼어! (앨범)'};
+// 튜토리얼 흐름: ① 배고픈 채로 나와서 먹이기 → ② 배부른데 한 번 더 먹여 보기(경고 체험) → ③ 얼굴에 고구마가 묻어 씻기
+// → ④ 깨끗해진 걸 칭찬하며 쓰다듬기 → ⑤ 놀이 → ⑥ 하품하면 재우기 → (어린이가 되면) 운동·공부·아이템·앨범
+// 안내하는 순간에 그 행동이 실제로 필요하게 상태를 맞춰 줘서, 바로 눌러도 항상 "해 줬더니 기뻐한다"가 돼요
+const UNL_ORDER=['feed','feed2','wash','pet','play','sleep','exercise','study','item','album'];
+const UNL_HINT0={feed:'곧 할 수 있어요',play:'곧 할 수 있어요',wash:'곧 할 수 있어요',sleep:'조금 더 크면',exercise:'어린이가 되면',study:'어린이가 되면',item:'어린이가 되면',album:'어린이가 되면'};
+const UNL_SAY={feed:'꼬르륵… 배고파. 밥 줄래? (먹이기)',feed2:'배부른데 또 주면 어떨까요? 한 번 더 눌러 보세요',wash:'앗, 먹다가 얼굴에 고구마가 묻었어요! 씻겨 줄래? (씻기)',pet:'뽀득뽀득 깨끗해졌어요! 쓰다듬어서 칭찬해 줘요 (화면 속 춘식이를 눌러요)',play:'헤헤, 기분 좋아! 이제 놀아 줘! (놀이)',sleep:'하아암~ (크게 하품해요) 졸리면 재워 줘 (잠)',exercise:'몸이 근질근질해! 운동하고 싶어 (운동)',study:'이건 무슨 글자야? 공부해 볼래! (공부)',item:'가방에 뭔가 들어 있어! (아이템)',album:'우리 사진이 생겼어! (앨범)'};
+const UNL_STAT={feed:'hunger',feed2:'hunger',wash:'clean',sleep:'fatigue'};   // 안내할 때 함께 반짝이는 게이지
 const UNL_HINT=UNL_HINT0;
 const unl=k=>!s.unl||!!s.unl[k];
-function unlock(keys){if(!s.unl)return;let n=0;keys.forEach(k=>{if(!s.unl[k]){s.unl[k]=1;n++}});if(n){SFX.play('get');save()}}
-function unlUsed(k){if(s.unl&&s.unl[k]&&s.unl[k]<3){s.unl[k]=3;save()}}
+let unlUseAt=0;
+function unlock(keys){if(!s.unl)return;let n=0;keys.forEach(k=>{if(!s.unl[k]){s.unl[k]=1;n++}});if(n&&keys.some(k=>k!=='feed2'))SFX.play('get');if(n)save()}
+function unlUsed(k){if(s.unl&&s.unl[k]&&s.unl[k]<3){s.unl[k]=3;unlUseAt=Date.now();save()}}
+const unlGuide=()=>s.unl?UNL_ORDER.find(j=>s.unl[j]===2)||'':'';
 function unlTick(now){
   if(!s.unl||!found())return;
-  const age=now-s.foundAt;
-  if(!s.unl.feed)unlock(['feed','play']);
-  if(!s.unl.pet)unlock(['pet']);   // 쓰다듬기는 버튼이 없어서 화면 속 춘식이 위에 안내가 떠요
-  if(!s.unl.wash&&(age>=10*MIN||s.clean<60))unlock(['wash']);
-  if(!s.unl.sleep&&(age>=10*MIN||s.fatigue>=40||isNight(now)))unlock(['sleep']);
-  if(s.stage&&s.stage!=='baby')unlock(['wash','sleep','exercise','study','item','album']);
-  // 한 번에 하나씩: 아직 안 써 본 첫 기능을 춘식이가 말로 알려 주고 버튼을 반짝여요
+  const U=s.unl,age=now-s.foundAt;
+  if(!U.feed)unlock(['feed']);
+  if(U.feed===3&&!U.feed2)unlock(['feed2']);
+  if(U.feed2===2&&now-unlGuideAt>30*SEC)U.feed2=3;   // 30초 안에 안 누르면 건너뛰어요
+  if(U.feed2===3&&!U.wash&&now-unlUseAt>3*SEC)unlock(['wash']);
+  if(U.wash===3&&!U.pet)unlock(['pet']);
+  if(U.pet===3&&!U.play)unlock(['play']);
+  if(U.play===3&&!U.sleep&&now-unlUseAt>60*SEC)unlock(['sleep']);
+  if(!U.sleep&&isNight(now))unlock(['sleep']);
+  if(s.stage&&s.stage!=='baby')unlock(['feed2','wash','pet','play','sleep','exercise','study','item','album']);
   if(age<12*SEC||asleep()||busy()||s.away||now<msgT||!$('homeIn').hidden||!$('mini').hidden)return;
-  const k=UNL_ORDER.find(k=>s.unl[k]===1);
-  // 알려 준 기능을 2분 넘게 안 써도 다음 기능으로 넘어가요 (반짝임은 하나만)
-  const cur=UNL_ORDER.find(j=>s.unl[j]===2);
-  if(k&&(!cur||now-unlGuideAt>2*MIN)){if(cur)s.unl[cur]=3;s.unl[k]=2;unlGuideAt=now;say(UNL_SAY[k],5000);save();render()}
+  // 한 번에 하나씩. 운동·공부·놀이는 지쳤거나 머리 아플 땐 안내를 미뤄요
+  const k=UNL_ORDER.find(k=>U[k]===1&&!(['exercise','study','play'].includes(k)&&warnOf(k)));
+  const cur=unlGuide();
+  if(k&&(!cur||now-unlGuideAt>2*MIN)){
+    if(cur)U[cur]=3;U[k]=2;unlGuideAt=now;
+    if(k==='wash')s.clean=Math.min(s.clean,55);        // 얼굴에 고구마가 묻었어요
+    if(k==='sleep'&&!isNight(now))s.fatigue=Math.max(s.fatigue,45);   // 크게 하품
+    say(UNL_SAY[k],5500);save();render();
+  }
 }
 let unlGuideAt=Date.now();
 function tick(){
@@ -2005,7 +2020,7 @@ function huntTap(e){
 // ── 행동 ──
 function apply(fx){for(const k in fx)s[k]=clamp(s[k]+fx[k])}
 // ── 튜토리얼: 기능을 처음 써 볼 때만 결과를 보여 줘요 (방 화면에 ▲▼ + 한 줄 설명, 돌봄 상태 막대에 ▲▼) ──
-const TUT_EXPLAIN={feed:'먹이면 배고픔이 줄고 행복이 올라요',play:'놀아 주면 행복과 애정이 올라요',pet:'쓰다듬으면 애정이 오르고 스트레스가 풀려요',wash:'씻기면 청결이 올라요',sleep:'재우면 피로가 풀려요',exercise:'운동하면 튼튼해지지만 피로가 쌓여요',study:'공부하면 똑똑해지지만 피로가 쌓여요'};
+const TUT_EXPLAIN={feed:'배고플 때 먹이면 배고픔이 줄고 행복이 올라요',play:'지치지 않았을 때 놀아 주면 행복과 애정이 올라요',pet:'쓰다듬으면 애정이 오르고 스트레스가 풀려요',wash:'꼬질꼬질할 때 씻기면 청결과 행복이 올라요',sleep:'졸릴 때 재우면 피로가 풀려요',exercise:'지치지 않았을 때 운동하면 튼튼해져요 (피로는 쌓여요)',study:'머리가 맑을 때 공부하면 똑똑해져요 (피로는 쌓여요)'};
 const tutFirst=new Set();   // 아직 한 번도 안 써 본 기능을 지금 처음 누른 경우
 const DSTAT=['hunger','happy','stress','fatigue','clean'],DBAD=new Set(['hunger','stress','fatigue']);
 let dlt={},dltAt=0;
@@ -2023,7 +2038,7 @@ function act(a){
   if(!found()||asleep()||busy()||s.away)return;
   if(a==='pet'&&s.unl&&s.unl.pet&&s.unl.pet<3)tutFirst.add('pet');
   if(tutFirst.has(a)){tutFirst.delete(a);const b=statSnap();queueMicrotask(()=>showDelta(b,a))}
-  if(a==='pet')unlUsed('pet');
+  unlUsed(a);   // 미니게임 등 버튼을 거치지 않은 경우에도 써 본 것으로 쳐요
   if(hopping){stopHops();$('lMove').style.transform=`translate(${hopX}px,0px)`;$('lShadow').style.transform=`translate(${hopX}px,0px)`}
   const warn=warnOf(a);
   SFX.play(warn?'uh':a);
@@ -2040,7 +2055,7 @@ function act(a){
   kdCare(a);
   if(s.stage!=='adult'&&!kdIn()){s.sc.care[a]++;if(a==='pet'||a==='play')s.sc.bond++;if(a==='exercise'||a==='study')s.sc.train++}
   const drop=rollDrop(a),line=(warn?warnLine(warn):pr||reactLine(a))+(drop?` (${drop} 획득!)`:'');
-  if(warn){buzz();perFx={k:'dis',until:Date.now()+2600};const f=$('dfx'),first=s.unl&&!s.unl.warn;if(first)s.unl.warn=3;f.innerHTML=`<span class="bad">${WARN_BTN[warn]}!</span>`+(first?'<b>싫어하는 걸 하면 행복과 애정이 오르지 않아요</b>':'');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
+  if(warn){buzz();perFx={k:'dis',until:Date.now()+2600};const f=$('dfx'),first=s.unl&&!s.unl.warn;if(first)s.unl.warn=3;f.innerHTML=`<span class="bad">${WARN_BTN[warn]}!</span>`+(first?'<b>필요할 때 해 줘야 행복과 애정이 올라요</b>':'');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
   // 아기가 공부로 새 말을 배우면 알려 줘요
   if(a==='study'&&voiceId()==='baby'){const n=s.sc.care.study;if(n===2||n===4)setTimeout(()=>say(vp([VOICE.baby.learn[n===2?0:1]]),3500),2900)}
   if(a==='sleep'&&isNight()){if(s.kd)endDream();logLife('bed');s.sleepDay=dayKey(Date.now());s.sleepUntil=nextMorning();s.nightSleep=true;s.bedAsk=0;say(`잘 자, ${s.name}… 아침 8시에 일어나요`+(drop?` (${drop} 획득!)`:'')+kidDreamHint(),4500);anim='';wx=0}
@@ -2588,7 +2603,8 @@ function render(){
   const BAD=new Set(['hunger','stress','fatigue']);
   const row=(k,ic,core)=>{const v=Math.round(s[k]);const bad=BAD.has(k);const cls=core?'core':bad?(v>70?'low':v>45?'mid':''):(v<30?'low':v<60?'mid':'');
     const dv=Date.now()-dltAt<4000?dlt[k]:0,dd=dv?`<i class="dl ${(dv<0)===bad?'good':'bad'}">${dv>0?'▲':'▼'}${Math.abs(dv)}</i>`:'';
-    return`<div class="st${dv?' chg':''}">${icon(ic)}<span>${STAT[k]}</span><div class="track"><div class="fill ${cls}" style="width:${v}%"></div>${dd}</div><span class="n">${v}</span></div>`};
+    const hl=found()&&UNL_STAT[unlGuide()]===k;
+    return`<div class="st${dv?' chg':''}${hl?' hl':''}">${icon(ic)}<span>${STAT[k]}</span><div class="track"><div class="fill ${cls}" style="width:${v}%"></div>${dd}</div><span class="n">${v}</span></div>`};
   setL('stats',`<h3>돌봄 상태 <small class="nhint">· 눌러서 숫자 보기</small></h3>${row('hunger','fish')}${row('happy','smile')}${!s.unl||s.stage&&s.stage!=='baby'?row('stress','anger'):''}${unl('sleep')?row('fatigue','zz'):''}${unl('wash')?row('clean','drop'):''}${DEV?`<h3>핵심 능력치 (개발자 모드)</h3>${row('health','plus',1)}${row('affection','heart',1)}${row('intel','book',1)}`:''}`);
   drawDev(now);
   $('iCond').textContent=found()?condition():'—';
@@ -2604,7 +2620,7 @@ function render(){
   $('bItem').disabled=off;
   $('petHint').hidden=!(found()&&s.unl&&s.unl.pet===2&&!off&&!document.querySelector('.dim.on'));
   document.querySelectorAll('#btns [data-a],#bItem,#bDex').forEach(b=>{const k=b.dataset.a||(b.id==='bItem'?'item':'album'),lk=found()&&!unl(k),e=b.querySelector('.e');
-    b.classList.toggle('lock',lk);b.classList.toggle('glow',found()&&!!s.unl&&s.unl[k]===2&&!off);
+    const q=k==='feed'&&found()&&!!s.unl&&s.unl.feed2===2&&!off;b.classList.toggle('lock',lk);b.classList.toggle('glow',q||found()&&!!s.unl&&s.unl[k]===2&&!off);b.classList.toggle('glowq',q);
     const wn=!lk&&found()&&b.dataset.a?warnOf(k):'';b.classList.toggle('warn',!!wn);
     if(e){if(e.dataset.o==null)e.dataset.o=e.textContent;e.textContent=lk?UNL_HINT[k]:wn?WARN_BTN[wn]:e.dataset.o}});
   const eb=$('evb');if(found()&&s.away){eb.hidden=false;eb.textContent=`? ${s.name} 찾으러 가기`}else if(found()&&s.kd&&s.kd.st==='offer'&&!asleep()){eb.hidden=false;eb.textContent='💭 어젯밤 꿈'}else if(found()&&s.lifePend&&!s.lifePend.ok&&!kdIn()){eb.hidden=false;eb.textContent='✦ 변화의 조짐'}else if(found()&&s.event){eb.hidden=false;eb.textContent='! '+evOf(s.event.id).t}else if(found()&&!asleep()&&unreadMail()){eb.hidden=false;eb.textContent='💌 편지가 왔어요'}else eb.hidden=true;
@@ -2719,7 +2735,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 $('stats').addEventListener('click',()=>{const st=$('stats');st.classList.toggle('nonum');clearTimeout(st._t);if(!st.classList.contains('nonum'))st._t=setTimeout(()=>st.classList.add('nonum'),5000)});
 $('btns').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(found()&&!unl(a)){say(`아직 아기라서 못 해요 · ${UNL_HINT[a]} 할 수 있어요`,2600);return}
-  if(found()&&!asleep()&&!busy()&&!s.away){if(s.unl&&s.unl[a]&&s.unl[a]<3)tutFirst.add(a);unlUsed(a)}
+  if(found()&&!asleep()&&!busy()&&!s.away){if(a==='feed'&&s.unl&&s.unl.feed2===2)unlUsed('feed2');if(s.unl&&s.unl[a]&&s.unl[a]<3)tutFirst.add(a);unlUsed(a)}
   if(a==='play'){if(found()&&!asleep()&&!busy()&&!s.away)openD('dPlay');return}
   act(a)});
 // ── 놀이 미니게임 (낚아채기) · 문질러 씻기 ──
