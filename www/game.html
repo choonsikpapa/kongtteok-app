@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612171636">
+<meta name="kt-version" content="202612171639">
 <title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -299,7 +299,6 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
       <div class="edf">
         <label>프레임 수 <input type="number" id="edN" min="1" max="32" inputmode="numeric"></label>
         <label>속도 <select id="edF"><option value="1">아주 천천히</option><option value="2">다마고치처럼 (2장)</option><option value="3">아주 느리게</option><option value="4">느리게 (4장)</option><option value="6">조금 느리게</option><option value="8">보통</option><option value="12">빠르게</option><option value="16">아주 빠르게</option></select></label>
-        <label id="edStrideL" hidden>보폭 <select id="edStride"><option value="16">보통</option><option value="24">조금 넓게</option><option value="32">넓게</option><option value="48">아주 넓게</option><option value="fit">한 바퀴에 끝까지</option></select></label>
         <label id="edIntroL" hidden>준비 동작 <input type="number" id="edIntro" min="0" max="31" inputmode="numeric"> 장 <small>(걷기 시작할 때 한 번, 제자리)</small></label>
         <label class="chk"><input type="checkbox" id="edFlip"> 그림이 왼쪽을 보고 있어요</label>
         <small id="edInfo"></small>
@@ -2215,7 +2214,7 @@ function startWalk(target,mode,then){
   const intro=!leap&&v&&v.intro>0&&v.intro<n?v.intro:0;
   const Lc=n-intro,pw=v&&Array.isArray(v.prof)&&v.prof.length===Lc?v.prof:null,cum=[0];for(let i=0;i<Lc;i++)cum.push(cum[i]+(pw?pw[i]:1));
   // 걷기 그림은 항상 한 바퀴가 끝나는 순간에 도착하도록 보폭을 살짝 맞춰요 (중간에 끊기지 않게)
-  const S0=v&&v.fit?D:(v&&v.stride)||WALK_STRIDE,cyc=v&&v.fit?1:Math.max(1,Math.round(D/S0));
+  const wk=imgs['w_'+s.form]?'w_'+s.form:'m_walk',S0=WALK_STRIDES[wk]||WALK_STRIDE,cyc=Math.max(1,Math.round(D/S0));
   WK={from:hopX,to:target,fps,n,idx0:frameIdx(fps),leap,k,cl:D/k,art,img:v,then,P,mode,intro,cum,stride:D/cyc,cyc};walkMode=true;hopping=true;
   if(hopRAF)cancelAnimationFrame(hopRAF);hopRAF=requestAnimationFrame(walkLoop);render();
 }
@@ -2871,7 +2870,9 @@ const DEF_INTRO={w_baby:4};
 // 왼쪽을 보고 그린 그림 (항상 '그림이 왼쪽을 보고 있어요'로 써요)
 const DEF_FLIP={w_baby:true};
 // 걷기 이동 방식: 야구춘은 달리다 슬라이딩해서 베이스에 멈춰요
-const DEF_WALK={w_yagu:{fit:true,prof:[3,3,3,2.5,2,1,0,0]}};
+const DEF_WALK={w_yagu:{prof:[3,3,3,2.5,2,1,0,0]}};
+// 걷기 한 바퀴에 가는 거리 (기본 16칸). 야구춘은 32칸으로 고정
+const WALK_STRIDES={w_yagu:32};
 async function syncDefs(){
   try{
     const r=await fetch(GH_IMGS+'?t='+Date.now(),{cache:'no-store'});
@@ -2916,7 +2917,7 @@ async function loadImgs(){
     if(na)await saveImgs();localStorage.setItem('kt-auto','1')}}catch(e){}
   if(na)setTimeout(()=>say(`한 장짜리 이미지 ${na}개에 자동 움직임을 넣었어요`,3500),4200);
   try{if(IDB.db){defs=(await IDB.get('defs'))||{};for(const k in defs){const v=norm(defs[k]);if(v){v.sha=defs[k].sha;defs[k]=v}else delete defs[k]}}}catch(e){defs={}}
-  try{if(!localStorage.getItem('kt-walkfix1')){let ch=false;for(const k in DEF_WALK){const v=imgs[k];if(v&&!v.def&&v.n===DEF_WALK[k].prof.length&&!v.fit){Object.assign(v,DEF_WALK[k]);delete v.stride;ch=true}}localStorage.setItem('kt-walkfix1','1');if(ch)saveImgs()}}catch(e){}
+  try{for(const k in DEF_WALK){const v=imgs[k];if(v&&(v.fit||v.stride)){delete v.fit;delete v.stride}}}catch(e){}// 예전 보폭 설정은 지워요
   try{if(!localStorage.getItem('kt-flipfix1')){let ch=false;for(const k in DEF_FLIP)if(imgs[k]&&!imgs[k].def&&!imgs[k].flip){imgs[k].flip=true;ch=true}localStorage.setItem('kt-flipfix1','1');if(ch)saveImgs()}}catch(e){}
   mergeDefs();setTimeout(syncDefs,1500);
   setTimeout(()=>{for(const k in imgs)if(!/^(bg|c_)/.test(k))imgBox(imgs[k])},300);// 발끝 위치를 미리 재 둬요
@@ -2969,7 +2970,7 @@ function drawEditor(){
   box.hidden=false;
   $('edT').textContent=`${LABEL[edKey]} 조정`;
   $('edN').value=v.n;$('edF').value=v.fps;$('edFlip').checked=v.flip;
-  const isW=/^w_|^m_walk$/.test(edKey);$('edIntroL').hidden=!isW;$('edIntro').value=v.intro||0;$('edStrideL').hidden=!isW;$('edStride').value=v.fit?'fit':String(v.stride||16);
+  const isW=/^w_|^m_walk$/.test(edKey);$('edIntroL').hidden=!isW;$('edIntro').value=v.intro||0;
   $('edInfo').textContent=`시트 ${v.w}×${v.h}px · 한 칸 ${Math.round(v.w/v.n)}×${v.h}px`;
   const cv=$('edCv'),x=cv.getContext('2d');let f=0;
   loadImage(v.src).then(i=>{
@@ -3012,7 +3013,6 @@ const edSet=async(fn)=>{let v=imgs[edKey];if(!v)return;if(v.def){v=imgs[edKey]={
 $('edN').onchange=e=>edSet(v=>{v.n=Math.max(1,Math.min(32,Math.round(+e.target.value||1)))});
 $('edF').onchange=e=>edSet(v=>{v.fps=+e.target.value});
 $('edFlip').onchange=e=>edSet(v=>{v.flip=e.target.checked});
-$('edStride').onchange=e=>edSet(v=>{const x=e.target.value;if(x==='fit'){v.fit=true;delete v.stride}else{delete v.fit;v.stride=+x}});
 $('edIntro').onchange=e=>edSet(v=>{v.intro=Math.max(0,Math.min(v.n-1,Math.round(+e.target.value||0)))});
 $('edClose').onclick=()=>{edKey='';drawSlots()};
 $('clrImg').onclick=async()=>{imgs={};edKey='';mergeDefs();await saveImgs();$('imgMsg').textContent='이미지를 모두 지웠어요.';drawSlots();render()};
