@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612172328">
+<meta name="kt-version" content="202612172340">
 <title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -80,6 +80,7 @@ body{margin:0;background:var(--bg);background-image:linear-gradient(45deg,rgba(0
 .btns.busy button[data-a],.btns.busy #bItem{cursor:wait}
 .btns button.lock,.btns button.alt.lock{background:#ece2cc;box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),inset 0 -6px 0 0 #d9cbb0}
 .btns button.lock .t{color:#9c8c78}.btns button.lock .t svg{filter:brightness(0) opacity(.3)}.btns button.lock .t::after{content:"";width:14px;height:14px;margin-left:2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges' fill='%239c8c78'%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='3' y='0' width='1' height='1'/%3E%3Crect x='4' y='0' width='1' height='1'/%3E%3Crect x='1' y='1' width='1' height='1'/%3E%3Crect x='5' y='1' width='1' height='1'/%3E%3Crect x='1' y='2' width='1' height='1'/%3E%3Crect x='5' y='2' width='1' height='1'/%3E%3Crect x='0' y='3' width='1' height='1'/%3E%3Crect x='1' y='3' width='1' height='1'/%3E%3Crect x='2' y='3' width='1' height='1'/%3E%3Crect x='3' y='3' width='1' height='1'/%3E%3Crect x='4' y='3' width='1' height='1'/%3E%3Crect x='5' y='3' width='1' height='1'/%3E%3Crect x='6' y='3' width='1' height='1'/%3E%3Crect x='0' y='4' width='1' height='1'/%3E%3Crect x='1' y='4' width='1' height='1'/%3E%3Crect x='2' y='4' width='1' height='1'/%3E%3Crect x='4' y='4' width='1' height='1'/%3E%3Crect x='5' y='4' width='1' height='1'/%3E%3Crect x='6' y='4' width='1' height='1'/%3E%3Crect x='0' y='5' width='1' height='1'/%3E%3Crect x='1' y='5' width='1' height='1'/%3E%3Crect x='2' y='5' width='1' height='1'/%3E%3Crect x='4' y='5' width='1' height='1'/%3E%3Crect x='5' y='5' width='1' height='1'/%3E%3Crect x='6' y='5' width='1' height='1'/%3E%3Crect x='0' y='6' width='1' height='1'/%3E%3Crect x='1' y='6' width='1' height='1'/%3E%3Crect x='2' y='6' width='1' height='1'/%3E%3Crect x='3' y='6' width='1' height='1'/%3E%3Crect x='4' y='6' width='1' height='1'/%3E%3Crect x='5' y='6' width='1' height='1'/%3E%3Crect x='6' y='6' width='1' height='1'/%3E%3C/svg%3E") center/contain no-repeat;image-rendering:pixelated}.btns button.lock .e{color:#9c8c78}
+.btns button.warn .e{color:#d9534a}
 .btns button.glow{animation:bglow 1s steps(2) infinite;position:relative;z-index:1}
 @keyframes bglow{50%{transform:translateY(-4px);box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),0 0 0 6px #e5534b,0 0 0 9px var(--line),inset 0 -6px 0 0 var(--panel2),inset 0 3px 0 0 #fff}}
 .btns button.glow::before{content:"!";position:absolute;top:-12px;right:-10px;width:24px;height:24px;line-height:24px;text-align:center;font-size:16px;background:#e5534b;color:#fff;box-shadow:0 0 0 3px var(--line);animation:bbadge .5s steps(2) infinite}
@@ -795,6 +796,19 @@ function persReact(a){
 }
 const stageIdx=()=>Math.max(0,STAGES.findIndex(x=>x[0]===stage()[0]));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
+// ── 상태 경고: 하면 안 좋은 때에도 행동은 그대로 되고 손해도 없어요. 대신 춘식이가 확실히 싫은 티를 내요 ──
+// 버튼 설명이 미리 바뀌고, 누르면 식은땀 표정 + 낮은 효과음 + 빨간 표시 + 경고 대사
+const WARN_BTN={full:'지금은 배불러요',tired:'너무 지쳤어요',stress:'머리가 아파요',clean:'이미 깨끗해요',awake:'안 졸려요'};
+const WARN_LINE={full:['배불러… 그래도 한 입만','배 터지겠어…'],tired:['헉헉… 너무 힘들어…','다리가 후들후들해…'],stress:['머리가 지끈지끈…','머리에 안 들어와…'],clean:['벌써 반짝반짝한데…','또 씻어? 이미 뽀득뽀득해'],awake:['하나도 안 졸린데…','눈이 말똥말똥해…']};
+function warnOf(a){
+  if(a==='feed'&&s.hunger<10)return'full';
+  if((a==='exercise'||a==='play')&&s.fatigue>=80)return'tired';
+  if(a==='study'&&s.stress>=75)return'stress';
+  if(a==='wash'&&s.clean>=90)return'clean';
+  if(a==='sleep'&&!isNight()&&s.fatigue<20)return'awake';
+  return'';
+}
+function warnLine(w){const V=VOICE[voiceId()];const sp=V&&V.sp&&V.sp[w];return vp(sp&&sp.length?sp:WARN_LINE[w])}
 function reactLine(a){
   const V=VOICE[voiceId()];
   if(V){
@@ -1732,6 +1746,7 @@ const SFX=(()=>{
     knock:()=>seq([[196,.05,'square'],[0,.03],[220,.05,'square']],.09),
     rustle:()=>{for(let i=0;i<3;i++)setTimeout(()=>slide(1800+i*300,900,.05,'sawtooth',.025),i*60)},
     paper:()=>slide(900,1500,.07,'triangle',.06),
+    uh:()=>seq([[330,.09,'triangle'],[0,.03],[220,.18,'triangle']],.1),
     get:()=>seq([[N.C6,.07],[N.E6,.07],[N.G6,.16]],.06)
   };
   // 브라우저는 화면을 한 번 누른 뒤에야 소리를 내 줘요
@@ -2007,7 +2022,8 @@ function act(a){
   if(tutFirst.has(a)){tutFirst.delete(a);const b=statSnap();queueMicrotask(()=>showDelta(b,a))}
   if(a==='pet')unlUsed('pet');
   if(hopping){stopHops();$('lMove').style.transform=`translate(${hopX}px,0px)`;$('lShadow').style.transform=`translate(${hopX}px,0px)`}
-  SFX.play(a);
+  const warn=warnOf(a);
+  SFX.play(warn?'uh':a);
   apply(ACT[a].fx);
   // 공부형의 약점: 운동으로 오르는 건강이 20% 적어요
   if(a==='exercise'&&personality()==='study')apply({health:-Math.round(ACT.exercise.fx.health*.2)});
@@ -2019,7 +2035,8 @@ function act(a){
   logLife(a);
   kdCare(a);
   if(s.stage!=='adult'&&!kdIn()){s.sc.care[a]++;if(a==='pet'||a==='play')s.sc.bond++;if(a==='exercise'||a==='study')s.sc.train++}
-  const drop=rollDrop(a),line=(pr||reactLine(a))+(drop?` (${drop} 획득!)`:'');
+  const drop=rollDrop(a),line=(warn?warnLine(warn):pr||reactLine(a))+(drop?` (${drop} 획득!)`:'');
+  if(warn){perFx={k:'dis',until:Date.now()+2600};const f=$('dfx');f.innerHTML=`<span class="bad">${WARN_BTN[warn]}!</span>`;f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
   // 아기가 공부로 새 말을 배우면 알려 줘요
   if(a==='study'&&voiceId()==='baby'){const n=s.sc.care.study;if(n===2||n===4)setTimeout(()=>say(vp([VOICE.baby.learn[n===2?0:1]]),3500),2900)}
   if(a==='sleep'&&isNight()){if(s.kd)endDream();logLife('bed');s.sleepDay=dayKey(Date.now());s.sleepUntil=nextMorning();s.nightSleep=true;s.bedAsk=0;say(`잘 자, ${s.name}… 아침 8시에 일어나요`+(drop?` (${drop} 획득!)`:'')+kidDreamHint(),4500);anim='';wx=0}
@@ -2584,7 +2601,8 @@ function render(){
   $('petHint').hidden=!(found()&&s.unl&&s.unl.pet===2&&!off&&!document.querySelector('.dim.on'));
   document.querySelectorAll('#btns [data-a],#bItem,#bDex').forEach(b=>{const k=b.dataset.a||(b.id==='bItem'?'item':'album'),lk=found()&&!unl(k),e=b.querySelector('.e');
     b.classList.toggle('lock',lk);b.classList.toggle('glow',found()&&!!s.unl&&s.unl[k]===2&&!off);
-    if(e){if(e.dataset.o==null)e.dataset.o=e.textContent;e.textContent=lk?UNL_HINT[k]:e.dataset.o}});
+    const wn=!lk&&found()&&b.dataset.a?warnOf(k):'';b.classList.toggle('warn',!!wn);
+    if(e){if(e.dataset.o==null)e.dataset.o=e.textContent;e.textContent=lk?UNL_HINT[k]:wn?WARN_BTN[wn]:e.dataset.o}});
   const eb=$('evb');if(found()&&s.away){eb.hidden=false;eb.textContent=`? ${s.name} 찾으러 가기`}else if(found()&&s.kd&&s.kd.st==='offer'&&!asleep()){eb.hidden=false;eb.textContent='💭 어젯밤 꿈'}else if(found()&&s.lifePend&&!s.lifePend.ok&&!kdIn()){eb.hidden=false;eb.textContent='✦ 변화의 조짐'}else if(found()&&s.event){eb.hidden=false;eb.textContent='! '+evOf(s.event.id).t}else if(found()&&!asleep()&&unreadMail()){eb.hidden=false;eb.textContent='💌 편지가 왔어요'}else eb.hidden=true;
 }
 
