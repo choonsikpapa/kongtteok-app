@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612171628">
+<meta name="kt-version" content="202612171636">
 <title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -2214,7 +2214,9 @@ function startWalk(target,mode,then){
   const D=Math.abs(target-hopX),k=Math.max(1,Math.ceil(D/P.len));
   const intro=!leap&&v&&v.intro>0&&v.intro<n?v.intro:0;
   const Lc=n-intro,pw=v&&Array.isArray(v.prof)&&v.prof.length===Lc?v.prof:null,cum=[0];for(let i=0;i<Lc;i++)cum.push(cum[i]+(pw?pw[i]:1));
-  WK={from:hopX,to:target,fps,n,idx0:frameIdx(fps),leap,k,cl:D/k,art,img:v,then,P,mode,intro,cum,stride:v&&v.fit?D:(v&&v.stride)||WALK_STRIDE};walkMode=true;hopping=true;
+  // 걷기 그림은 항상 한 바퀴가 끝나는 순간에 도착하도록 보폭을 살짝 맞춰요 (중간에 끊기지 않게)
+  const S0=v&&v.fit?D:(v&&v.stride)||WALK_STRIDE,cyc=v&&v.fit?1:Math.max(1,Math.round(D/S0));
+  WK={from:hopX,to:target,fps,n,idx0:frameIdx(fps),leap,k,cl:D/k,art,img:v,then,P,mode,intro,cum,stride:D/cyc,cyc};walkMode=true;hopping=true;
   if(hopRAF)cancelAnimationFrame(hopRAF);hopRAF=requestAnimationFrame(walkLoop);render();
 }
 function walkLoop(){
@@ -2224,7 +2226,7 @@ function walkLoop(){
     dist=Math.min(Math.abs(d),(Math.floor(steps/Lc)+C[steps%Lc]/C[Lc])*WK.stride);
   const x=WK.from+Math.sign(d)*dist;hopX=x;panRoom();
   $('lMove').style.transform=`translate(${x}px,0px)`;$('lShadow').style.transform=`translate(${x}px,0px)`;$('lChar').style.transform='';
-  if(dist>=Math.abs(d)&&!(WK.img&&WK.img.fit&&steps<Lc)){const nx=WK.then;WK=null;walkMode=false;hopping=false;if(nx!=null&&nx!==hopX){startWalk(nx,'leap');return}render();return}
+  if(dist>=Math.abs(d)&&steps>=WK.cyc*Lc){const nx=WK.then;WK=null;walkMode=false;hopping=false;if(nx!=null&&nx!==hopX){startWalk(nx,'leap');return}render();return}
   // 프레임이 넘어가는 순간 그림도 같이 바꿔서 발과 이동이 딱 맞게
   if(raw!==WK.last){WK.last=raw;render()}
   hopRAF=requestAnimationFrame(walkLoop);
@@ -2914,6 +2916,7 @@ async function loadImgs(){
     if(na)await saveImgs();localStorage.setItem('kt-auto','1')}}catch(e){}
   if(na)setTimeout(()=>say(`한 장짜리 이미지 ${na}개에 자동 움직임을 넣었어요`,3500),4200);
   try{if(IDB.db){defs=(await IDB.get('defs'))||{};for(const k in defs){const v=norm(defs[k]);if(v){v.sha=defs[k].sha;defs[k]=v}else delete defs[k]}}}catch(e){defs={}}
+  try{if(!localStorage.getItem('kt-walkfix1')){let ch=false;for(const k in DEF_WALK){const v=imgs[k];if(v&&!v.def&&v.n===DEF_WALK[k].prof.length&&!v.fit){Object.assign(v,DEF_WALK[k]);delete v.stride;ch=true}}localStorage.setItem('kt-walkfix1','1');if(ch)saveImgs()}}catch(e){}
   try{if(!localStorage.getItem('kt-flipfix1')){let ch=false;for(const k in DEF_FLIP)if(imgs[k]&&!imgs[k].def&&!imgs[k].flip){imgs[k].flip=true;ch=true}localStorage.setItem('kt-flipfix1','1');if(ch)saveImgs()}}catch(e){}
   mergeDefs();setTimeout(syncDefs,1500);
   setTimeout(()=>{for(const k in imgs)if(!/^(bg|c_)/.test(k))imgBox(imgs[k])},300);// 발끝 위치를 미리 재 둬요
