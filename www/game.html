@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612172315">
+<meta name="kt-version" content="202612172328">
 <title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -49,7 +49,8 @@ body{margin:0;background:var(--bg);background-image:linear-gradient(45deg,rgba(0
 .st.chg>span:nth-child(2){color:var(--frame)}@keyframes dlpop{0%{transform:translateY(-50%) scale(1.5)}100%{transform:translateY(-50%) scale(1)}}
 .dfx{position:absolute;left:0;right:0;top:30%;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;pointer-events:none;opacity:0}
 .dfx span{font-size:14px;padding:2px 7px;box-shadow:0 0 0 2px #2b2320}.dfx .good{background:#8cc66a;color:#1f3a12}.dfx .bad{background:#d9534a;color:#fff}
-.dfx.on{animation:dfxup 1.8s steps(9) forwards}@keyframes dfxup{0%{opacity:1;transform:translateY(8px)}15%{opacity:1;transform:translateY(0)}75%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+.dfx b{flex-basis:100%;text-align:center;font-weight:400}.dfx b{flex:0 0 auto;font-size:14px;padding:3px 9px;background:#fffaf0;color:#2b2320;box-shadow:0 0 0 2px #2b2320;margin:0 auto}
+.dfx.on{animation:dfxup 4s steps(16) forwards}@keyframes dfxup{0%{opacity:1;transform:translateY(8px)}8%{opacity:1;transform:translateY(0)}85%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
 #tagL{left:10px}#tagR{right:10px}
 .tag.bump{animation:tbump .4s steps(4)}#tagL.bump{transform-origin:0 0}@keyframes tbump{0%{transform:scale(1.3);background:#f2c14b}100%{transform:scale(1)}}
 .msg{position:absolute;left:8%;right:8%;bottom:12px;text-align:center;font-size:15px;z-index:2;padding:5px 8px;background:#fffaf0;color:#2b2320;box-shadow:0 -3px 0 0 #2b2320,0 3px 0 0 #2b2320,-3px 0 0 0 #2b2320,3px 0 0 0 #2b2320,4px 6px 0 0 rgba(0,0,0,.3)}
@@ -1985,22 +1986,25 @@ function huntTap(e){
 
 // ── 행동 ──
 function apply(fx){for(const k in fx)s[k]=clamp(s[k]+fx[k])}
-// ── 행동 결과 보여 주기: 돌봄 상태 막대 옆에 ▲▼ 숫자가 뜨고, 방 화면에도 한 줄로 떠올라요 ──
+// ── 튜토리얼: 기능을 처음 써 볼 때만 결과를 보여 줘요 (방 화면에 ▲▼ + 한 줄 설명, 돌봄 상태 막대에 ▲▼) ──
+const TUT_EXPLAIN={feed:'먹이면 배고픔이 줄고 행복이 올라요',play:'놀아 주면 행복과 애정이 올라요',pet:'쓰다듬으면 애정이 오르고 스트레스가 풀려요',wash:'씻기면 청결이 올라요',sleep:'재우면 피로가 풀려요',exercise:'운동하면 튼튼해지지만 피로가 쌓여요',study:'공부하면 똑똑해지지만 피로가 쌓여요'};
+const tutFirst=new Set();   // 아직 한 번도 안 써 본 기능을 지금 처음 누른 경우
 const DSTAT=['hunger','happy','stress','fatigue','clean'],DBAD=new Set(['hunger','stress','fatigue']);
 let dlt={},dltAt=0;
 const statSnap=()=>Object.fromEntries(DSTAT.map(k=>[k,s[k]]));
-function showDelta(b){
+function showDelta(b,a){
   const vis=k=>k==='hunger'||k==='happy'||k==='stress'&&(!s.unl||s.stage&&s.stage!=='baby')||k==='fatigue'&&unl('sleep')||k==='clean'&&unl('wash');
   const d={};DSTAT.forEach(k=>{const v=Math.round(s[k])-Math.round(b[k]);if(v&&vis(k))d[k]=v});
-  if(!Object.keys(d).length)return;
+  if(!Object.keys(d).length&&!TUT_EXPLAIN[a])return;
   dlt=d;dltAt=Date.now();
-  const f=$('dfx');f.innerHTML=Object.entries(d).map(([k,v])=>`<span class="${(v<0)===DBAD.has(k)?'good':'bad'}">${STAT[k]} ${v>0?'▲':'▼'}${Math.abs(v)}</span>`).join('');
+  const f=$('dfx');f.innerHTML=Object.entries(d).map(([k,v])=>`<span class="${(v<0)===DBAD.has(k)?'good':'bad'}">${STAT[k]} ${v>0?'▲':'▼'}${Math.abs(v)}</span>`).join('')+(TUT_EXPLAIN[a]?`<b>${TUT_EXPLAIN[a]}</b>`:'');
   f.classList.remove('on');void f.offsetWidth;f.classList.add('on');
-  render();setTimeout(render,2600);
+  render();setTimeout(render,4200);
 }
 function act(a){
   if(!found()||asleep()||busy()||s.away)return;
-  {const b=statSnap();queueMicrotask(()=>showDelta(b))}
+  if(a==='pet'&&s.unl&&s.unl.pet&&s.unl.pet<3)tutFirst.add('pet');
+  if(tutFirst.has(a)){tutFirst.delete(a);const b=statSnap();queueMicrotask(()=>showDelta(b,a))}
   if(a==='pet')unlUsed('pet');
   if(hopping){stopHops();$('lMove').style.transform=`translate(${hopX}px,0px)`;$('lShadow').style.transform=`translate(${hopX}px,0px)`}
   SFX.play(a);
@@ -2028,7 +2032,6 @@ function setAnim(a,ms){if(a==='evo')SFX.play('evo');anim=a;animEnd=Date.now()+ms
 // 행동 하나가 끝날 때까지는 다음 행동을 받지 않아요 (부름·콕 누르기 연출은 제외)
 const busy=()=>!!anim&&anim!=='call'&&anim!=='tap'&&Date.now()<animEnd;
 function eatItem(id){
-  {const b=statSnap();queueMicrotask(()=>showDelta(b))}
   const it=ITEMS.find(i=>i.id===id);
   if(!found()||asleep()||busy()||s.away||!(s.items[id]||infItems()))return;
   SFX.play('eat');if(!infItems())s.items[id]--;s.x.items++;apply(it.fx);
@@ -2563,7 +2566,7 @@ function render(){
   if(!hopping){if(!found()||asleep()){hopX=0;wx=0}$('lMove').style.transform=`translate(${hopX}px,0px)`;$('lShadow').style.transform=`translate(${hopX}px,0px)`}
   const BAD=new Set(['hunger','stress','fatigue']);
   const row=(k,ic,core)=>{const v=Math.round(s[k]);const bad=BAD.has(k);const cls=core?'core':bad?(v>70?'low':v>45?'mid':''):(v<30?'low':v<60?'mid':'');
-    const dv=Date.now()-dltAt<2500?dlt[k]:0,dd=dv?`<i class="dl ${(dv<0)===bad?'good':'bad'}">${dv>0?'▲':'▼'}${Math.abs(dv)}</i>`:'';
+    const dv=Date.now()-dltAt<4000?dlt[k]:0,dd=dv?`<i class="dl ${(dv<0)===bad?'good':'bad'}">${dv>0?'▲':'▼'}${Math.abs(dv)}</i>`:'';
     return`<div class="st${dv?' chg':''}">${icon(ic)}<span>${STAT[k]}</span><div class="track"><div class="fill ${cls}" style="width:${v}%"></div>${dd}</div><span class="n">${v}</span></div>`};
   setL('stats',`<h3>돌봄 상태 <small class="nhint">· 눌러서 숫자 보기</small></h3>${row('hunger','fish')}${row('happy','smile')}${!s.unl||s.stage&&s.stage!=='baby'?row('stress','anger'):''}${unl('sleep')?row('fatigue','zz'):''}${unl('wash')?row('clean','drop'):''}${DEV?`<h3>핵심 능력치 (개발자 모드)</h3>${row('health','plus',1)}${row('affection','heart',1)}${row('intel','book',1)}`:''}`);
   drawDev(now);
@@ -2694,7 +2697,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 $('stats').addEventListener('click',()=>{const st=$('stats');st.classList.toggle('nonum');clearTimeout(st._t);if(!st.classList.contains('nonum'))st._t=setTimeout(()=>st.classList.add('nonum'),5000)});
 $('btns').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(found()&&!unl(a)){say(`아직 아기라서 못 해요 · ${UNL_HINT[a]} 할 수 있어요`,2600);return}
-  if(found()&&!asleep()&&!busy()&&!s.away)unlUsed(a);
+  if(found()&&!asleep()&&!busy()&&!s.away){if(s.unl&&s.unl[a]&&s.unl[a]<3)tutFirst.add(a);unlUsed(a)}
   if(a==='play'){if(found()&&!asleep()&&!busy()&&!s.away)openD('dPlay');return}
   act(a)});
 // ── 놀이 미니게임 (낚아채기) · 문질러 씻기 ──
