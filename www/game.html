@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612171639">
+<meta name="kt-version" content="202612171716">
 <title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -2459,6 +2459,7 @@ function render(){
       shd=`<rect x="${Math.round(100-lay.bw*.4)}" y="152" width="${Math.round(lay.bw*.8)}" height="4" fill="rgba(0,0,0,.18)"/>`;
       ch=spriteSVG(im,+lay.x.toFixed(2),+lay.y.toFixed(2),+lay.W.toFixed(2),+lay.H.toFixed(2),flt,lay.bb);
       // 이동한 방향을 바라봐요 (멈춘 뒤에도 그 방향 유지). 잘 때는 넣은 그림 방향 그대로
+      // 잘 때는 바라보던 방향과 상관없이 넣은 그림 그대로 (뒤집기 설정도 무시)
       const face=m==='sleep'?1:pk.left?(im.flip?-1:1):dir*(im.flip?-1:1);
       if(face<0)ch=`<g transform="translate(200 0) scale(-1 1)">${ch}</g>`;
     }else{const W=Math.round(60*k/.62);charBox={half:W*.85,top:headY-14-LIFT};shd=`<rect x="${100-W/2}" y="150" width="${W}" height="4" fill="rgba(0,0,0,.18)"/>`;ch=layer(charInner(m));if(dir<0)ch=`<g transform="translate(200 0) scale(-1 1)">${ch}</g>`}
@@ -2466,11 +2467,12 @@ function render(){
     const cls=run||curSprite?'':anim==='play'||anim==='exercise'||anim==='evo'?'jump':anim==='pet'||anim==='call'?'wig':anim==='tap'?'':'bob';
     setL('lChar',`<g class="${cls}" style="transform-box:fill-box;transform-origin:50% 100%">${ch}</g>`);
     // 잘 때는 러그 위에 옆으로 누워 자요 (직접 그린 잠 그림은 그대로)
-    const lie=m==='sleep'&&!(pk&&pk.key==='m_sleep'&&!pk.v.auto),up=m==='sleep'?-16:0,key=lie+'|'+up;
+    // 잠 그림을 넣었으면 한 장짜리여도 눕히거나 돌리지 않고 넣은 그대로 써요
+    const lie=m==='sleep'&&!(pk&&pk.key==='m_sleep'),up=m==='sleep'?-16:0,key=lie+'|'+up;
     if(lieKey!==key){lieKey=key;const c=$('lChar');c.style.transformOrigin=lie?'50% 50%':'50% 100%';c.style.transform=lie?'rotate(-90deg) scale(.92)':'';
       $('lMove').style.transform=`translate(${hopX}px,${up}px)`;$('lShadow').style.transform=up?`translate(${hopX}px,${up}px)`:''}
     let fx='';const o=fr?1:0,bh=Math.round(52*k),L=100-bh,R=100+bh;
-    if(m==='sleep'&&!(pk&&pk.key==='m_sleep'&&!pk.v.auto))fx+=pxZ(R-20,headY-26-o*4,3,'#5a6ab0')+pxZ(R-4,headY-42-o*4,2,'#5a6ab0');
+    if(m==='sleep'&&!(pk&&pk.key==='m_sleep'))fx+=pxZ(R-20,headY-26-o*4,3,'#5a6ab0')+pxZ(R-4,headY-42-o*4,2,'#5a6ab0');
     // 행동 소품은 벡터로 그린 뒤 콩떡이와 같은 1칸 도트로 바꿔요(layer)
     let fv='';
     const bite=()=>Math.min(3,Math.floor((Date.now()-(animEnd-2100))/520));
