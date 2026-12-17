@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612172307">
+<meta name="kt-version" content="202612172310">
 <title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -43,6 +43,7 @@ body{margin:0;background:var(--bg);background-image:linear-gradient(45deg,rgba(0
 #scene{touch-action:none}
 .lcd>svg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .tag{position:absolute;top:8px;z-index:2;font-size:13px;padding:2px 8px;background:#fffaf0;color:#2b2320;box-shadow:0 -2px 0 0 #2b2320,0 2px 0 0 #2b2320,-2px 0 0 0 #2b2320,2px 0 0 0 #2b2320;white-space:nowrap}
+#petHint{position:absolute;left:50%;top:38%;z-index:2;transform:translateX(-50%);font-size:14px;padding:3px 9px;background:#e5534b;color:#fff;white-space:nowrap;pointer-events:none;box-shadow:0 0 0 3px #2b2320;animation:phint .6s steps(2) infinite}#petHint[hidden]{display:none}@keyframes phint{50%{margin-top:-4px}}
 #tagL{left:10px}#tagR{right:10px}
 .tag.bump{animation:tbump .4s steps(4)}#tagL.bump{transform-origin:0 0}@keyframes tbump{0%{transform:scale(1.3);background:#f2c14b}100%{transform:scale(1)}}
 .msg{position:absolute;left:8%;right:8%;bottom:12px;text-align:center;font-size:15px;z-index:2;padding:5px 8px;background:#fffaf0;color:#2b2320;box-shadow:0 -3px 0 0 #2b2320,0 3px 0 0 #2b2320,-3px 0 0 0 #2b2320,3px 0 0 0 #2b2320,4px 6px 0 0 rgba(0,0,0,.3)}
@@ -193,7 +194,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
       <svg id="scene" viewBox="0 0 200 180" shape-rendering="crispEdges" aria-label="춘식이의 방"><g id="lRoom"></g><g id="lLift" transform="translate(0,-6)"><g id="lShadow"></g><g id="lMove"><g id="lChar" style="transform-box:fill-box;transform-origin:50% 100%"></g><g id="lFx"></g></g></g></svg>
       <div class="tag" id="tagL"></div><div class="tag" id="tagR"></div>
       <button class="evb" id="evb" hidden></button>
-      <div class="msg" id="msg"></div>
+      <div class="msg" id="msg"></div><div id="petHint" hidden>▼ 눌러서 쓰다듬기</div>
       <div class="flash" id="flash"></div>
     </div>
     <div class="info">
@@ -1734,9 +1735,9 @@ function flash(){const fl=$('flash');fl.classList.remove('on');void fl.offsetWid
 // ── 기능 해금 · 춘식이가 알려 주는 튜토리얼 ──
 // 상자에서 나오면 먹이기·놀이 → 10분쯤(또는 꼬질꼬질·졸릴 때) 씻기·잠 → 어린이가 되면 운동·공부·아이템·앨범
 // s.unl[k]: 1 열림 · 2 춘식이가 알려 줌(버튼 반짝) · 3 한 번 써 봄. s.unl이 null이면 예전 저장이라 모두 열림
-const UNL_ORDER=['feed','play','wash','sleep','exercise','study','item','album'];
+const UNL_ORDER=['feed','play','pet','wash','sleep','exercise','study','item','album'];
 const UNL_HINT0={feed:'곧 할 수 있어요',play:'곧 할 수 있어요',wash:'조금 더 크면',sleep:'조금 더 크면',exercise:'어린이가 되면',study:'어린이가 되면',item:'어린이가 되면',album:'어린이가 되면'};
-const UNL_SAY={feed:'배고파… 밥 줄래? (먹이기)',play:'헤헤, 배부르다! 이제 놀아 줘! (놀이)',wash:'으… 꼬질꼬질해. 이제 씻을 수 있어! (씻기)',sleep:'하암… 졸리면 재워 줘 (잠)',exercise:'몸이 근질근질해! 운동하고 싶어 (운동)',study:'이건 무슨 글자야? 공부해 볼래! (공부)',item:'가방에 뭔가 들어 있어! (아이템)',album:'우리 사진이 생겼어! (앨범)'};
+const UNL_SAY={feed:'배고파… 밥 줄래? (먹이기)',play:'헤헤, 배부르다! 이제 놀아 줘! (놀이)',pet:'나 좀 쓰다듬어 줄래? (화면 속 나를 눌러요)',wash:'으… 꼬질꼬질해. 이제 씻을 수 있어! (씻기)',sleep:'하암… 졸리면 재워 줘 (잠)',exercise:'몸이 근질근질해! 운동하고 싶어 (운동)',study:'이건 무슨 글자야? 공부해 볼래! (공부)',item:'가방에 뭔가 들어 있어! (아이템)',album:'우리 사진이 생겼어! (앨범)'};
 const UNL_HINT=UNL_HINT0;
 const unl=k=>!s.unl||!!s.unl[k];
 function unlock(keys){if(!s.unl)return;let n=0;keys.forEach(k=>{if(!s.unl[k]){s.unl[k]=1;n++}});if(n){SFX.play('get');save()}}
@@ -1745,6 +1746,7 @@ function unlTick(now){
   if(!s.unl||!found())return;
   const age=now-s.foundAt;
   if(!s.unl.feed)unlock(['feed','play']);
+  if(!s.unl.pet)unlock(['pet']);   // 쓰다듬기는 버튼이 없어서 화면 속 춘식이 위에 안내가 떠요
   if(!s.unl.wash&&(age>=10*MIN||s.clean<60))unlock(['wash']);
   if(!s.unl.sleep&&(age>=10*MIN||s.fatigue>=40||isNight(now)))unlock(['sleep']);
   if(s.stage&&s.stage!=='baby')unlock(['wash','sleep','exercise','study','item','album']);
@@ -1979,6 +1981,7 @@ function huntTap(e){
 function apply(fx){for(const k in fx)s[k]=clamp(s[k]+fx[k])}
 function act(a){
   if(!found()||asleep()||busy()||s.away)return;
+  if(a==='pet')unlUsed('pet');
   if(hopping){stopHops();$('lMove').style.transform=`translate(${hopX}px,0px)`;$('lShadow').style.transform=`translate(${hopX}px,0px)`}
   SFX.play(a);
   apply(ACT[a].fx);
@@ -2553,6 +2556,7 @@ function render(){
   $('btns').classList.toggle('busy',busy());
   document.querySelectorAll('[data-a]').forEach(b=>b.disabled=off);
   $('bItem').disabled=off;
+  $('petHint').hidden=!(found()&&s.unl&&s.unl.pet===2&&!off&&!document.querySelector('.dim.on'));
   document.querySelectorAll('#btns [data-a],#bItem,#bDex').forEach(b=>{const k=b.dataset.a||(b.id==='bItem'?'item':'album'),lk=found()&&!unl(k),e=b.querySelector('.e');
     b.classList.toggle('lock',lk);b.classList.toggle('glow',found()&&!!s.unl&&s.unl[k]===2&&!off);
     if(e){if(e.dataset.o==null)e.dataset.o=e.textContent;e.textContent=lk?UNL_HINT[k]:e.dataset.o}});
