@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612172138">
+<meta name="kt-version" content="202612172307">
 <title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -71,9 +71,11 @@ body{margin:0;background:var(--bg);background-image:linear-gradient(45deg,rgba(0
 .btns button:disabled{opacity:.45;cursor:default;transform:none}
 .btns.busy button[data-a],.btns.busy #bItem{cursor:wait}
 .btns button.lock,.btns button.alt.lock{background:#ece2cc;box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),inset 0 -6px 0 0 #d9cbb0}
-.btns button.lock .t{color:#9c8c78}.btns button.lock .t svg{filter:brightness(0) opacity(.3)}.btns button.lock .t::after{content:"?";margin-left:2px;color:#b07a42}.btns button.lock .e{color:#9c8c78}
+.btns button.lock .t{color:#9c8c78}.btns button.lock .t svg{filter:brightness(0) opacity(.3)}.btns button.lock .t::after{content:"";width:14px;height:14px;margin-left:2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges' fill='%239c8c78'%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='3' y='0' width='1' height='1'/%3E%3Crect x='4' y='0' width='1' height='1'/%3E%3Crect x='1' y='1' width='1' height='1'/%3E%3Crect x='5' y='1' width='1' height='1'/%3E%3Crect x='1' y='2' width='1' height='1'/%3E%3Crect x='5' y='2' width='1' height='1'/%3E%3Crect x='0' y='3' width='1' height='1'/%3E%3Crect x='1' y='3' width='1' height='1'/%3E%3Crect x='2' y='3' width='1' height='1'/%3E%3Crect x='3' y='3' width='1' height='1'/%3E%3Crect x='4' y='3' width='1' height='1'/%3E%3Crect x='5' y='3' width='1' height='1'/%3E%3Crect x='6' y='3' width='1' height='1'/%3E%3Crect x='0' y='4' width='1' height='1'/%3E%3Crect x='1' y='4' width='1' height='1'/%3E%3Crect x='2' y='4' width='1' height='1'/%3E%3Crect x='4' y='4' width='1' height='1'/%3E%3Crect x='5' y='4' width='1' height='1'/%3E%3Crect x='6' y='4' width='1' height='1'/%3E%3Crect x='0' y='5' width='1' height='1'/%3E%3Crect x='1' y='5' width='1' height='1'/%3E%3Crect x='2' y='5' width='1' height='1'/%3E%3Crect x='4' y='5' width='1' height='1'/%3E%3Crect x='5' y='5' width='1' height='1'/%3E%3Crect x='6' y='5' width='1' height='1'/%3E%3Crect x='0' y='6' width='1' height='1'/%3E%3Crect x='1' y='6' width='1' height='1'/%3E%3Crect x='2' y='6' width='1' height='1'/%3E%3Crect x='3' y='6' width='1' height='1'/%3E%3Crect x='4' y='6' width='1' height='1'/%3E%3Crect x='5' y='6' width='1' height='1'/%3E%3Crect x='6' y='6' width='1' height='1'/%3E%3C/svg%3E") center/contain no-repeat;image-rendering:pixelated}.btns button.lock .e{color:#9c8c78}
 .btns button.glow{animation:bglow 1s steps(2) infinite;position:relative;z-index:1}
-@keyframes bglow{50%{box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),0 0 0 7px #f7d35a,inset 0 -6px 0 0 var(--panel2),inset 0 3px 0 0 #fff}}
+@keyframes bglow{50%{transform:translateY(-4px);box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),0 0 0 6px #e5534b,0 0 0 9px var(--line),inset 0 -6px 0 0 var(--panel2),inset 0 3px 0 0 #fff}}
+.btns button.glow::before{content:"!";position:absolute;top:-12px;right:-10px;width:24px;height:24px;line-height:24px;text-align:center;font-size:16px;background:#e5534b;color:#fff;box-shadow:0 0 0 3px var(--line);animation:bbadge .5s steps(2) infinite}
+@keyframes bbadge{50%{transform:translateY(-3px)}}
 .stats{cursor:pointer}.stats.nonum .n{visibility:hidden}.stats:not(.nonum) .nhint{visibility:hidden}.nhint{font-size:12px;color:#f2d0b0}
 .btns button.alt{background:var(--pink2);box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),inset 0 -6px 0 0 var(--pink),inset 0 3px 0 0 #fff,3px 6px 0 0 rgba(43,35,32,.25)}
 button:focus-visible,input:focus-visible,textarea:focus-visible,.slot label:focus-within{outline:3px solid var(--y);outline-offset:4px}
