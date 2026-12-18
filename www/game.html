@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612180835">
+<meta name="kt-version" content="202612181229">
 <title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -45,7 +45,7 @@ body{margin:0;background:var(--bg);background-image:linear-gradient(45deg,rgba(0
 .tag{position:absolute;top:8px;z-index:2;font-size:13px;padding:2px 8px;background:#fffaf0;color:#2b2320;box-shadow:0 -2px 0 0 #2b2320,0 2px 0 0 #2b2320,-2px 0 0 0 #2b2320,2px 0 0 0 #2b2320;white-space:nowrap}
 #petHint{position:absolute;left:50%;top:38%;z-index:2;transform:translateX(-50%);font-size:14px;padding:3px 9px;background:#e5534b;color:#fff;white-space:nowrap;pointer-events:none;box-shadow:0 0 0 3px #2b2320;animation:phint .6s steps(2) infinite}#petHint[hidden]{display:none}@keyframes phint{50%{margin-top:-4px}}
 .track{position:relative}.st.hl .track{animation:tkhl 1s steps(2) infinite}@keyframes tkhl{50%{box-shadow:0 -3px 0 0 #e5534b,0 3px 0 0 #e5534b,-3px 0 0 0 #e5534b,3px 0 0 0 #e5534b,0 0 0 6px #e5534b}}.st.hl>span:nth-child(2){color:#ffd0c8}.dl{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;line-height:1;padding:2px 5px;box-shadow:0 0 0 2px #2b2320;animation:dlpop .5s steps(3)}
-.dl.good{background:#8cc66a;color:#1f3a12}.dl.bad{background:#d9534a;color:#fff}
+.dl.good{background:#8cc66a;color:#1f3a12}#affBox{position:relative}#affD{top:-6px;right:-6px;transform:none;animation:none}#affBox.hl{animation:tkhl 1s steps(2) infinite}#affBox.hl small{color:#ffd0c8}.dl.bad{background:#d9534a;color:#fff}
 .st.chg>span:nth-child(2){color:var(--frame)}@keyframes dlpop{0%{transform:translateY(-50%) scale(1.5)}100%{transform:translateY(-50%) scale(1)}}
 .dfx{position:absolute;left:0;right:0;top:30%;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;pointer-events:none;opacity:0}
 .dfx span{font-size:14px;padding:2px 7px;box-shadow:0 0 0 2px #2b2320}.dfx .good{background:#8cc66a;color:#1f3a12}.dfx .bad{background:#d9534a;color:#fff}
@@ -208,7 +208,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
     </div>
     <div class="info">
       <div><small>컨디션</small><span id="iCond"></span></div>
-      <div><small>애정</small><span id="iAff"></span></div>
+      <div id="affBox"><small>애정</small><span id="iAff"></span><i class="dl" id="affD" hidden></i></div>
       <div id="perBox" role="button" tabindex="0" style="cursor:pointer"><small>성격 ⓘ</small><span id="iPer"></span></div>
     </div>
     <div class="stagebar" id="stagebar"></div>
@@ -988,7 +988,7 @@ function sanitize(r){
   if(r.event&&EV[r.event.id]&&typeof r.event.at==='number')o.event={id:r.event.id,at:r.event.at};
   if(r.life&&typeof r.life==='object')Object.keys(r.life).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort().slice(-9).forEach(k=>{const d=LIFE0(),x=r.life[k]||{};for(const f in d)if(Number.isInteger(x[f])&&x[f]>=0)d[f]=x[f];if(typeof x.smax==='number'&&x.smax>=0&&x.smax<=100)d.smax=x.smax;o.life[k]=d});
   ['formSince','lifeAt'].forEach(k=>{if(typeof r[k]==='number'&&isFinite(r[k])&&r[k]>=0)o[k]=r[k]});
-  o.unl=r.unl&&typeof r.unl==='object'?Object.fromEntries(Object.entries(r.unl).filter(([k,v])=>(UNL_ORDER.includes(k)||k==='warn'||k==='bed')&&[1,2,3].includes(v))):null;   // 예전 저장(해금 기록 없음)은 모두 열린 채로
+  o.unl=r.unl&&typeof r.unl==='object'?Object.fromEntries(Object.entries(r.unl).filter(([k,v])=>(UNL_ORDER.includes(k)||k==='warn'||k==='bed'||k==='affTip')&&[1,2,3].includes(v))):null;   // 예전 저장(해금 기록 없음)은 모두 열린 채로
   ['rwN','rwAch','rwStreak'].forEach(k=>{if(typeof r[k]==='number'&&isFinite(r[k])&&r[k]>=0)o[k]=Math.min(99,Math.floor(r[k]))});if(typeof r.rwDay==='string')o.rwDay=r.rwDay.slice(0,20);
   if(r.lifePend&&FORM[r.lifePend.to]&&FORM[r.lifePend.to].adult&&typeof r.lifePend.at==='number')o.lifePend={to:r.lifePend.to,at:r.lifePend.at,ok:r.lifePend.ok?1:0};
   if(r.seenHow&&typeof r.seenHow==='object')for(const k in r.seenHow)if(FORM[k]&&(r.seenHow[k]==='real'||r.seenHow[k]==='dream'))o.seenHow[k]=r.seenHow[k];
@@ -2029,13 +2029,15 @@ const TUT_EXPLAIN={feed:'배고플 때 먹이면 배고픔이 줄고 행복이 �
 const tutFirst=new Set();   // 아직 한 번도 안 써 본 기능을 지금 처음 누른 경우
 const DSTAT=['hunger','happy','stress','fatigue','clean'],DBAD=new Set(['hunger','stress','fatigue']);
 let dlt={},dltAt=0;
-const statSnap=()=>Object.fromEntries(DSTAT.map(k=>[k,s[k]]));
+const statSnap=()=>Object.fromEntries(DSTAT.concat('affection').map(k=>[k,s[k]]));
 function showDelta(b,a){
   const vis=k=>k==='hunger'||k==='happy'||k==='stress'&&(!s.unl||s.stage&&s.stage!=='baby')||k==='fatigue'&&unl('sleep')||k==='clean'&&unl('wash');
   const d={};DSTAT.forEach(k=>{const v=Math.round(s[k])-Math.round(b[k]);if(v&&vis(k))d[k]=v});
+  const av=Math.round(s.affection-b.affection);if(av)d.affection=av;   // 애정은 막대가 없어서 아래 '애정' 칸을 반짝여 위치를 알려 줘요
   if(!Object.keys(d).length&&!TUT_EXPLAIN[a])return;
   dlt=d;dltAt=Date.now();
-  const f=$('dfx');f.innerHTML=Object.entries(d).map(([k,v])=>`<span class="${(v<0)===DBAD.has(k)?'good':'bad'}">${STAT[k]} ${v>0?'▲':'▼'}${Math.abs(v)}</span>`).join('')+(TUT_EXPLAIN[a]?`<b>${TUT_EXPLAIN[a]}</b>`:'');
+  const affTip=av>0&&s.unl&&!s.unl.affTip;if(affTip)s.unl.affTip=3;
+  const f=$('dfx');f.innerHTML=Object.entries(d).map(([k,v])=>`<span class="${(v<0)===DBAD.has(k)?'good':'bad'}">${STAT[k]} ${v>0?'▲':'▼'}${Math.abs(v)}</span>`).join('')+(TUT_EXPLAIN[a]?`<b>${TUT_EXPLAIN[a]}</b>`:'')+(affTip?'<b>애정은 아래 \'애정\' 칸에 쌓여요</b>':'');
   f.classList.remove('on');void f.offsetWidth;f.classList.add('on');
   render();setTimeout(render,4200);
 }
@@ -2618,6 +2620,7 @@ function render(){
   $('iCond').textContent=found()?condition():'—';
   $('stagebar').innerHTML=stageLine(now);
   $('iAff').textContent=found()?affStage():'—';
+  {const av=Date.now()-dltAt<4000?dlt.affection||0:0,ad=$('affD');$('affBox').classList.toggle('hl',av>0);ad.hidden=!av;if(av){ad.className='dl '+(av>0?'good':'bad');ad.textContent=(av>0?'▲':'▼')+Math.abs(av)}}
   const p=personality();$('iPer').textContent=!found()?'—':p?PERS[p]:'알아가는 중';
   $('title').textContent=s.name+' 키우기';document.title=s.name+' 키우기';$('albT').textContent=s.name+' 앨범';document.querySelectorAll('.petnm').forEach(e=>e.textContent=s.name);$('scene').setAttribute('aria-label',s.name+'의 방');$('huntCv').setAttribute('aria-label','골목에서 '+s.name+' 찾기');
   $('day').textContent='DAY '+(found()?Math.floor((now-s.foundAt)/DAY)+1:0);
