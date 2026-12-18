@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612190117">
+<meta name="kt-version" content="202612190133">
 <title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -204,6 +204,12 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
 #stats .tip{position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);font-style:normal;font-size:13px;white-space:nowrap;padding:2px 8px;background:#fffaf0;color:#2b2320;box-shadow:0 0 0 2px #2b2320;z-index:5;pointer-events:none}
 #stats .st.hl .tip{background:#e5534b;color:#fff}
 .btns{gap:8px}.btns button{min-height:54px;padding:4px 2px}.btns button .e{font-size:11px}.btns button svg{width:24px;height:24px}.btns button .t{font-size:15px}
+
+/* ── 읽기 쉽게: 대비 4.5 이상, 글자 크기 ── */
+.info div{background:#94592a;font-size:13px;padding:4px 4px}.info small{font-size:12px}
+.btns button .e{font-size:12px}
+.btns button.lock .t,.btns button.lock .e{color:#6e5f4e}
+#stats .tip{bottom:auto;top:50%;transform:translate(-50%,-50%)}   /* 이름표는 게이지 칸 안에 띄워서 위 칸을 가리지 않아요 */
 </style>
 </head>
 <body>
@@ -2667,7 +2673,7 @@ function render(){
   $('petHint').hidden=!(found()&&s.unl&&s.unl.pet===2&&!off&&!document.querySelector('.dim.on'));
   document.querySelectorAll('#btns [data-a],#bItem,#bDex').forEach(b=>{const k=b.dataset.a||(b.id==='bItem'?'item':'album'),lk=found()&&!unl(k),e=b.querySelector('.e');
     const q=k==='feed'&&found()&&!!s.unl&&s.unl.feed2===2&&!off,q2=k==='album'&&found()&&!!s.unl&&s.unl.album2===2&&!off,bd=k==='sleep'&&found()&&!!s.unl&&s.unl.bed===2&&!off;b.classList.toggle('lock',lk);const bedOn=found()&&!!s.unl&&s.unl.bed===2;b.classList.toggle('glow',bd||!bedOn&&(q||q2||found()&&!!s.unl&&s.unl[k]===2&&!off));b.classList.toggle('glowq',q);
-    const wn=!lk&&found()&&b.dataset.a?warnOf(k):'';b.classList.toggle('warn',!!wn);
+    const wn='';   // 누르기 전 경고 문구는 쓰지 않아요. 눌렀을 때 춘식이 반응(식은땀·진동·빨간 표시)으로만 알려 줘요b.classList.toggle('warn',!!wn);
     if(e){if(e.dataset.o==null)e.dataset.o=e.textContent;e.textContent=lk?UNL_HINT[k]:wn?WARN_BTN[wn]:e.dataset.o}});
   const eb=$('evb');if(found()&&s.away){eb.hidden=false;eb.textContent=`? ${s.name} 찾으러 가기`}else if(found()&&s.kd&&s.kd.st==='offer'&&!asleep()){eb.hidden=false;eb.textContent='💭 어젯밤 꿈'}else if(found()&&s.lifePend&&!s.lifePend.ok&&!kdIn()){eb.hidden=false;eb.textContent='✦ 변화의 조짐'}else if(found()&&s.event){eb.hidden=false;eb.textContent='! '+evOf(s.event.id).t}else if(found()&&!asleep()&&unreadMail()){eb.hidden=false;eb.textContent='💌 편지가 왔어요'}else eb.hidden=true;
 }
