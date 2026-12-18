@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612181422">
+<meta name="kt-version" content="202612181516">
 <title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -120,6 +120,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,.slot label:focu
 .trophy.cur .nm{background:#b07a42;color:#2b1a0e}
 .trophy .art{position:relative}.trophy .how{position:absolute;top:-2px;right:-4px;font-size:11px;padding:0 4px;background:#fff6dd;color:#2b1a0e;box-shadow:0 0 0 2px #2b1a0e}.trophy .how.dream{background:#d9ccff}.trophy .how.past{background:#e6d6b8}
 .memo{margin-top:12px;background:#fff6dd;box-shadow:0 0 0 3px #2b2320;padding:10px 12px}.memo h3{margin:0 0 6px;font-size:16px}.memo ol{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto}.memo li{display:flex;gap:10px;padding:5px 0;border-top:1px dashed #c9b48e;line-height:1.4}.memo li:first-child{border-top:0}.memo time{flex:0 0 auto;color:#8a6a48;min-width:4.6em}
+.shelf.next{animation:shnext 1s steps(2) infinite}.shelf.next .trophy.no .art{filter:brightness(0) opacity(.85) drop-shadow(0 0 3px #ffe36b)}@keyframes shnext{50%{box-shadow:0 6px 0 #6b4320,0 9px 0 rgba(0,0,0,.35),0 0 0 4px #e5534b}}
 .shelflabel{color:#f2c14b;font:13px "DotGothic16",monospace;text-align:center;margin:0 0 2px}
 #dexInfo{min-height:48px}
 .evo{display:block;background:#fffaf0;padding:10px 12px;margin:3px 3px 14px;box-shadow:0 -2px 0 0 #2b2320,0 2px 0 0 #2b2320,-2px 0 0 0 #2b2320,2px 0 0 0 #2b2320}
@@ -991,7 +992,7 @@ function sanitize(r){
   if(r.event&&EV[r.event.id]&&typeof r.event.at==='number')o.event={id:r.event.id,at:r.event.at};
   if(r.life&&typeof r.life==='object')Object.keys(r.life).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort().slice(-9).forEach(k=>{const d=LIFE0(),x=r.life[k]||{};for(const f in d)if(Number.isInteger(x[f])&&x[f]>=0)d[f]=x[f];if(typeof x.smax==='number'&&x.smax>=0&&x.smax<=100)d.smax=x.smax;o.life[k]=d});
   ['formSince','lifeAt'].forEach(k=>{if(typeof r[k]==='number'&&isFinite(r[k])&&r[k]>=0)o[k]=r[k]});
-  o.unl=r.unl&&typeof r.unl==='object'?Object.fromEntries(Object.entries(r.unl).filter(([k,v])=>(UNL_ORDER.includes(k)||k==='warn'||k==='bed'||k==='affTip')&&[1,2,3].includes(v))):null;   // 예전 저장(해금 기록 없음)은 모두 열린 채로
+  o.unl=r.unl&&typeof r.unl==='object'?Object.fromEntries(Object.entries(r.unl).filter(([k,v])=>(UNL_ORDER.includes(k)||k==='warn'||k==='bed'||k==='affTip'||k==='alley')&&[1,2,3].includes(v))):null;   // 예전 저장(해금 기록 없음)은 모두 열린 채로
   ['rwN','rwAch','rwStreak'].forEach(k=>{if(typeof r[k]==='number'&&isFinite(r[k])&&r[k]>=0)o[k]=Math.min(99,Math.floor(r[k]))});if(typeof r.rwDay==='string')o.rwDay=r.rwDay.slice(0,20);
   if(r.lifePend&&FORM[r.lifePend.to]&&FORM[r.lifePend.to].adult&&typeof r.lifePend.at==='number')o.lifePend={to:r.lifePend.to,at:r.lifePend.at,ok:r.lifePend.ok?1:0};
   if(r.seenHow&&typeof r.seenHow==='object')for(const k in r.seenHow)if(FORM[k]&&(r.seenHow[k]==='real'||r.seenHow[k]==='dream'))o.seenHow[k]=r.seenHow[k];
@@ -1768,11 +1769,13 @@ function flash(){const fl=$('flash');fl.classList.remove('on');void fl.offsetWid
 // 상자에서 나오면 먹이기·놀이 → 10분쯤(또는 꼬질꼬질·졸릴 때) 씻기·잠 → 어린이가 되면 운동·공부·아이템·앨범
 // s.unl[k]: 1 열림 · 2 춘식이가 알려 줌(버튼 반짝) · 3 한 번 써 봄. s.unl이 null이면 예전 저장이라 모두 열림
 // 튜토리얼 흐름: ① 배고픈 채로 나와서 먹이기 → ② 배부른데 한 번 더 먹여 보기(경고 체험) → ③ 얼굴에 고구마가 묻어 씻기
-// → ④ 깨끗해진 걸 칭찬하며 쓰다듬기 → ⑤ 놀이 → ⑥ 하품하면 재우기 → (어린이가 되면) 운동·공부·아이템·앨범
+// → ④ 깨끗해진 걸 칭찬하며 쓰다듬기 → ⑤ 놀이 → ⑥ 하품하면 재우기 → ⑦ 운동 → ⑧ 공부 → ⑨ 앨범 → ⑩ 아이템 (모두 아기 때)
+// → 어린이가 되면 앨범을 한 번 더 안내(album2). 나온 지 30분이 지나면 아기 때 기능이 모두 열려요(안전장치)
+// 운동·공부는 아기 → 어린이 판정(운동 vs 공부)에 쓰이므로 반드시 아기 시기 안에 열려야 해요
 // 안내하는 순간에 그 행동이 실제로 필요하게 상태를 맞춰 줘서, 바로 눌러도 항상 "해 줬더니 기뻐한다"가 돼요
-const UNL_ORDER=['feed','feed2','wash','pet','play','sleep','exercise','study','item','album'];
-const UNL_HINT0={feed:'곧 할 수 있어요',play:'곧 할 수 있어요',wash:'곧 할 수 있어요',sleep:'조금 더 크면',exercise:'어린이가 되면',study:'어린이가 되면',item:'어린이가 되면',album:'어린이가 되면'};
-const UNL_SAY={feed:'꼬르륵… 배고파. 밥 줄래? (먹이기)',feed2:'배부른데 또 주면 어떨까요? 한 번 더 눌러 보세요',wash:'앗, 먹다가 얼굴에 고구마가 묻었어요! 씻겨 줄래? (씻기)',pet:'뽀득뽀득 깨끗해졌어요! 쓰다듬어서 칭찬해 줘요 (화면 속 춘식이를 눌러요)',play:'헤헤, 기분 좋아! 이제 놀아 줘! (놀이)',sleep:'하아암~ (크게 하품해요) 졸리면 재워 줘 (잠)',exercise:'몸이 근질근질해! 운동하고 싶어 (운동)',study:'이건 무슨 글자야? 공부해 볼래! (공부)',item:'가방에 뭔가 들어 있어! (아이템)',album:'우리 사진이 생겼어! (앨범)'};
+const UNL_ORDER=['feed','feed2','wash','pet','play','sleep','exercise','study','album','item','album2'];
+const UNL_HINT0={feed:'곧 할 수 있어요',play:'곧 할 수 있어요',wash:'곧 할 수 있어요',sleep:'조금 더 크면',exercise:'조금 더 크면',study:'조금 더 크면',item:'조금 더 크면',album:'조금 더 크면'};
+const UNL_SAY={feed:'꼬르륵… 배고파. 밥 줄래? (먹이기)',feed2:'배부른데 또 주면 어떨까요? 한 번 더 눌러 보세요',wash:'앗, 먹다가 얼굴에 고구마가 묻었어요! 씻겨 줄래? (씻기)',pet:'뽀득뽀득 깨끗해졌어요! 쓰다듬어서 칭찬해 줘요 (화면 속 춘식이를 눌러요)',play:'헤헤, 기분 좋아! 이제 놀아 줘! (놀이)',sleep:'하아암~ (크게 하품해요) 졸리면 재워 줘 (잠)',exercise:'몸이 근질근질해! 운동하고 싶어 (운동)',study:'이건 무슨 글자야? 공부해 볼래! (공부)',item:'가방에 맛있는 선물이 들어 있어! (아이템)',album:'나는 커서 뭐가 될까? 앨범을 열어 봐! (앨범)',album2:'어린이가 됐어요! 앨범에서 커서 될 수 있는 모습을 확인해 봐요 (앨범)'};
 const UNL_STAT={feed:'hunger',feed2:'hunger',wash:'clean',sleep:'fatigue'};   // 안내할 때 함께 반짝이는 게이지
 const UNL_HINT=UNL_HINT0;
 const unl=k=>!s.unl||!!s.unl[k];
@@ -1791,7 +1794,12 @@ function unlTick(now){
   if(U.pet===3&&!U.play)unlock(['play']);
   if(U.play===3&&!U.sleep&&now-unlUseAt>60*SEC)unlock(['sleep']);
   if(!U.sleep&&isNight(now)&&!firstNight(now))unlock(['sleep']);
-  if(s.stage&&s.stage!=='baby')unlock(['feed2','wash','pet','play','sleep','exercise','study','item','album']);
+  if(U.sleep===3&&!U.exercise)unlock(['exercise']);
+  if(U.exercise===3&&!U.study)unlock(['study']);
+  if(U.study===3&&!U.album)unlock(['album']);
+  if(U.album===3&&!U.item)unlock(['item']);
+  if(age>=30*MIN||s.stage&&s.stage!=='baby')unlock(['feed2','wash','pet','play','sleep','exercise','study','album','item']);   // 안전장치
+  if(s.stage&&s.stage!=='baby'&&U.album===3&&!U.album2)unlock(['album2']);
   if(age<12*SEC||asleep()||busy()||s.away||now<msgT||!$('homeIn').hidden||!$('mini').hidden)return;
   // 한 번에 하나씩. 운동·공부·놀이는 지쳤거나 머리 아플 땐 안내를 미뤄요
   const k=UNL_ORDER.find(k=>U[k]===1&&!(['exercise','study','play'].includes(k)&&warnOf(k)));
@@ -1800,7 +1808,7 @@ function unlTick(now){
     if(cur)U[cur]=3;U[k]=2;unlGuideAt=now;
     if(k==='wash')s.clean=Math.min(s.clean,55);        // 얼굴에 고구마가 묻었어요
     if(k==='sleep'&&!isNight(now))s.fatigue=Math.max(s.fatigue,45);   // 크게 하품
-    say(k==='sleep'&&isNight(now)?'하아암~ 밤 10시부터는 재워 줘야 해요. 오늘은 첫날이라 더 놀아도 괜찮아요 (잠)':UNL_SAY[k],6000);save();render();
+    say(k==='sleep'&&isNight(now)?'하아암~ 밤 10시부터는 재워 줘야 해요. 오늘은 첫날이라 더 놀아도 괜찮아요 (잠)':k==='item'&&U.alley?'골목에서 주운 간식이랑 선물이 가방에 있어! (아이템)':UNL_SAY[k],6000);save();render();
   }
 }
 let unlGuideAt=Date.now();
@@ -2028,13 +2036,13 @@ function huntTap(e){
 // ── 행동 ──
 function apply(fx){for(const k in fx)s[k]=clamp(s[k]+fx[k])}
 // ── 튜토리얼: 기능을 처음 써 볼 때만 결과를 보여 줘요 (방 화면에 ▲▼ + 한 줄 설명, 돌봄 상태 막대에 ▲▼) ──
-const TUT_EXPLAIN={feed:'배고플 때 먹이면 배고픔이 줄고 행복이 올라요',play:'지치지 않았을 때 놀아 주면 행복과 애정이 올라요',pet:'쓰다듬으면 애정이 오르고 스트레스가 풀려요',wash:'꼬질꼬질할 때 씻기면 청결과 행복이 올라요',sleep:'졸릴 때 재우면 피로가 풀려요',exercise:'지치지 않았을 때 운동하면 튼튼해져요 (피로는 쌓여요)',study:'머리가 맑을 때 공부하면 똑똑해져요 (피로는 쌓여요)'};
+const TUT_EXPLAIN={feed:'배고플 때 먹이면 배고픔이 줄고 행복이 올라요',play:'지치지 않았을 때 놀아 주면 행복과 애정이 올라요',pet:'쓰다듬으면 애정이 오르고 스트레스가 풀려요',wash:'꼬질꼬질할 때 씻기면 청결과 행복이 올라요',sleep:'졸릴 때 재우면 피로가 풀려요',exercise:'지치지 않았을 때 운동하면 튼튼해져요 (피로는 쌓여요)',study:'머리가 맑을 때 공부하면 똑똑해져요 · 운동과 공부 중 뭘 더 하느냐에 따라 자라는 모습이 달라져요'};
 const tutFirst=new Set();   // 아직 한 번도 안 써 본 기능을 지금 처음 누른 경우
 const DSTAT=['hunger','happy','stress','fatigue','clean'],DBAD=new Set(['hunger','stress','fatigue']);
 let dlt={},dltAt=0;
 const statSnap=()=>Object.fromEntries(DSTAT.concat('affection').map(k=>[k,s[k]]));
 function showDelta(b,a){
-  const vis=k=>k==='hunger'||k==='happy'||k==='stress'&&(!s.unl||s.stage&&s.stage!=='baby')||k==='fatigue'&&unl('sleep')||k==='clean'&&unl('wash');
+  const vis=k=>k==='hunger'||k==='happy'||k==='stress'&&unl('study')||k==='fatigue'&&unl('sleep')||k==='clean'&&unl('wash');
   const d={};DSTAT.forEach(k=>{const v=Math.round(s[k])-Math.round(b[k]);if(v&&vis(k))d[k]=v});
   const av=Math.round(s.affection-b.affection);if(av)d.affection=av;   // 애정은 막대가 없어서 아래 '애정' 칸을 반짝여 위치를 알려 줘요
   if(!Object.keys(d).length&&!TUT_EXPLAIN[a])return;
@@ -2201,7 +2209,7 @@ function alleyTap(e){
   if(sp.id==='flyer'){ALF.list.push({k:'flap',x:76,y:44,at:now,dur:600});SFX.play('paper')}
   else{ALF.list.push({k:'leaf',x:Math.round(ix),y:Math.round(iy),at:now,dur:700,seed:Math.random()*6});SFX.play('rustle')}
   if(!alLoot.got&&alLoot.spot===sp.id&&++alLoot.n>=alLoot.need){
-    alLoot.got=true;let w=Math.random()*100,id='carrot';for(const [k2,p2] of LOOT){if((w-=p2)<0){id=k2;break}}
+    alLoot.got=true;if(s.unl)s.unl.alley=3;let w=Math.random()*100,id='carrot';for(const [k2,p2] of LOOT){if((w-=p2)<0){id=k2;break}}
     const got=giveItem(id);save();
     ALF.list.push({k:'get',ic:ITEMS.find(i=>i.id===id).ic,x:Math.round(ix),y:Math.round(iy),at:now,dur:1400});setTimeout(()=>SFX.play('get'),120);
     say(got?`앗, 여기 숨어 있었네! ${got}`:'앗, 간식이… 가방이 꽉 찼어요',3000);return;
@@ -2618,7 +2626,7 @@ function render(){
     const dv=Date.now()-dltAt<4000?dlt[k]:0,dd=dv?`<i class="dl ${(dv<0)===bad?'good':'bad'}">${dv>0?'▲':'▼'}${Math.abs(dv)}</i>`:'';
     const hl=found()&&UNL_STAT[unlGuide()]===k;
     return`<div class="st${dv?' chg':''}${hl?' hl':''}">${icon(ic)}<span>${STAT[k]}</span><div class="track"><div class="fill ${cls}" style="width:${v}%"></div>${dd}</div><span class="n">${v}</span></div>`};
-  setL('stats',`<h3>돌봄 상태 <small class="nhint">· 눌러서 숫자 보기</small></h3>${row('hunger','st_potato')}${row('happy','st_happy')}${!s.unl||s.stage&&s.stage!=='baby'?row('stress','st_yarn'):''}${unl('sleep')?row('fatigue','st_zz'):''}${unl('wash')?row('clean','st_drop'):''}${DEV?`<h3>핵심 능력치 (개발자 모드)</h3>${row('health','plus',1)}${row('affection','heart',1)}${row('intel','book',1)}`:''}`);
+  setL('stats',`<h3>돌봄 상태 <small class="nhint">· 눌러서 숫자 보기</small></h3>${row('hunger','st_potato')}${row('happy','st_happy')}${unl('study')?row('stress','st_yarn'):''}${unl('sleep')?row('fatigue','st_zz'):''}${unl('wash')?row('clean','st_drop'):''}${DEV?`<h3>핵심 능력치 (개발자 모드)</h3>${row('health','plus',1)}${row('affection','heart',1)}${row('intel','book',1)}`:''}`);
   drawDev(now);
   $('iCond').textContent=found()?condition():'—';
   $('stagebar').innerHTML=stageLine(now);
@@ -2634,7 +2642,7 @@ function render(){
   $('bItem').disabled=off;
   $('petHint').hidden=!(found()&&s.unl&&s.unl.pet===2&&!off&&!document.querySelector('.dim.on'));
   document.querySelectorAll('#btns [data-a],#bItem,#bDex').forEach(b=>{const k=b.dataset.a||(b.id==='bItem'?'item':'album'),lk=found()&&!unl(k),e=b.querySelector('.e');
-    const q=k==='feed'&&found()&&!!s.unl&&s.unl.feed2===2&&!off,bd=k==='sleep'&&found()&&!!s.unl&&s.unl.bed===2&&!off;b.classList.toggle('lock',lk);const bedOn=found()&&!!s.unl&&s.unl.bed===2;b.classList.toggle('glow',bd||!bedOn&&(q||found()&&!!s.unl&&s.unl[k]===2&&!off));b.classList.toggle('glowq',q);
+    const q=k==='feed'&&found()&&!!s.unl&&s.unl.feed2===2&&!off,q2=k==='album'&&found()&&!!s.unl&&s.unl.album2===2&&!off,bd=k==='sleep'&&found()&&!!s.unl&&s.unl.bed===2&&!off;b.classList.toggle('lock',lk);const bedOn=found()&&!!s.unl&&s.unl.bed===2;b.classList.toggle('glow',bd||!bedOn&&(q||q2||found()&&!!s.unl&&s.unl[k]===2&&!off));b.classList.toggle('glowq',q);
     const wn=!lk&&found()&&b.dataset.a?warnOf(k):'';b.classList.toggle('warn',!!wn);
     if(e){if(e.dataset.o==null)e.dataset.o=e.textContent;e.textContent=lk?UNL_HINT[k]:wn?WARN_BTN[wn]:e.dataset.o}});
   const eb=$('evb');if(found()&&s.away){eb.hidden=false;eb.textContent=`? ${s.name} 찾으러 가기`}else if(found()&&s.kd&&s.kd.st==='offer'&&!asleep()){eb.hidden=false;eb.textContent='💭 어젯밤 꿈'}else if(found()&&s.lifePend&&!s.lifePend.ok&&!kdIn()){eb.hidden=false;eb.textContent='✦ 변화의 조짐'}else if(found()&&s.event){eb.hidden=false;eb.textContent='! '+evOf(s.event.id).t}else if(found()&&!asleep()&&unreadMail()){eb.hidden=false;eb.textContent='💌 편지가 왔어요'}else eb.hidden=true;
@@ -2696,6 +2704,8 @@ function drawDex(){
     const mine=s.seen.includes(f.id),seen=seenAny(f.id)||(f.id==='trophy'&&tUnlocked),cur=f.id===s.form,how=mine?(s.seenHow||{})[f.id]:'past';const tag=how==='dream'?'꿈':how==='past'?'추억':'사진';return`<button class="trophy${seen?'':' no'}${cur?' cur':''}" data-fm="${f.id}" aria-label="${seen?f.n+(how==='dream'?' (꿈에서 본 모습)':how==='past'?' (지난 아이가 만난 모습)':''):'미발견'}"><span class="art">${formArt(f)}${seen&&!cur?`<span class="how${how==='dream'?' dream':how==='past'?' past':''}">${tag}</span>`:''}</span><span class="nm">${seen?f.n:'???'}</span></button>`};
   const shelf=(label,list)=>`<p class="shelflabel">${label}</p><div class="shelf">${list.map(tro).join('')}</div>`;
   $('dex').innerHTML=`<div class="shelfbox"><div class="drape"></div>${shelf('아깽이',[FORM.baby])}${shelf('어린이',kids)}${shelf('성체',adults.slice(0,3))}${shelf('',adults.slice(3,6))}${shelf('',adults.slice(6))}${shelf('명예의 전당',[FORM.trophy])}</div><p id="dexInfo" class="small">'사진'은 ${s.name}가 직접 지나온 모습, '꿈'은 꿈속에서 만난 모습, '추억'은 지난 아이들이 남긴 모습이에요. 성체가 된 뒤에도 4일을 어떻게 지내느냐에 따라 다른 모습으로 바뀔 수 있어요.</p>${albumHTML()}`;
+  if(dexHL){let on=false;[...$('dex').querySelectorAll('.shelflabel,.shelf')].forEach(el=>{if(el.classList.contains('shelflabel'))on=el.textContent===dexHL||on&&el.textContent==='';else if(on)el.classList.add('next')});
+    $('dexInfo').innerHTML=`<b>다음에 될 수 있는 모습이에요</b><br>빛나는 줄의 실루엣을 눌러서 조건을 확인해 보세요`;dexHL=''}
 }
 // ── 트로피춘: 앨범의 모든 콩떡이(트로피춘 제외)를 만나면 명예의 전당 실루엣이 빛나요 ──
 function albumCount(){AG=AG||albumG();const all=FORMS.filter(f=>!f.special),n=all.filter(f=>s.seen.includes(f.id)||AG.seen.includes(f.id)).length;return[n,all.length]}
@@ -2890,7 +2900,10 @@ $('miniX').onclick=()=>{if(!G)return;const ty=G.type;miniClose();say(ty==='pet'?
 $('playPick').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;closeAll();const g=b.dataset.pg;if(g==='plain')act('play');else if(g==='snatch')startSnatch()});
 
 $('bItem').onclick=()=>{if(found()&&!unl('item')){say('아직 아기라서 못 해요 · 어린이가 되면 열려요',2600);return}unlUsed('item');drawItems();openD('dItem')};
-$('bDex').onclick=()=>{if(found()&&!unl('album')){say('아직 아기라서 못 해요 · 어린이가 되면 열려요',2600);return}unlUsed('album');drawDex();openD('dDex')};
+$('bDex').onclick=()=>{if(found()&&!unl('album')){say('아직 아기라서 못 해요 · 조금 더 크면 열려요',2600);return}
+  dexHL=s.unl&&(s.unl.album<3||s.unl.album2===2||s.unl.album2===1)?(s.stage==='baby'?'어린이':'성체'):'';   // 튜토리얼: 다음 단계 줄을 반짝여요
+  unlUsed('album');if(s.unl&&s.unl.album2)unlUsed('album2');drawDex();openD('dDex')};
+let dexHL='';
 $('perBox').onclick=()=>{
   const p=personality(),A=k=>ACT[k].n;
   $('perBody').innerHTML=(p?`<p><b>${s.name}는 지금 '${PERS[p]}'이에요.</b></p><ul style="padding-left:1.2em;line-height:1.6"><li>💛 좋아하는 것: ${A(PTRAIT[p].like)} → ${fxText(PTRAIT[p].bonus)} 보너스${p==='feed'?' (특별 음식 포함)':''}</li><li>💧 싫어하는 것: ${PTRAIT[p].dis?A(PTRAIT[p].dis)+' → '+fxText(PTRAIT[p].minus):'없어요'}</li><li>⚠ 타고난 약점: ${PTRAIT[p].weak}</li></ul>`:'<p><b>아직 성격을 알아가는 중이에요.</b></p>')
