@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612190133">
+<meta name="kt-version" content="202612190153">
 <title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -1013,7 +1013,8 @@ function sanitize(r){
   if(r.event&&EV[r.event.id]&&typeof r.event.at==='number')o.event={id:r.event.id,at:r.event.at};
   if(r.life&&typeof r.life==='object')Object.keys(r.life).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort().slice(-9).forEach(k=>{const d=LIFE0(),x=r.life[k]||{};for(const f in d)if(Number.isInteger(x[f])&&x[f]>=0)d[f]=x[f];if(typeof x.smax==='number'&&x.smax>=0&&x.smax<=100)d.smax=x.smax;o.life[k]=d});
   ['formSince','lifeAt'].forEach(k=>{if(typeof r[k]==='number'&&isFinite(r[k])&&r[k]>=0)o[k]=r[k]});
-  o.unl=r.unl&&typeof r.unl==='object'?Object.fromEntries(Object.entries(r.unl).filter(([k,v])=>(UNL_ORDER.includes(k)||k==='warn'||k==='bed'||k==='affTip'||k==='alley')&&[1,2,3].includes(v))):null;   // 예전 저장(해금 기록 없음)은 모두 열린 채로
+  // 주의: load()는 스크립트 앞부분에서 실행돼서, 아래쪽에 선언된 const(UNL_ORDER 등)를 여기서 쓰면 오류가 나고 저장이 초기화돼요
+  o.unl=r.unl&&typeof r.unl==='object'?Object.fromEntries(Object.entries(r.unl).filter(([k,v])=>(['feed','feed2','wash','pet','play','sleep','exercise','study','album','item','album2','warn','bed','affTip','alley'].includes(k))&&[1,2,3].includes(v))):null;   // 예전 저장(해금 기록 없음)은 모두 열린 채로
   ['rwN','rwAch','rwStreak'].forEach(k=>{if(typeof r[k]==='number'&&isFinite(r[k])&&r[k]>=0)o[k]=Math.min(99,Math.floor(r[k]))});if(typeof r.rwDay==='string')o.rwDay=r.rwDay.slice(0,20);
   if(r.lifePend&&FORM[r.lifePend.to]&&FORM[r.lifePend.to].adult&&typeof r.lifePend.at==='number')o.lifePend={to:r.lifePend.to,at:r.lifePend.at,ok:r.lifePend.ok?1:0};
   if(r.seenHow&&typeof r.seenHow==='object')for(const k in r.seenHow)if(FORM[k]&&(r.seenHow[k]==='real'||r.seenHow[k]==='dream'))o.seenHow[k]=r.seenHow[k];
