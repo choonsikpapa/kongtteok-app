@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612181516">
+<meta name="kt-version" content="202612181523">
 <title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -2628,7 +2628,7 @@ function render(){
     return`<div class="st${dv?' chg':''}${hl?' hl':''}">${icon(ic)}<span>${STAT[k]}</span><div class="track"><div class="fill ${cls}" style="width:${v}%"></div>${dd}</div><span class="n">${v}</span></div>`};
   setL('stats',`<h3>돌봄 상태 <small class="nhint">· 눌러서 숫자 보기</small></h3>${row('hunger','st_potato')}${row('happy','st_happy')}${unl('study')?row('stress','st_yarn'):''}${unl('sleep')?row('fatigue','st_zz'):''}${unl('wash')?row('clean','st_drop'):''}${DEV?`<h3>핵심 능력치 (개발자 모드)</h3>${row('health','plus',1)}${row('affection','heart',1)}${row('intel','book',1)}`:''}`);
   drawDev(now);
-  $('iCond').textContent=found()?condition():'—';
+  $('iCond').textContent=found()?(c=>c==='기운이 없어요'?'아파요':c)(condition()):'—';   // 화면에는 '아파요'로 (대사 키는 그대로)
   $('stagebar').innerHTML=stageLine(now);
   $('iAff').textContent=found()?affStage():'—';
   {const av=Date.now()-dltAt<4000?dlt.affection||0:0,ad=$('affD');$('affBox').classList.toggle('hl',av>0);ad.hidden=!av;if(av){ad.className='dl '+(av>0?'good':'bad');ad.textContent=(av>0?'▲':'▼')+Math.abs(av)}}
