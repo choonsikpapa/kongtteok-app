@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612191929">
+<meta name="kt-version" content="202612192234">
 <title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -2999,7 +2999,7 @@ let dexHL='';
 $('perBox').onclick=()=>{
   const p=personality(),A=k=>ACT[k].n;
   $('perBody').innerHTML=(p?`<p><b>${s.name}는 지금 '${PERS[p]}'이에요.</b></p><ul style="padding-left:1.2em;line-height:1.6"><li>💛 좋아하는 것: ${A(PTRAIT[p].like)} → ${fxText(PTRAIT[p].bonus)} 보너스${p==='feed'?' (특별 음식 포함)':''}</li><li>💧 싫어하는 것: ${PTRAIT[p].dis?A(PTRAIT[p].dis)+' → '+fxText(PTRAIT[p].minus):'없어요'}</li><li>⚠ 타고난 약점: ${PTRAIT[p].weak}</li></ul>`:'<p><b>아직 성격을 알아가는 중이에요.</b></p>')
-    +`<p class="small">성격은 처음부터 지금까지 가장 많이 한 행동으로 정해져요(5번 이상부터). 다른 행동을 더 많이 하면 바뀔 수 있어요. 진화는 이 횟수와 따로, 시기마다 새로 세요.</p><ul class="small">${Object.keys(PERS).map(k=>`<li>${PERS[k]}: ${A(k)} 횟수가 가장 많을 때 (지금 ${s.cnt[k]||0}회)</li>`).join('')}</ul>`;
+    +`<p class="small">성격은 아깽이 때부터 지금까지 가장 많이 한 행동으로 정해져요(5번 이상부터). 다른 행동을 더 많이 하면 바뀔 수 있어요. 진화에 쓰는 횟수는 성격과 별개로, 시기마다 따로 세요.</p><ul class="small">${Object.keys(PERS).map(k=>`<li>${PERS[k]}: ${A(k)} 횟수가 가장 많을 때 (지금 ${s.cnt[k]||0}회)</li>`).join('')}</ul>`;
   openD('dPer')};
 $('moodBox').onclick=()=>{
   const m=found()?feeling():null;
