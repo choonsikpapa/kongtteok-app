@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612191358">
+<meta name="kt-version" content="202612191658">
 <title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -1360,7 +1360,9 @@ function fitLift(){
     const cs=getComputedStyle(m),lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.4;
     const oneTop=m.getBoundingClientRect().bottom-(lh+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom))-3;
     const u=(180+EXT)/sc.height,top=(oneTop-sc.top)*u-EXT;
-    const L=Math.max(0,Math.min(30,Math.round(154-(top-1.5))));
+    let L=Math.max(0,Math.min(30,Math.round(154-(top-1.5))));
+    // 기본 방에서 깨어 있을 땐 발끝을 러그 세로 가운데(그림 216줄)에 맞춰요
+    if(found()&&!asleep()&&!imgs.bg&&!s.away)L=Math.max(L,Math.min(60,Math.round(154-(216-roomTop(RY)))));
     if(L!==LIFT){LIFT=L;$('lLift').setAttribute('transform',`translate(0,${-L})`);if(typeof render==='function')render()}
   }catch(e){}
 }
@@ -2604,7 +2606,7 @@ function panRoom(){
 let lieKey='';
 let fitT=0;
 function render(){
-  if(Date.now()-fitT>1000){fitT=Date.now();setTimeout(fitRoom,0)}
+  if(Date.now()-fitT>1000){fitT=Date.now();setTimeout(fitRoom,0);setTimeout(fitLift,0)}
   if(EXT>0&&typeof H!=='undefined'&&H){try{const d=$('huntCv').getContext('2d').getImageData(100,2,1,1).data;if(d[3])$('hunt').style.background=`rgb(${d[0]},${d[1]},${d[2]})`}catch(e){}}
   const night=asleep(),now=Date.now();
   {const e=document.querySelector('button[data-a="sleep"] .e');if(e){const v=isNight()?'밤잠 · 아침 8시까지':'피로↓ 45초';if(e.textContent!==v)e.textContent=v}}
