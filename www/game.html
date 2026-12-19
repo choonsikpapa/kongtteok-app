@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612191658">
+<meta name="kt-version" content="202612191929">
 <title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -1361,8 +1361,8 @@ function fitLift(){
     const oneTop=m.getBoundingClientRect().bottom-(lh+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom))-3;
     const u=(180+EXT)/sc.height,top=(oneTop-sc.top)*u-EXT;
     let L=Math.max(0,Math.min(30,Math.round(154-(top-1.5))));
-    // 기본 방에서 깨어 있을 땐 발끝을 러그 세로 가운데(그림 216줄)에 맞춰요
-    if(found()&&!asleep()&&!imgs.bg&&!s.away)L=Math.max(L,Math.min(60,Math.round(154-(216-roomTop(RY)))));
+    // 기본 방에서 깨어 있을 땐 대화창 바로 위와 러그 세로 가운데(그림 216줄)의 중간에 서요
+    if(found()&&!asleep()&&!imgs.bg&&!s.away){const rug=Math.min(60,Math.round(154-(216-roomTop(RY))));if(rug>L)L=Math.round((L+rug)/2)}
     if(L!==LIFT){LIFT=L;$('lLift').setAttribute('transform',`translate(0,${-L})`);if(typeof render==='function')render()}
   }catch(e){}
 }
