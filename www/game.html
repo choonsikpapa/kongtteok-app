@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612190153">
+<meta name="kt-version" content="202612191259">
 <title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -229,7 +229,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
       <div id="dfx" class="dfx"></div><div class="flash" id="flash"></div>
     </div>
     <div class="info">
-      <div><small>컨디션</small><span id="iCond"></span></div>
+      <div id="moodBox" role="button" tabindex="0" style="cursor:pointer"><small>기분 ⓘ</small><span id="iCond"></span></div>
       <div id="affBox"><small>애정</small><span id="iAff"></span><i class="dl" id="affD" hidden></i></div>
       <div id="perBox" role="button" tabindex="0" style="cursor:pointer"><small>성격 ⓘ</small><span id="iPer"></span></div>
     </div>
@@ -248,7 +248,6 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
       <button class="alt" id="bSet"><span class="t" data-i="gear">설정</span><span class="e">이름·이미지·저장</span></button>
     </div>
   </div>
-  <p class="help">실제 시간이 흐르면 배고픔·피로·스트레스가 오르고 청결이 내려가요. 창을 닫아 둔 동안은 천천히(약 0.3배) 변하고, 최대 24시간까지 반영돼요. 기록은 이 브라우저에 자동 저장돼요. 화면 속 캐릭터를 누르면 쓰다듬어 줄 수 있어요. 매일 첫 접속엔 꿀고구마 선물이 있어요.</p>
 </div>
 
 <div class="dim" id="dItem"><div class="sheet">
@@ -316,6 +315,11 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
   <div class="row2"><button class="pbtn" id="lifeGo">변하게 두기</button><button class="pbtn" id="lifeKeep">지금 모습 유지하기</button></div>
 </div></div>
 
+<div class="dim" id="dMood"><div class="sheet">
+  <div class="top"><h2>기분</h2><button class="pbtn" data-close>닫기</button></div>
+  <div id="moodBody"></div>
+</div></div>
+
 <div class="dim" id="dPer"><div class="sheet">
   <div class="top"><h2>성격</h2><button class="pbtn" data-close>닫기</button></div>
   <div id="perBody"></div>
@@ -324,6 +328,8 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
 <div class="dim" id="dSet"><div class="sheet">
   <div class="top"><h2>설정</h2><button class="pbtn" data-close>닫기</button></div>
   <div id="bgNote" hidden><p class="small">배경 확대 <select id="bgZ"></select> · 직접 넣은 방 배경을 크게 할수록 방이 넓어 보이고, <span class="petnm">춘식이</span>가 움직이면 방이 따라 움직여요.</p></div>
+  <h3>도움말</h3>
+  <p class="small">실제 시간이 흐르면 배고픔·피로·스트레스가 오르고 청결이 내려가요. 창을 닫아 둔 동안은 천천히(약 0.3배) 변하고, 최대 24시간까지 반영돼요. 기록은 자동 저장돼요. 화면 속 캐릭터를 누르면 쓰다듬어 줄 수 있어요. 매일 첫 접속엔 꿀고구마 선물이 있어요.</p>
   <h3>소리</h3>
   <div class="namerow"><button class="pbtn" id="bSnd">효과음 켜짐</button><button class="pbtn" id="bVib">진동 켜짐</button><span style="font-size:14px">소리는 돌보기·진화·이벤트 때, 진동은 싫어하는 걸 할 때 나요</span></div>
   <h3>이름</h3>
@@ -1001,7 +1007,7 @@ function sanitize(r){
   if(r.cnt)Object.keys(o.cnt).forEach(k=>{const v=r.cnt[k];if(Number.isInteger(v)&&v>=0)o.cnt[k]=v});
   if(r.items)Object.keys(o.items).forEach(k=>{const v=r.items[k];if(Number.isInteger(v)&&v>=0)o.items[k]=Math.min(v,999)});
   {const f=OLD_CHILD[r.form]||(OLD_ADULT.includes(r.form)?'daehak':r.form);if(FORM[f])o.form=f}
-  o.nightSleep=r.nightSleep===true;o.bedAsk=typeof r.bedAsk==='number'&&isFinite(r.bedAsk)?r.bedAsk:0;
+  o.nightSleep=r.nightSleep===true;o.sickTip=r.sickTip===true;o.bedAsk=typeof r.bedAsk==='number'&&isFinite(r.bedAsk)?r.bedAsk:0;
   if(STAGES.some(x=>x[0]===r.lastStage))o.lastStage=r.lastStage;
   if(Array.isArray(r.seen))o.seen=[...new Set(['baby',...r.seen.map(x=>OLD_CHILD[x]||(OLD_ADULT.includes(x)?'daehak':x)).filter(x=>FORM[x])])];
   if(!o.seen.includes(o.form))o.seen.push(o.form);
@@ -1392,6 +1398,26 @@ function condition(){
   if(s.happy>85&&s.stress<30)return'최고 컨디션이에요';
   return'평온해요';
 }
+// 기분 칸: 행복과 스트레스를 원인별로 말해요 (대사용 condition()과 따로)
+const MOOD_ORDER=['아파요','쿨쿨 자요','서러워요','예민해요','시무룩해요','행복해요','괜찮아요'];
+const MOOD_TIP={
+  '아파요':'몸이 안 좋아요. 운동하거나 고구마 젤리를 먹으면 나아요.',
+  '쿨쿨 자요':'자는 동안 피로와 스트레스가 풀려요.',
+  '서러워요':'행복은 낮고 스트레스는 높아요. 돌봄도 못 받고 시달린 상태예요. 이대로 오래 두면 집을 나갈 수도 있어요.',
+  '예민해요':'스트레스가 많이 쌓였어요. 공부나 싫어하는 일에 시달리면 쌓여요. 더 쌓이면 공부를 거부해요.',
+  '시무룩해요':'행복이 낮아요. 배고프거나 지저분하거나 오래 혼자 있으면 떨어져요.',
+  '행복해요':'행복은 높고 스트레스는 낮아요. 아주 좋은 상태예요.',
+  '괜찮아요':'특별히 좋지도 나쁘지도 않은 보통 상태예요.'};
+function feeling(){
+  if(s.health<25)return'아파요';
+  if(asleep())return'쿨쿨 자요';
+  const hi=s.stress>=70,lo=s.happy<35;
+  if(hi&&lo)return'서러워요';
+  if(hi)return'예민해요';
+  if(lo)return'시무룩해요';
+  if(s.happy>=75&&s.stress<40)return'행복해요';
+  return'괜찮아요';
+}
 const affIdx=()=>s.affection>=90?3:s.affection>=70?2:s.affection>=45?1:0;
 const affStage=()=>['조금 어색해요','친해지는 중','단짝','가족'][affIdx()];
 function personality(){
@@ -1515,6 +1541,7 @@ function step(mins){
     }
   }
   if(canRun()){s.runMin=runBad()?(s.runMin||0)+rawMins:Math.max(0,(s.runMin||0)-rawMins);if(s.runMin>=RUN_MIN)startRunaway()}
+  if(found()&&s.health<25&&!s.sickTip&&!asleep()){s.sickTip=true;setTimeout(()=>say('몸이 무거워… 운동하면 좀 나을까?',4500),0)}
   if(s.hunger>=95||s.stress>=95||s.fatigue>=95){s.badMin+=mins;while(s.badMin>=2){s.health=clamp(s.health-1);s.badMin-=2}}else s.badMin=0;
 }
 function checkEvo(){
@@ -2659,7 +2686,7 @@ function render(){
     return`<div class="st${dv?' chg':''}${hl?' hl':''}" data-st="${k}">${icon(ic)}<span>${STAT[k]}</span><div class="track"><div class="fill ${cls}" style="width:${v}%"></div>${dd}</div><span class="n">${v}</span>${tip?`<i class="tip">${tip}</i>`:''}</div>`};
   setL('stats',`<h3>돌봄 상태 <small class="nhint">· 눌러서 숫자 보기</small></h3>${row('hunger','st_potato')}${row('happy','st_happy')}${unl('study')?row('stress','st_yarn'):''}${unl('sleep')?row('fatigue','st_zz'):''}${unl('wash')?row('clean','st_drop'):''}${DEV?`<h3>핵심 능력치 (개발자 모드)</h3>${row('health','plus',1)}${row('affection','heart',1)}${row('intel','book',1)}`:''}`);
   drawDev(now);
-  $('iCond').textContent=found()?(c=>c==='기운이 없어요'?'아파요':c)(condition()):'—';   // 화면에는 '아파요'로 (대사 키는 그대로)
+  $('iCond').textContent=found()?feeling():'—';
   $('stagebar').innerHTML=stageLine(now);
   $('iAff').textContent=found()?affStage():'—';
   {const av=Date.now()-dltAt<4000?dlt.affection||0:0,ad=$('affD');$('affBox').classList.toggle('hl',av>0);ad.hidden=!av;if(av){ad.className='dl '+(av>0?'good':'bad');ad.textContent=(av>0?'▲':'▼')+Math.abs(av)}}
@@ -2942,6 +2969,12 @@ $('perBox').onclick=()=>{
   $('perBody').innerHTML=(p?`<p><b>${s.name}는 지금 '${PERS[p]}'이에요.</b></p><ul style="padding-left:1.2em;line-height:1.6"><li>💛 좋아하는 것: ${A(PTRAIT[p].like)} → ${fxText(PTRAIT[p].bonus)} 보너스${p==='feed'?' (특별 음식 포함)':''}</li><li>💧 싫어하는 것: ${PTRAIT[p].dis?A(PTRAIT[p].dis)+' → '+fxText(PTRAIT[p].minus):'없어요'}</li><li>⚠ 타고난 약점: ${PTRAIT[p].weak}</li></ul>`:'<p><b>아직 성격을 알아가는 중이에요.</b></p>')
     +`<p class="small">성격은 지금까지 가장 많이 한 행동으로 정해져요(5번 이상부터). 다른 행동을 더 많이 하면 성격이 바뀔 수 있어요.</p><ul class="small">${Object.keys(PERS).map(k=>`<li>${PERS[k]}: ${A(k)} 횟수가 가장 많을 때 (지금 ${s.cnt[k]||0}회)</li>`).join('')}</ul>`;
   openD('dPer')};
+$('moodBox').onclick=()=>{
+  const m=found()?feeling():null;
+  $('moodBody').innerHTML=(m?`<p><b>지금 ${s.name}는 '${m}'</b></p><p>${MOOD_TIP[m]}</p>`:'<p><b>아직 만나지 못했어요.</b></p>')
+    +`<p class="small">기분은 행복과 스트레스로 정해져요. 위에 있는 것일수록 먼저 보여요.</p><ul class="small" style="line-height:1.6">${MOOD_ORDER.map(k=>`<li><b>${k}</b>: ${MOOD_TIP[k]}</li>`).join('')}</ul>`;
+  openD('dMood')};
+$('moodBox').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('moodBox').onclick()}};
 $('bSet').onclick=()=>{$('nmIn').value=s.name;$('bgNote').hidden=!imgs.bg;$('bgZ').value=bgZ;openD('dSet')};
 $('items').addEventListener('click',e=>{const b=e.target.closest('[data-eat]');if(b)eatItem(b.dataset.eat);else if(e.target.closest('[data-rw]'))openRw()});
 $('rwPick').addEventListener('click',e=>{const b=e.target.closest('[data-rwto]');if(b)useRw(b.dataset.rwto)});
