@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612201905">
+<meta name="kt-version" content="202612210218">
 <title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -218,6 +218,10 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
 #hunt,#homeIn{background:#2b2320}
 #petHint{top:calc(var(--ext,0px) + var(--h0,0px)*.38)}
 .dfx{top:calc(var(--ext,0px) + var(--h0,0px)*.3)}
+#dDex .sheet{min-height:min(80vh,640px)}
+.dtabs{display:flex;gap:10px;margin:6px 3px 12px}
+.dtabs button{flex:1;font:15px "DotGothic16",monospace;min-height:40px;border:0;background:var(--panel);color:#6e5f4e;cursor:pointer;box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line)}
+.dtabs button.on{background:#94592a;color:#fff8e8}
 </style>
 </head>
 <body>
@@ -266,6 +270,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
 
 <div class="dim" id="dDex"><div class="sheet">
   <div class="top"><h2 id="albT">춘식이 앨범</h2><button class="pbtn" data-close>닫기</button></div>
+  <div class="dtabs" id="dexTabs" role="tablist"><button data-tab="album" role="tab">앨범</button><button data-tab="log" role="tab">기록</button></div>
   <p id="dexSum"></p>
   <div id="dex"></div>
 </div></div>
@@ -2784,7 +2789,11 @@ function formArt(f){
   s.form=sf;s.stage=ss;
   return`<svg viewBox="36 18 128 150" shape-rendering="crispEdges">${g}</svg>`;
 }
+let dexTab='album';
 function drawDex(){
+  $('dexTabs').querySelectorAll('button').forEach(b=>{const on=b.dataset.tab===dexTab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  $('dexSum').hidden=dexTab!=='album';
+  if(dexTab==='log'){const h=albumHTML();$('dex').innerHTML=h||'<p class="small">아직 기록이 없어요</p>';return}
   AG=AG||albumG();const seenAny=id=>s.seen.includes(id)||AG.seen.includes(id);
   const kids=FORMS.filter(f=>f.child),adults=FORMS.filter(f=>f.adult&&!f.special),seenA=adults.filter(f=>seenAny(f.id)).length;
   const tUnlocked=AG.trophy||seenAny('trophy'),tReady=albumComplete();
@@ -2793,7 +2802,7 @@ function drawDex(){
   const tro=f=>{if(f.id==='trophy'&&!tUnlocked)return`<button class="trophy no${tReady?' glow':''}" data-fm="trophy" aria-label="${tReady?'빛나는 실루엣 · 눌러 보세요':'미발견'}"><span class="art">${formArt(f)}</span><span class="nm">${tReady?'눌러 보세요!':'???'}</span></button>`;
     const mine=s.seen.includes(f.id),seen=seenAny(f.id)||(f.id==='trophy'&&tUnlocked),cur=f.id===s.form,how=mine?(s.seenHow||{})[f.id]:'past';const tag=how==='dream'?'꿈':how==='past'?'추억':'사진';return`<button class="trophy${seen?'':' no'}${cur?' cur':''}" data-fm="${f.id}" aria-label="${seen?f.n+(how==='dream'?' (꿈에서 본 모습)':how==='past'?' (지난 아이가 만난 모습)':''):'미발견'}"><span class="art">${formArt(f)}${seen&&!cur?`<span class="how${how==='dream'?' dream':how==='past'?' past':''}">${tag}</span>`:''}</span><span class="nm">${seen?f.n:'???'}</span></button>`};
   const shelf=(label,list)=>`<p class="shelflabel">${label}</p><div class="shelf">${list.map(tro).join('')}</div>`;
-  $('dex').innerHTML=`<div class="shelfbox"><div class="drape"></div>${shelf('아깽이',[FORM.baby])}${shelf('어린이',kids)}${shelf('성체',adults.slice(0,3))}${shelf('',adults.slice(3,6))}${shelf('',adults.slice(6))}${shelf('명예의 전당',[FORM.trophy])}</div><p id="dexInfo" class="small">'사진'은 ${s.name}가 직접 지나온 모습, '꿈'은 꿈속에서 만난 모습, '추억'은 지난 아이들이 남긴 모습이에요. 성체가 된 뒤에도 4일을 어떻게 지내느냐에 따라 다른 모습으로 바뀔 수 있어요.</p>${albumHTML()}`;
+  $('dex').innerHTML=`<div class="shelfbox"><div class="drape"></div>${shelf('아깽이',[FORM.baby])}${shelf('어린이',kids)}${shelf('성체',adults.slice(0,3))}${shelf('',adults.slice(3,6))}${shelf('',adults.slice(6))}${shelf('명예의 전당',[FORM.trophy])}</div><p id="dexInfo" class="small">'사진'은 ${s.name}가 직접 지나온 모습, '꿈'은 꿈속에서 만난 모습, '추억'은 지난 아이들이 남긴 모습이에요. 성체가 된 뒤에도 4일을 어떻게 지내느냐에 따라 다른 모습으로 바뀔 수 있어요.</p>`;
   if(dexHL){let on=false;[...$('dex').querySelectorAll('.shelflabel,.shelf')].forEach(el=>{if(el.classList.contains('shelflabel'))on=el.textContent===dexHL||on&&el.textContent==='';else if(on)el.classList.add('next')});
     $('dexInfo').innerHTML=`<b>다음에 될 수 있는 모습이에요</b><br>빛나는 줄의 실루엣을 눌러서 조건을 확인해 보세요`;dexHL=''}
 }
@@ -2994,7 +3003,8 @@ $('playPick').addEventListener('click',e=>{const b=e.target.closest('[data-pg]')
 $('bItem').onclick=()=>{if(found()&&!unl('item')){say('아직 아기라서 못 해요 · 어린이가 되면 열려요',2600);return}unlUsed('item');drawItems();openD('dItem')};
 $('bDex').onclick=()=>{if(found()&&!unl('album')){say('아직 아기라서 못 해요 · 조금 더 크면 열려요',2600);return}
   dexHL=s.unl&&(s.unl.album<3||s.unl.album2===2||s.unl.album2===1)?(s.stage==='baby'?'어린이':'성체'):'';   // 튜토리얼: 다음 단계 줄을 반짝여요
-  unlUsed('album');if(s.unl&&s.unl.album2)unlUsed('album2');drawDex();openD('dDex')};
+  dexTab='album';unlUsed('album');if(s.unl&&s.unl.album2)unlUsed('album2');drawDex();openD('dDex')};
+$('dexTabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b||b.dataset.tab===dexTab)return;dexTab=b.dataset.tab;drawDex();const sh=$('dDex').querySelector('.sheet');if(sh)sh.scrollTop=0};
 let dexHL='';
 $('perBox').onclick=()=>{
   const p=personality(),A=k=>ACT[k].n;
