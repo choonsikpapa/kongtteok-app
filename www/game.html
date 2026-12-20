@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612192234">
+<meta name="kt-version" content="202612201905">
 <title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -3096,13 +3096,13 @@ async function fillMeta(){for(const k in imgs){const v=imgs[k];if(!v.w||!v.h){tr
 // ── 앱 기본 이미지: 깃허브 저장소 images 폴더의 그림을 받아 와요 (파일 이름 = 칸 이름, 예: m_sleep.png) ──
 const GH_IMGS='https://api.github.com/repos/choonsikpapa/kongtteok-app/contents/images';
 let defs={};
-function mergeDefs(){for(const k in imgs)if(imgs[k].def)delete imgs[k];for(const k in defs)if(LABEL[k]&&!imgs[k])imgs[k]={...defs[k],def:true}}
+function mergeDefs(){for(const k in imgs)if(imgs[k].def)delete imgs[k];for(const k in defs)if(LABEL[k]&&!imgs[k]){imgs[k]={...defs[k],def:true};if(DEF_FLIP[k])imgs[k].flip=true}}
 // GitHub 기본 그림 중 속도를 따로 정해 둔 것 (6 = 조금 느리게)
 const DEF_FPS={f_chungu:6,w_chungu:6};
 // 걷기 그림 중 앞쪽 몇 장이 '준비 동작'인 것 (8장 중 앞 4장)
 const DEF_INTRO={w_baby:4};
 // 왼쪽을 보고 그린 그림 (항상 '그림이 왼쪽을 보고 있어요'로 써요)
-const DEF_FLIP={w_baby:true};
+const DEF_FLIP={w_baby:true,w_daehak:true};
 // 걷기 이동 방식: 야구춘은 달리다 슬라이딩해서 베이스에 멈춰요
 const DEF_WALK={w_yagu:{prof:[3,3,3,2.5,2,1,0,0]}};
 // 걷기 한 바퀴에 가는 거리 (기본 16칸). 야구춘은 32칸으로 고정
@@ -3153,6 +3153,8 @@ async function loadImgs(){
   try{if(IDB.db){defs=(await IDB.get('defs'))||{};for(const k in defs){const v=norm(defs[k]);if(v){v.sha=defs[k].sha;defs[k]=v}else delete defs[k]}}}catch(e){defs={}}
   try{for(const k in DEF_WALK){const v=imgs[k];if(v&&(v.fit||v.stride)){delete v.fit;delete v.stride}}}catch(e){}// 예전 보폭 설정은 지워요
   try{if(!localStorage.getItem('kt-flipfix1')){let ch=false;for(const k in DEF_FLIP)if(imgs[k]&&!imgs[k].def&&!imgs[k].flip){imgs[k].flip=true;ch=true}localStorage.setItem('kt-flipfix1','1');if(ch)saveImgs()}}catch(e){}
+  // 대학생 걷기 그림은 반대 방향으로 그려져 있어서 뒤집어요 (이미 받아 둔 그림에도 한 번만 적용)
+  try{if(!localStorage.getItem('kt-flipfix2')){let ch=false;const k='w_daehak';if(imgs[k]&&!imgs[k].def&&!imgs[k].flip){imgs[k].flip=true;ch=true}localStorage.setItem('kt-flipfix2','1');if(ch)saveImgs()}}catch(e){}
   mergeDefs();setTimeout(syncDefs,1500);
   setTimeout(()=>{for(const k in imgs)if(!/^(bg|c_)/.test(k))imgBox(imgs[k])},300);// 발끝 위치를 미리 재 둬요
   if(n2)setTimeout(()=>say(`이미지 ${n2}개를 다마고치식 2장 움직임으로 바꿨어요`,3500),600);
