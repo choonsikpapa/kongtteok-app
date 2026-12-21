@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612210226">
+<meta name="kt-version" content="202612210951">
 <title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -36,7 +36,10 @@ body{margin:0;background:var(--bg);background-image:linear-gradient(45deg,rgba(0
 .lcd>canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;object-fit:cover;z-index:1}.lcd>canvas[hidden]{display:none}
 #launch{position:fixed;inset:0;z-index:9999;background:#f9d893;touch-action:none}#launch canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
 .lcd #homeIn{position:absolute;inset:0;z-index:8;cursor:pointer}#homeIn[hidden]{display:none}#hiCv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}#hiBlack{position:absolute;inset:0;background:#0b0820;opacity:1;pointer-events:none}
-.lcd #dreamIn{position:absolute;inset:0;z-index:7;cursor:pointer}#dreamIn[hidden]{display:none}#diCv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}#diBlack{position:absolute;inset:0;background:#0b0820;opacity:0;pointer-events:none}
+.lcd #dreamIn{position:absolute;inset:0;z-index:7;cursor:pointer}#dreamIn[hidden]{display:none}#diCv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}#diCap{position:absolute;left:0;right:0;bottom:14%;text-align:center;font:20px "DotGothic16",monospace;color:#ffe9a8;letter-spacing:2px;text-shadow:2px 2px 0 #2a1f4a,0 0 8px rgba(255,220,140,.55);pointer-events:none;white-space:pre}
+#diCap:empty{display:none}
+#diCap span{display:inline-block;padding:6px 16px;background:rgba(18,12,40,.55)}
+#diBlack{position:absolute;inset:0;background:#0b0820;opacity:0;pointer-events:none}
 .lcd.mini-on .tag,.lcd.mini-on .evb{visibility:hidden}#mini{position:absolute;inset:0;z-index:5;touch-action:none;user-select:none;-webkit-user-select:none}#mini[hidden]{display:none}#miniSv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}#miniHud{position:absolute;left:6px;right:70px;top:6px;display:flex;gap:6px;justify-content:space-between;pointer-events:none}#miniHud span{background:#fffaf0;color:#2b2320;padding:2px 8px;font-size:14px;box-shadow:0 0 0 2px #2b2320;display:flex;align-items:center;gap:6px}#miniX{position:absolute;right:6px;top:6px;font:14px "DotGothic16",monospace;min-height:30px;padding:0 10px;border:0;background:#f2c14b;color:#2b2320;box-shadow:0 0 0 2px #2b2320;cursor:pointer}
 .pick{display:grid;gap:8px}.pick .pbtn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 12px;min-height:56px}.pick small{font-size:13px;opacity:.8;margin-top:2px}
 #hunt{position:absolute;inset:0;z-index:6;touch-action:manipulation}#hunt[hidden]{display:none}#huntCv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;cursor:pointer}#huntHud{position:absolute;left:6px;right:6px;top:6px;display:flex;justify-content:space-between;pointer-events:none}#huntHud span{background:#fffaf0;color:#2b2320;padding:2px 8px;font-size:14px;box-shadow:0 0 0 2px #2b2320}#huntMsg{position:absolute;left:10%;right:10%;bottom:46px;text-align:center;color:#fffaf0;font-size:15px;text-shadow:0 2px 0 #2b2320,2px 0 0 #2b2320,-2px 0 0 #2b2320,0 -2px 0 #2b2320;pointer-events:none;word-break:keep-all}#huntX{position:absolute;right:6px;bottom:6px;font:14px "DotGothic16",monospace;min-height:34px;padding:0 10px;border:0;background:#f2c14b;color:#2b2320;box-shadow:0 0 0 2px #2b2320;cursor:pointer}
@@ -231,7 +234,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
     <div class="lcd pb" id="lcd">
       <canvas id="intro" width="200" height="200" hidden aria-label="골목에 놓인 종이상자"></canvas>
       <div id="homeIn" hidden><canvas id="hiCv" width="800" height="720" aria-label="집으로 가는 길"></canvas><div id="hiBlack"></div><div id="hiCap"></div></div>
-      <div id="dreamIn" hidden><canvas id="diCv" width="200" height="180" aria-label="꿈속으로 들어가는 중"></canvas><div id="diBlack"></div></div>
+      <div id="dreamIn" hidden><canvas id="diCv" width="200" height="180" aria-label="꿈속으로 들어가는 중"></canvas><div id="diCap" aria-live="polite"></div><div id="diBlack"></div></div>
       <div id="mini" hidden><svg id="miniSv" viewBox="0 0 200 180" shape-rendering="crispEdges" aria-label="미니게임"></svg><div id="miniHud"></div><button id="miniX">그만</button></div>
       <div id="hunt" hidden><canvas id="huntCv" width="200" height="180" aria-label="골목에서 춘식이 찾기"></canvas><div id="huntHud"></div><div id="huntMsg"></div><button id="huntX">그만 찾기</button></div>
       <svg id="scene" viewBox="0 0 200 180" shape-rendering="crispEdges" aria-label="춘식이의 방"><g id="lRoom"></g><g id="lLift" transform="translate(0,-6)"><g id="lShadow"></g><g id="lMove"><g id="lChar" style="transform-box:fill-box;transform-origin:50% 100%"></g><g id="lFx"></g></g></g></svg>
@@ -1755,6 +1758,10 @@ function diLoop(t){
     const p=Math.min(1,a/DI_SLIDE),e=1-Math.pow(1-p,3),dir=i%2?1:-1;   // 짝수 번째는 왼쪽, 홀수 번째는 오른쪽에서
     x.drawImage(DI.imgs[k],Math.round(dir*(1-e)*210),0);
   });
+  // 자막: '○○의 꿈' 한 자씩, 이어서 점 세 개를 하나씩
+  {const ch=[...`${s.name}의 꿈`],CH0=250,CHS=170,DOT=380;let n=Math.max(0,Math.min(ch.length,Math.floor((el-CH0)/CHS)+1));
+   let txt=ch.slice(0,n).join('');if(n===ch.length){const d=Math.max(0,Math.min(3,Math.floor((el-CH0-(ch.length-1)*CHS)/DOT)));txt+='.'.repeat(d)}
+   if(el<CH0||DI.fired)txt='';const cap=$('diCap');if(cap.dataset.t!==txt){cap.dataset.t=txt;cap.innerHTML=txt?`<span>${escH(txt)}</span>`:''}}
   const blk=$('diBlack');
   if(el<outAt)blk.style.opacity=0;
   else if(el<outAt+DI_OUT)blk.style.opacity=((el-outAt)/DI_OUT).toFixed(3);
@@ -1765,7 +1772,7 @@ function diLoop(t){
   }
   DI.raf=requestAnimationFrame(diLoop);
 }
-function diClose(){if(!DI)return;cancelAnimationFrame(DI.raf);DI=null;$('dreamIn').hidden=true;$('diCv').style.visibility='';$('diBlack').style.opacity=0;$('lcd').classList.remove('mini-on')}
+function diClose(){$('diCap').innerHTML='';$('diCap').dataset.t='';if(!DI)return;cancelAnimationFrame(DI.raf);DI=null;$('dreamIn').hidden=true;$('diCv').style.visibility='';$('diBlack').style.opacity=0;$('lcd').classList.remove('mini-on')}
 // 누르면 바로 완성 단계로 건너뛰어요
 function diSkip(){if(!DI||DI.fired)return;const buildEnd=(DREAM_ORDER.length-1)*DI_STEP+DI_SLIDE;const el=performance.now()-DI.t0;if(el<buildEnd+DI_HOLD)DI.t0=performance.now()-(buildEnd+DI_HOLD)}
 function enterDreamNow(){
