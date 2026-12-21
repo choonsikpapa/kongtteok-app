@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612210951">
+<meta name="kt-version" content="202612220355">
 <title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -1531,23 +1531,24 @@ function stageLine(now){
 // ── 시간 경과 ──
 let missNew=0;
 let lastPlayAt=Date.now();
-function step(mins){
+function step(mins,slp){
   if(mins<=0||s.away)return;
+  const SL=slp===undefined?asleep():slp;   // 앱을 닫은 사이 잠이 끝났으면, 잠든 구간은 잔 것으로 따로 계산해요
   const rawMins=mins;mins=Math.min(mins,24*60);
   // 밤잠 중에는 배고픔·청결·행복·스트레스가 아주 천천히 변해요
   // 앱을 닫아 둔 동안(5분 넘게 비운 경우)은 밤잠의 두 배인 0.3배 속도로만 변해요
   const offK=rawMins>=5?0.3:1;
-  const nk=s.nightSleep&&asleep()?0.15:offK,pp=personality();
+  const nk=s.nightSleep&&SL?0.15:offK,pp=personality();
   // 성격별 타고난 약점
   const wH=pp==='feed'?1.1:1,wC=pp==='play'?1.1:1,wF=pp==='sleep'?1.1:1,wJ=pp==='exercise'&&Date.now()-lastPlayAt>HOUR?1.1:1;
   s.hunger=clamp(s.hunger+0.5*mins*nk*wH);
-  s.fatigue=clamp(s.fatigue+(asleep()?-0.5:0.35*wF*offK)*mins);
+  s.fatigue=clamp(s.fatigue+(SL?-0.5:0.35*wF*offK)*mins);
   s.stress=clamp(s.stress+(0.2+(pp==='wash'&&s.clean<40?0.1:0))*mins*nk);
   s.clean=clamp(s.clean-0.3*mins*nk*wC);
   s.happy=clamp(s.happy-(s.hunger>75||s.clean<25?0.3:0.12)*mins*nk*wJ);
   // 돌봄 실수: 아기·어린이 때 나쁜 상태를 15분 넘게 방치하면 1회 (자는 동안은 세지 않아요)
   if(found()){
-    if(!asleep()){
+    if(!SL){
       // 나쁜 상태로 15분 넘게 두면 1건. 그 상태가 이어지는 동안은 더 세지 않고, 회복되면 다시 셀 수 있어요 (-1 = 이미 셈)
       const bad={hunger:s.hunger>=80,happy:s.happy<=20,clean:s.clean<=20,fatigue:s.fatigue>=85,sick:s.health<25,stress:s.stress>=70};
       for(const k in bad){
@@ -1894,7 +1895,10 @@ let unlGuideAt=Date.now();
 function tick(){
   const now=Date.now();
   if(!found()&&now>=s.boxStart+BOX_MS){s.foundAt=s.boxStart+BOX_MS;s.stage='baby';s.stageStart=s.foundAt;s.judgeAt=s.foundAt+BABY_JUDGE;s.seenHow.baby='real';s.album=[{t:s.foundAt,k:'found',f:'baby'}];say(`상자 안에서 아깽이 ${s.name}를 발견했어요!`,5000);flash();if(!s.homeSeen){s.homeSeen=true;save();holdIntro=true;setTimeout(homeIntro,1600)}else $('intro').hidden=true}
-  if(found())step((now-Math.max(s.last,s.foundAt))/MIN);
+  if(found()){const from=Math.max(s.last,s.foundAt);
+    // 앱을 닫아 둔 사이에 잠이 끝났으면: 잠든 구간(0.15배, 돌봄 실수 없음) → 깬 뒤 구간으로 나눠 계산해요
+    if(s.sleepUntil&&from<s.sleepUntil&&now>s.sleepUntil){step((s.sleepUntil-from)/MIN,true);step((now-s.sleepUntil)/MIN,false)}
+    else step((now-from)/MIN)}
   unlTick(now);
   trackStress();
   if(missNew){const n=missNew;missNew=0;say(n>1?`내가 없는 동안 ${s.name}가 많이 서운했나 봐요… (돌봄 실수 ${n}회)`:`${s.name}가 서운해하고 있어요… (돌봄 실수)`,4500)}
