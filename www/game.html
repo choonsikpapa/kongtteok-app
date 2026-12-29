@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e3a2c">
-<meta name="kt-version" content="202612220355">
+<meta name="kt-version" content="202612291543">
 <title>춘식이 키우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -257,7 +257,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
       <button data-a="play"><span class="t" data-i="teaser">놀이</span><span class="e">행복↑ 애정↑</span></button>
       <button data-a="wash"><span class="t" data-i="soap">씻기</span><span class="e">청결↑</span></button>
       <button data-a="study"><span class="t" data-i="book">공부</span><span class="e">지능↑ 피로↑</span></button>
-      <button data-a="sleep"><span class="t" data-i="moon">잠</span><span class="e">피로↓ 45초</span></button>
+      <button data-a="sleep"><span class="t" data-i="moon">잠</span><span class="e">피로↓ 10초</span></button>
       <button class="alt" id="bItem"><span class="t" data-i="bag">아이템</span><span class="e">특별 음식</span></button>
       <button class="alt" id="bDex"><span class="t" data-i="star">앨범</span><span class="e">모습과 기록</span></button>
       <button class="alt" id="bSet"><span class="t" data-i="gear">설정</span><span class="e">이름·이미지·저장</span></button>
@@ -387,7 +387,7 @@ textarea{width:calc(100% - 4px);margin:2px;height:110px;font-size:13px;resize:ve
 <script>
 {
 const KEY='kongtteok-v2',OLD='kongtteok-v1',IKEY='kongtteok-img-v2',OLDI='kongtteok-img-v1';
-const SEC=1000,MIN=60000,HOUR=3600000,DAY=86400000,BOX_MS=5*MIN,SLEEP_MS=45*SEC;
+const SEC=1000,MIN=60000,HOUR=3600000,DAY=86400000,BOX_MS=5*MIN,SLEEP_MS=10*SEC;
 const $=id=>document.getElementById(id);
 
 // ── 도트 아이콘 ──
@@ -2625,7 +2625,7 @@ function render(){
   if(Date.now()-fitT>1000){fitT=Date.now();setTimeout(fitRoom,0);setTimeout(fitLift,0)}
   if(EXT>0&&typeof H!=='undefined'&&H){try{const d=$('huntCv').getContext('2d').getImageData(100,2,1,1).data;if(d[3])$('hunt').style.background=`rgb(${d[0]},${d[1]},${d[2]})`}catch(e){}}
   const night=asleep(),now=Date.now();
-  {const e=document.querySelector('button[data-a="sleep"] .e');if(e){const v=isNight()?'밤잠 · 아침 8시까지':'피로↓ 45초';if(e.textContent!==v)e.textContent=v}}
+  {const e=document.querySelector('button[data-a="sleep"] .e');if(e){const v=isNight()?'밤잠 · 아침 8시까지':'피로↓ 10초';if(e.textContent!==v)e.textContent=v}}
   // 잘 때도 방 그대로, 불을 끈 것처럼 어둡게
   if(found()&&imgs.bg){
     // 직접 넣은 방 배경: 확대해서 콩떡이와 같은 도트 크기로 바꾸고, 콩떡이가 움직이면 따라 움직여요
