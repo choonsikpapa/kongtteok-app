@@ -1,0 +1,44 @@
+<script>
+// ── 안드로이드 앱 전용: 인터넷에서 새 게임 버전 받기 ──
+{
+const C=window.Capacitor;
+if(C&&C.isNativePlatform&&C.isNativePlatform()){
+  const RAW='https://raw.githubusercontent.com/choonsikpapa/kongtteok-app/main/www/';
+  const mine=+((document.querySelector('meta[name=kt-version]')||{}).content||0);
+  // 이 버전이 3초 넘게 잘 돌면 '정상'으로 표시 (시작 화면의 되돌리기 장치)
+  setTimeout(()=>{try{localStorage.removeItem('kt-trying')}catch(e){}},3000);
+  let busyCheck=false,ready=0;
+  const vOf=h=>{const m=/<meta name="kt-version" content="(\d+)"/.exec(h||'');return m?+m[1]:0};
+  function banner(v,notes){
+    let b=document.getElementById('kt-up');
+    if(!b){b=document.createElement('div');b.id='kt-up';document.body.appendChild(b)}
+    b.innerHTML='<span></span><button type="button">지금 적용</button><button type="button" aria-label="나중에">나중에</button>';
+    b.firstChild.textContent='새 버전이 준비됐어요'+(notes?': '+notes:'');
+    b.children[1].onclick=()=>location.reload();
+    b.children[2].onclick=()=>b.remove();
+  }
+  async function check(){
+    if(busyCheck)return;busyCheck=true;
+    try{
+      const v=await (await fetch(RAW+'version.json?t='+Date.now(),{cache:'no-store'})).json();
+      const want=+v.version||0;let bad=0;try{bad=+localStorage.getItem('kt-bad')||0}catch(e){}
+      if(want>mine&&want!==bad&&want!==ready){
+        const html=await (await fetch(RAW+'game.html?t='+Date.now(),{cache:'no-store'})).text();
+        if(vOf(html)===want&&html.length>20000&&html.includes('kt-version')&&html.includes('</html>')){
+          localStorage.setItem('kt-game-html',html);ready=want;banner(want,typeof v.notes==='string'?v.notes.slice(0,60):'');
+        }
+      }
+    }catch(e){}
+    busyCheck=false;
+  }
+  setTimeout(check,4000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(check,1500)});
+  const st=document.createElement('style');
+  st.textContent='#kt-up{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;background:#f2c14b;color:#2b2320;font:15px "DotGothic16",monospace;box-shadow:0 -3px 0 0 #0d1d15,0 3px 0 0 #0d1d15,-3px 0 0 0 #0d1d15,3px 0 0 0 #0d1d15}#kt-up span{flex:1 1 12em}#kt-up button{font:15px "DotGothic16",monospace;min-height:40px;padding:0 12px;border:0;background:#fffaf0;color:#2b2320;box-shadow:0 0 0 2px #2b2320}';
+  document.head.appendChild(st);
+}
+}
+</script>
+</body>
+</html>
+
